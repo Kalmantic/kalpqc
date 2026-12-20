@@ -1,4 +1,5 @@
 /target/
+/dist/
 kalpqc-out/
 bench/files/
 bench/out/

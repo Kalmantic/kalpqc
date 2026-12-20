@@ -41,7 +41,7 @@ cargo build --release -p kalpqc
 ./target/release/kalpqc --help
 ```
 
-Static Linux builds are `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`. The container image is distroless and runs the static binary.
+Static Linux builds are `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`. Copy the x86_64 binary to `dist/kalpqc` before `docker build`. The container image is distroless and runs that static binary.
 
 ## Run
 
