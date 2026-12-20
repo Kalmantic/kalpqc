@@ -83,7 +83,7 @@ fn private_address_without_a_subnet_map_is_unknown() {
 
 #[test]
 fn cloud_range_matches_a_public_aws_address() {
-    let prefixes = kalpqc::cloud::load(&[]);
+    let prefixes = kalpqc::cloud::load(&[]).unwrap();
     // 3.5.0.0/16 is a published ap-south-1 style range only if present. Use lookup on the loaded table.
     let hit = prefixes.iter().find(|row| row.region == "ap-south-1" && row.cidr.contains('.'));
     let Some(hit) = hit else { return };

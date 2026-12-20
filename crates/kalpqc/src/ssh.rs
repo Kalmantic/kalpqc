@@ -93,7 +93,7 @@ fn read_packet(stream: &mut TcpStream) -> Result<Vec<u8>, String> {
     let mut header = [0u8; 5];
     stream.read_exact(&mut header).map_err(|err| err.to_string())?;
     let packet_len = u32::from_be_bytes(header[..4].try_into().unwrap()) as usize;
-    if packet_len < 2 || packet_len > 35000 {
+    if !(2..=35000).contains(&packet_len) {
         return Err("bad SSH packet length".into());
     }
     let padding = header[4] as usize;

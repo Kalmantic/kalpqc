@@ -4,8 +4,64 @@
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
-/// Start tcpdump when this is a Linux network scan. Otherwise explain and continue.
-pub fn start(out: &Path, network: bool) -> Option<Child> {
+/// A capture that stops its child when the scan ends, including on error.
+pub struct Capture {
+    child: Option<Child>,
+    started: bool,
+}
+
+impl Capture {
+    /// Start tcpdump when this is a Linux network scan. Otherwise explain and continue.
+    pub fn start(out: &Path, network: bool) -> Self {
+        let child = start_child(out, network);
+        let started = child.is_some();
+        Self { child, started }
+    }
+
+    /// True when this run started a capture process.
+    pub fn started(&self) -> bool {
+        self.started
+    }
+
+    /// Stop the capture now. Drop also stops it.
+    pub fn stop(mut self) {
+        self.halt();
+    }
+
+    fn halt(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+impl Drop for Capture {
+    fn drop(&mut self) {
+        self.halt();
+    }
+}
+
+/// Stop a child on both the success path and the error path.
+pub struct ScopeGuard<F: FnMut()> {
+    stop: Option<F>,
+}
+
+impl<F: FnMut()> ScopeGuard<F> {
+    pub fn new(stop: F) -> Self {
+        Self { stop: Some(stop) }
+    }
+}
+
+impl<F: FnMut()> Drop for ScopeGuard<F> {
+    fn drop(&mut self) {
+        if let Some(mut stop) = self.stop.take() {
+            stop();
+        }
+    }
+}
+
+fn start_child(out: &Path, network: bool) -> Option<Child> {
     if !network {
         return None;
     }
@@ -21,14 +77,6 @@ pub fn start(out: &Path, network: bool) -> Option<Child> {
     spawn("tcpdump", &["-i", "any", "-w", dest, "-U"]).or_else(|| spawn_sudo(dest))
 }
 
-/// Stop a capture started by `start`.
-pub fn stop(child: Option<Child>) {
-    if let Some(mut child) = child {
-        let _ = child.kill();
-        let _ = child.wait();
-    }
-}
-
 /// Note stored in the egress proof when no capture file was written.
 pub fn missing_note(network: bool) -> Option<&'static str> {
     if !network {
@@ -37,6 +85,15 @@ pub fn missing_note(network: bool) -> Option<&'static str> {
         Some("pcap not captured")
     } else {
         Some("packet capture is available on Linux only")
+    }
+}
+
+/// Proof note for this run. A leftover file from an earlier scan is ignored.
+pub fn proof_note(out: &Path, network: bool, started: bool) -> Option<&'static str> {
+    if started && out.join("scan.pcap").exists() {
+        Some("scan.pcap")
+    } else {
+        missing_note(network)
     }
 }
 
@@ -51,4 +108,31 @@ fn spawn_sudo(dest: &str) -> Option<Child> {
         .stderr(Stdio::null())
         .spawn()
         .ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    #[test]
+    fn review_09_scope_guard_stops_the_child_on_success_and_error() {
+        let stopped = Rc::new(Cell::new(false));
+        {
+            let flag = stopped.clone();
+            let _guard = ScopeGuard::new(move || flag.set(true));
+            // Success path: the guard drops at the end of the scope.
+        }
+        assert!(stopped.get());
+
+        let stopped = Rc::new(Cell::new(false));
+        let flag = stopped.clone();
+        let result: Result<(), &str> = {
+            let _guard = ScopeGuard::new(move || flag.set(true));
+            Err("unknown profile")
+        };
+        assert!(result.is_err());
+        assert!(stopped.get());
+    }
 }

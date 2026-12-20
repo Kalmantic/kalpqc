@@ -5,7 +5,7 @@ use crate::diffreport::diff_reports;
 use crate::engine::{run_scan, ScanOptions};
 use crate::export::write_outputs;
 use crate::history::{self, Schedule};
-use crate::targets::parse_token;
+use crate::targets::{decode_paths, decode_targets};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use time::OffsetDateTime;
@@ -25,13 +25,32 @@ impl Default for Settings {
     }
 }
 
-/// Read monitoring settings. A missing file leaves monitoring on.
-pub fn load_settings(config_path: Option<&Path>) -> Settings {
+/// Clock used by watch so tests can freeze time.
+pub trait Clock {
+    fn now(&self) -> OffsetDateTime;
+    fn sleep(&self, seconds: u64);
+}
+
+/// Real clock. Watch sleeps for the remaining time until the next due scan.
+pub struct SystemClock;
+
+impl Clock for SystemClock {
+    fn now(&self) -> OffsetDateTime {
+        OffsetDateTime::now_utc()
+    }
+    fn sleep(&self, seconds: u64) {
+        std::thread::sleep(std::time::Duration::from_secs(seconds));
+    }
+}
+
+/// Read monitoring settings. An omitted file leaves monitoring on.
+/// An explicit file that is missing or invalid is an error.
+pub fn load_settings(config_path: Option<&Path>) -> Result<Settings, String> {
     let mut settings = Settings::default();
-    let Some(path) = config_path else { return settings };
-    let Ok(text) = std::fs::read_to_string(path) else { return settings };
-    let Ok(value) = serde_yaml::from_str::<serde_yaml::Value>(&text) else { return settings };
-    let Some(monitoring) = value.get("monitoring") else { return settings };
+    let Some(path) = config_path else { return Ok(settings) };
+    let text = std::fs::read_to_string(path).map_err(|err| format!("cannot read config {}: {err}", path.display()))?;
+    let value = serde_yaml::from_str::<serde_yaml::Value>(&text).map_err(|err| format!("invalid config {}: {err}", path.display()))?;
+    let Some(monitoring) = value.get("monitoring") else { return Ok(settings) };
     if let Some(enabled) = monitoring.get("enabled").and_then(|item| item.as_bool()) {
         settings.enabled = enabled;
     }
@@ -44,18 +63,18 @@ pub fn load_settings(config_path: Option<&Path>) -> Settings {
     if let Some(url) = monitoring.get("webhook_url").and_then(|item| item.as_str()) {
         settings.webhook_url = Some(url.to_string());
     }
-    settings
+    Ok(settings)
 }
 
 /// Monitoring is on unless the operator turns it off.
-pub fn enabled(flag_off: bool, config_path: Option<&Path>) -> bool {
+pub fn enabled(flag_off: bool, config_path: Option<&Path>) -> Result<bool, String> {
     if flag_off {
-        return false;
+        return Ok(false);
     }
     if std::env::var("KALPQC_MONITOR").ok().as_deref() == Some("0") {
-        return false;
+        return Ok(false);
     }
-    load_settings(config_path).enabled
+    Ok(load_settings(config_path)?.enabled)
 }
 
 /// History database under the local data directory.
@@ -65,29 +84,59 @@ pub fn history_path(data_dir: &Path) -> PathBuf {
 
 /// True when the configured interval has elapsed. A missing last run is due.
 pub fn due(last_run: Option<&str>, interval_hours: u32) -> bool {
-    let Some(last) = last_run else { return true };
-    let Ok(then) = OffsetDateTime::parse(last, &time::format_description::well_known::Rfc3339) else { return true };
-    (OffsetDateTime::now_utc() - then).whole_hours() >= i64::from(interval_hours)
+    due_at(last_run, interval_hours, OffsetDateTime::now_utc())
+}
+
+/// Same check against an injected clock.
+pub fn due_at(last_run: Option<&str>, interval_hours: u32, now: OffsetDateTime) -> bool {
+    seconds_until_due(last_run, interval_hours, now) == 0
+}
+
+/// Seconds to sleep before the next scan. Zero means the scan is due now.
+pub fn seconds_until_due(last_run: Option<&str>, interval_hours: u32, now: OffsetDateTime) -> u64 {
+    let Some(last) = last_run else { return 0 };
+    let Ok(then) = OffsetDateTime::parse(last, &time::format_description::well_known::Rfc3339) else { return 0 };
+    let elapsed = (now - then).whole_seconds();
+    let interval = i64::from(interval_hours.max(1)) * 3600;
+    if elapsed >= interval {
+        0
+    } else {
+        (interval - elapsed).max(0) as u64
+    }
 }
 
 /// Save the run, rewrite the living CBOM outputs, and write a diff when a previous run exists.
 pub fn record_run(history_db: &Path, out: &Path, report: &Value, previous: Option<&Value>, webhook: Option<&str>) -> Result<(), String> {
     history::save_run(history_db, report)?;
     if let Some(previous) = previous {
-        let delta = diff_reports(previous, report);
-        std::fs::create_dir_all(out).map_err(|err| err.to_string())?;
-        std::fs::write(out.join("diff.json"), serde_json::to_string_pretty(&delta).unwrap_or_default() + "\n").map_err(|err| err.to_string())?;
-        std::fs::write(out.join("diff.md"), markdown(&delta)).map_err(|err| err.to_string())?;
-        crate::alerts::deliver(out, &delta, webhook)?;
+        write_diff(out, &diff_reports(previous, report), webhook)?;
+    } else {
+        // A reused output directory must not keep a previous comparison.
+        clear_diff(out);
     }
     // write_outputs already rewrote cbom.json. Say so for the living inventory.
     println!("living CBOM updated in {}", out.display());
     Ok(())
 }
 
+/// Write diff.json and diff.md together, then send local alerts.
+pub fn write_diff(out: &Path, delta: &Value, webhook: Option<&str>) -> Result<(), String> {
+    std::fs::create_dir_all(out).map_err(|err| err.to_string())?;
+    std::fs::write(out.join("diff.json"), serde_json::to_string_pretty(delta).unwrap_or_default() + "\n").map_err(|err| err.to_string())?;
+    std::fs::write(out.join("diff.md"), markdown(delta)).map_err(|err| err.to_string())?;
+    crate::alerts::deliver(out, delta, webhook)?;
+    Ok(())
+}
+
+/// Remove leftover comparison files when this run did not compare.
+pub fn clear_diff(out: &Path) {
+    let _ = std::fs::remove_file(out.join("diff.json"));
+    let _ = std::fs::remove_file(out.join("diff.md"));
+}
+
 /// Rescan the saved schedule when it is due, or immediately when force is set.
 pub fn run_due(history_db: &Path, force: bool, webhook: Option<&str>) -> Result<i32, String> {
-    let Some(schedule) = history::load_schedule(history_db) else {
+    let Some(schedule) = history::load_schedule(history_db)? else {
         return Err("no local schedule yet; run a scan with monitoring on".into());
     };
     if !force && !due(schedule.last_run.as_deref(), schedule.interval_hours as u32) {
@@ -99,27 +148,44 @@ pub fn run_due(history_db: &Path, force: bool, webhook: Option<&str>) -> Result<
 }
 
 /// Keep rescanning on the saved interval until the process is stopped.
-pub fn watch(history_db: &Path, webhook: Option<&str>) -> Result<i32, String> {
+pub fn watch(history_db: &Path, webhook: Option<&str>, force: bool) -> Result<i32, String> {
+    watch_with(history_db, webhook, force, &SystemClock, None)
+}
+
+/// Watch loop with an injectable clock. `max_loops` stops the loop in tests.
+pub fn watch_with(history_db: &Path, webhook: Option<&str>, force: bool, clock: &dyn Clock, max_loops: Option<u32>) -> Result<i32, String> {
+    let mut first = true;
+    let mut loops = 0u32;
     loop {
-        let code = run_due(history_db, false, webhook)?;
-        let hours = history::load_schedule(history_db).map(|item| item.interval_hours).unwrap_or(24).max(1) as u64;
-        println!("sleeping {hours} hour(s) until the next local rescan");
-        std::thread::sleep(std::time::Duration::from_secs(hours * 3600));
-        let _ = code;
+        // --force applies to the first watch iteration only.
+        let code = run_due(history_db, first && force, webhook)?;
+        first = false;
+        loops += 1;
+        if max_loops.is_some_and(|limit| loops >= limit) {
+            return Ok(code);
+        }
+        let schedule = history::load_schedule(history_db)?;
+        let hours = schedule.as_ref().map(|item| item.interval_hours as u32).unwrap_or(24);
+        let last = schedule.as_ref().and_then(|item| item.last_run.as_deref());
+        let wait = seconds_until_due(last, hours, clock.now());
+        println!("sleeping {wait} second(s) until the next local rescan");
+        clock.sleep(wait.max(1));
     }
 }
 
 fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Result<(), String> {
-    let targets: Vec<_> = schedule.targets.split(',').filter(|item| !item.is_empty()).map(parse_token).collect();
-    let paths: Vec<_> = schedule.paths.split(',').filter(|item| !item.is_empty()).map(str::to_string).collect();
-    let previous = history::latest(history_db);
+    let targets = decode_targets(&schedule.targets);
+    let paths = decode_paths(&schedule.paths);
+    let previous = history::latest(history_db)?;
     let report = run_scan(&targets, &ScanOptions {
         profile: schedule.profile.clone(),
         paths,
         timeout: schedule.timeout,
         dns: schedule.dns,
-        sites: None,
-        geoip: None,
+        sites: schedule.sites.clone(),
+        geoip: schedule.geoip.clone(),
+        history_recorded: true,
+        today: None,
     })?;
     let out = Path::new(&schedule.out_dir);
     write_outputs(&report, out).map_err(|err| err.to_string())?;
@@ -137,7 +203,7 @@ fn markdown(diff: &Value) -> String {
     let mut text = String::from("# KalPQC monitoring diff\n\n");
     text.push_str(&crate::alerts::summary(diff));
     text.push_str("\n\n");
-    for key in ["new_weak_crypto", "fixed", "certs_nearing_expiry", "newly_hit_deadlines"] {
+    for key in ["new_weak_crypto", "fixed", "missing", "skipped", "certs_nearing_expiry", "certs_expired", "newly_hit_deadlines"] {
         text.push_str(&format!("## {key}\n\n"));
         let rows = diff.get(key).and_then(Value::as_array).cloned().unwrap_or_default();
         if rows.is_empty() {
@@ -164,15 +230,33 @@ mod tests {
         let off = dir.join("off.yaml");
         std::fs::write(&on, "monitoring:\n  enabled: true\n  interval_hours: 6\n").unwrap();
         std::fs::write(&off, "monitoring:\n  enabled: false\n").unwrap();
-        assert!(load_settings(Some(&on)).enabled);
-        assert_eq!(load_settings(Some(&on)).interval_hours, 6);
-        assert!(!enabled(false, Some(&off)));
-        assert!(!enabled(true, Some(&on)));
-        assert!(enabled(false, None));
+        assert!(load_settings(Some(&on)).unwrap().enabled);
+        assert_eq!(load_settings(Some(&on)).unwrap().interval_hours, 6);
+        assert!(!enabled(false, Some(&off)).unwrap());
+        assert!(!enabled(true, Some(&on)).unwrap());
+        assert!(enabled(false, None).unwrap());
     }
 
     #[test]
     fn a_missing_last_run_is_due() {
         assert!(due(None, 24));
+    }
+
+    #[test]
+    fn review_22_watch_sleeps_only_the_remaining_time() {
+        let last = "2026-12-19T00:00:00Z";
+        let now = OffsetDateTime::parse("2026-12-19T23:00:00Z", &time::format_description::well_known::Rfc3339).unwrap();
+        assert_eq!(seconds_until_due(Some(last), 24, now), 3600);
+        assert!(!due_at(Some(last), 24, now));
+    }
+
+    #[test]
+    fn review_27_invalid_config_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("missing.yaml");
+        assert!(load_settings(Some(&missing)).is_err());
+        let bad = dir.path().join("bad.yaml");
+        std::fs::write(&bad, "monitoring: [\n").unwrap();
+        assert!(load_settings(Some(&bad)).is_err());
     }
 }

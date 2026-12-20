@@ -19,17 +19,16 @@ pub struct Prefix {
 }
 
 /// Load the shipped snapshots, then any extra files named in sites.yaml.
-pub fn load(extra: &[String]) -> Vec<Prefix> {
+pub fn load(extra: &[String]) -> Result<Vec<Prefix>, String> {
     let mut rows = Vec::new();
     rows.extend(parse("aws", AWS));
     rows.extend(parse("gcp", GCP));
     rows.extend(parse("azure", AZURE));
     for path in extra {
-        if let Ok(text) = std::fs::read_to_string(path) {
-            rows.extend(parse("file", &text));
-        }
+        let text = std::fs::read_to_string(path).map_err(|err| format!("cannot read cloud ranges {path}: {err}"))?;
+        rows.extend(parse("file", &text));
     }
-    rows
+    Ok(rows)
 }
 
 /// Find the first prefix that contains this public IP.

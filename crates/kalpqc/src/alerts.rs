@@ -78,8 +78,15 @@ fn post_local(url: &str, diff: &Value) -> Result<(), String> {
     );
     stream.write_all(request.as_bytes()).map_err(|err| err.to_string())?;
     let mut response = Vec::new();
-    let _ = stream.read_to_end(&mut response);
-    Ok(())
+    stream.read_to_end(&mut response).map_err(|err| err.to_string())?;
+    let text = String::from_utf8_lossy(&response);
+    let status = text.split_whitespace().nth(1).and_then(|item| item.parse::<u16>().ok()).ok_or("webhook response had no HTTP status")?;
+    // Only a 2xx reply counts as notified.
+    if (200..300).contains(&status) {
+        Ok(())
+    } else {
+        Err(format!("webhook returned HTTP {status}"))
+    }
 }
 
 fn split_http(url: &str) -> Result<(String, u16, String), String> {
@@ -112,5 +119,31 @@ mod tests {
         assert!(webhook_is_local("http://127.0.0.1:9/kalpqc").is_ok());
         assert!(webhook_is_local("http://8.8.8.8/kalpqc").is_err());
         assert!(webhook_is_local("https://127.0.0.1/kalpqc").is_err());
+    }
+
+    #[test]
+    fn review_26_webhook_requires_success_and_a_timely_reply() {
+        use std::net::TcpListener;
+        use std::thread;
+        let _guard = crate::tls::CONNECT_TEST_LOCK.lock().unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let _ = stream.write_all(b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        });
+        let error = post_local(&format!("http://127.0.0.1:{port}/kalpqc"), &serde_json::json!({})).unwrap_err();
+        assert!(error.contains("500"), "{error}");
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        thread::spawn(move || {
+            let (_stream, _) = listener.accept().unwrap();
+            std::thread::sleep(std::time::Duration::from_secs(5));
+        });
+        let error = post_local(&format!("http://127.0.0.1:{port}/kalpqc"), &serde_json::json!({})).unwrap_err();
+        assert!(!error.is_empty());
     }
 }

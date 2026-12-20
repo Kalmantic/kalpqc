@@ -115,15 +115,25 @@ pub fn load(path: Option<&Path>) -> Result<Catalogue, String> {
         }
         catalogue.patterns.push((compiled, map));
     }
-    catalogue.geoip = value.get("geoip").and_then(Value::as_str).map(str::to_string);
+    let base = path.parent().unwrap_or(Path::new("."));
+    // GeoIP and cloud files resolve next to the catalogue, same as the asset register.
+    catalogue.geoip = value.get("geoip").and_then(Value::as_str).map(|item| resolve(base, item));
     if let Some(paths) = value.get("cloud_ranges").and_then(Value::as_array) {
-        catalogue.cloud_ranges = paths.iter().filter_map(Value::as_str).map(str::to_string).collect();
+        catalogue.cloud_ranges = paths.iter().filter_map(Value::as_str).map(|item| resolve(base, item)).collect();
     }
     if let Some(register) = value.get("asset_register").and_then(Value::as_str) {
-        let base = path.parent().unwrap_or(Path::new("."));
         load_register(&base.join(register), &mut catalogue)?;
     }
     Ok(catalogue)
+}
+
+fn resolve(base: &Path, item: &str) -> String {
+    let path = Path::new(item);
+    if path.is_absolute() {
+        item.to_string()
+    } else {
+        base.join(path).to_string_lossy().into_owned()
+    }
 }
 
 fn load_register(path: &Path, catalogue: &mut Catalogue) -> Result<(), String> {

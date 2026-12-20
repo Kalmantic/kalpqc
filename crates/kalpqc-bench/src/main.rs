@@ -342,8 +342,8 @@ fn acscanner_hits(folder: &Path, key: &[Value]) -> std::collections::BTreeMap<St
             "KQ-TLS-007" => cert_expires_within(tls["not_after"].as_str().unwrap_or(""), 30),
             // A failed probe is not evidence that hybrid key exchange is missing.
             "KQ-TLS-013" => tls["tls_enabled"] == true && tls["pqc_hybrid"] == false,
-            "KQ-SSH-002" => kex.iter().any(|name| *name == "diffie-hellman-group1-sha1"),
-            "KQ-SSH-003" => keys.iter().any(|name| *name == "ssh-rsa"),
+            "KQ-SSH-002" => kex.contains(&"diffie-hellman-group1-sha1"),
+            "KQ-SSH-003" => keys.contains(&"ssh-rsa"),
             "KQ-SSH-005" => ssh["probe_status"] == "success" && !kex.iter().any(|name| name.contains("mlkem") || name.contains("sntrup")),
             _ => false,
         };

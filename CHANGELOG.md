@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.4.1
+
+- #1 Missing scan roots now fail, partial walk errors are reported, and an empty assessment is not scored 100.
+- #2 A moved or skipped result is no longer counted as fixed. Diffs list missing and skipped rows separately.
+- #3 CSV target files keep quoted ports and the declared kind, including multiple ports.
+- #4 Scheduled rescans store the full typed target, including protocol and ports.
+- #5 Scan paths are stored as a JSON array, so a comma in a filename survives a rescan.
+- #6 Findings schema allows the published deadline-ID syntax, and CI validates a fresh export.
+- #7 Monitoring reports success only after history, schedule, and timestamp writes succeed.
+- #8 MCP stdio uses newline-delimited JSON-RPC. Content-Length framing remains a fallback.
+- #9 Packet capture stops when a scan ends, including when the scan returns an error.
+- #10 HISTORY-DIFF follows whether this run actually recorded history.
+- #11 Duplicate and overlapping inputs are evaluated once, so CBOM bom-ref values stay unique.
+- #12 Rescans keep the sites catalogue and GeoIP database from the original scan.
+- #13 `--baseline` accepts only `latest` or a report JSON file.
+- #14 A latest-baseline lookup is read-only and does not create a missing database.
+- #15 Report and regulator-draft commands reject an empty or incomplete report.
+- #16 The regulator draft counts CBOM components from the selected report.
+- #17 Overdue deadlines are listed separately from the next-90-days window.
+- #18 Expired certificates are listed separately from certificates nearing expiry.
+- #19 Capture status comes from the current run, not a leftover `scan.pcap`.
+- #20 A reused output directory does not keep comparison files from an earlier run.
+- #21 Bare IPv6 addresses are hosts. Bracketed IPv6 endpoints keep their port.
+- #22 Watch sleeps only the remaining time until the next due rescan.
+- #23 `monitor --force --watch` honors force on the first iteration.
+- #24 Schedule paths are resolved to absolute paths when the schedule is saved.
+- #25 Replacing a schedule is one transaction, so a failed insert keeps the previous row.
+- #26 A local webhook is notified only after a successful HTTP response.
+- #27 An explicit config file that is missing or invalid is an error.
+- #28 Sandbox scans forward sites and GeoIP files, and reject `--baseline`.
+- #29 GeoIP and cloud-range paths resolve next to the catalogue, and read failures are reported.
+- #30 The minimum Rust version is 1.89, matching the locked dependencies. CI tests that version.
+- #31 The golden parity test copies fixtures and sets key permissions, so umask does not change the result.
+
 ## 0.4.0
 
 - Add offline physical-location inference. Each asset gets a site, a location source, and a confidence of confirmed, inferred, or unknown.

@@ -13,13 +13,24 @@ pub fn serve() -> i32 {
     let mut stdout = std::io::stdout();
     let mut reader = stdin.lock();
     loop {
-        let Some(message) = read_message(&mut reader) else { return 0 };
+        let Some((message, framing)) = read_message(&mut reader) else { return 0 };
         if let Some(reply) = dispatch(&message) {
             let body = reply.to_string();
-            let _ = write!(stdout, "Content-Length: {}\r\n\r\n{body}", body.len());
+            // MCP 2024-11-05 stdio is one JSON message per line. Content-Length stays as a fallback.
+            if framing == Framing::Headers {
+                let _ = write!(stdout, "Content-Length: {}\r\n\r\n{body}", body.len());
+            } else {
+                let _ = writeln!(stdout, "{body}");
+            }
             let _ = stdout.flush();
         }
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Framing {
+    Line,
+    Headers,
 }
 
 fn dispatch(message: &Value) -> Option<Value> {
@@ -52,7 +63,7 @@ fn call(name: &str, args: Value) -> Result<String, String> {
     match name {
         "scan_code" | "scan_files" => {
             let path = args.get("path").and_then(Value::as_str).ok_or("path is required")?;
-            let report = run_scan(&[], &ScanOptions { profile: "bank-baseline".into(), paths: vec![path.into()], timeout: 4.0, dns: false, sites: None, geoip: None })?;
+            let report = run_scan(&[], &ScanOptions { profile: "bank-baseline".into(), paths: vec![path.into()], timeout: 4.0, dns: false, sites: None, geoip: None, history_recorded: false, today: None })?;
             Ok(findings(&report).to_string())
         }
         "read_report" => {
@@ -77,7 +88,7 @@ fn call(name: &str, args: Value) -> Result<String, String> {
                 return Err("network scans are refused unless an allowlist is passed".into());
             }
             let targets: Vec<_> = allow.iter().filter_map(Value::as_str).map(parse_token).collect();
-            let report = run_scan(&targets, &ScanOptions { profile: "bank-baseline".into(), paths: Vec::new(), timeout: 4.0, dns: false, sites: None, geoip: None })?;
+            let report = run_scan(&targets, &ScanOptions { profile: "bank-baseline".into(), paths: Vec::new(), timeout: 4.0, dns: false, sites: None, geoip: None, history_recorded: false, today: None })?;
             Ok(findings(&report).to_string())
         }
         _ => Err(format!("unknown tool {name}")),
@@ -95,8 +106,28 @@ fn tools() -> Vec<Value> {
     ]
 }
 
-fn read_message(reader: &mut impl BufRead) -> Option<Value> {
-    let mut length = 0usize;
+fn read_message(reader: &mut impl BufRead) -> Option<(Value, Framing)> {
+    loop {
+        let mut line = String::new();
+        if reader.read_line(&mut line).ok()? == 0 {
+            return None;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        // Newline-delimited JSON-RPC is the standard stdio transport.
+        if trimmed.starts_with('{') {
+            return serde_json::from_str(trimmed).ok().map(|value| (value, Framing::Line));
+        }
+        if trimmed.to_ascii_lowercase().starts_with("content-length:") {
+            return read_headers(reader, trimmed).map(|value| (value, Framing::Headers));
+        }
+    }
+}
+
+fn read_headers(reader: &mut impl BufRead, first: &str) -> Option<Value> {
+    let mut length = first.split_once(':').and_then(|(_, value)| value.trim().parse().ok()).unwrap_or(0usize);
     loop {
         let mut line = String::new();
         if reader.read_line(&mut line).ok()? == 0 {

@@ -7,9 +7,10 @@ use std::net::IpAddr;
 use std::path::Path;
 
 /// Open a city database from disk. A missing path means GeoIP is off.
-pub fn open(path: Option<&str>) -> Option<Reader<Vec<u8>>> {
-    let path = path.filter(|item| !item.is_empty())?;
-    Reader::open_readfile(Path::new(path)).ok()
+/// An explicit path that cannot be read is an error.
+pub fn open(path: Option<&str>) -> Result<Option<Reader<Vec<u8>>>, String> {
+    let Some(path) = path.filter(|item| !item.is_empty()) else { return Ok(None) };
+    Reader::open_readfile(Path::new(path)).map(Some).map_err(|err| format!("cannot read GeoIP database {path}: {err}"))
 }
 
 /// City-level lookup for one public IP.

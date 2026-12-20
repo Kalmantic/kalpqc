@@ -13,18 +13,33 @@ const RECS: &[(&str, &str)] = &[
 ];
 
 /// Write Markdown and print-ready HTML for a human reviewer.
-pub fn write_draft(report: &Value, cbom: &Value, out: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(out)?;
+pub fn write_draft(report: &Value, cbom: &Value, out: &Path) -> Result<(), String> {
+    crate::engine::validate_report(report)?;
+    std::fs::create_dir_all(out).map_err(|err| err.to_string())?;
     let markdown = render_markdown(report, cbom);
     let html = render_html(&markdown);
-    std::fs::write(out.join("rbi-qsafe-draft.md"), markdown)?;
-    std::fs::write(out.join("rbi-qsafe-draft.html"), html)?;
+    std::fs::write(out.join("rbi-qsafe-draft.md"), markdown).map_err(|err| err.to_string())?;
+    std::fs::write(out.join("rbi-qsafe-draft.html"), html).map_err(|err| err.to_string())?;
     Ok(())
+}
+
+/// Count components from a CBOM that belongs to this report, or from the report itself.
+pub fn component_count(report: &Value, sibling: Option<&Value>) -> String {
+    if let Some(cbom) = sibling {
+        if cbom.get("bomFormat").and_then(Value::as_str) == Some("CycloneDX") {
+            if let Some(items) = cbom.get("components").and_then(Value::as_array) {
+                return items.len().to_string();
+            }
+        }
+    }
+    crate::export::cbom(report).get("components").and_then(Value::as_array).map(|items| items.len().to_string()).unwrap_or_else(|| "unavailable".into())
 }
 
 fn render_markdown(report: &Value, cbom: &Value) -> String {
     let executive = report.get("executive").cloned().unwrap_or(Value::Null);
-    let components = cbom.get("components").and_then(Value::as_array).map(|items| items.len()).unwrap_or(0);
+    // Count from the selected report. A missing or unrelated sibling file is not used.
+    let _ = cbom;
+    let components = component_count(report, None);
     let mut text = String::from("# Draft feedback on the RBI Q-SAFE consultation\n\n");
     text.push_str("This draft was generated locally from a KalPQC scan. It has not been sent to RBI or anyone else. A person must review it before any submission.\n\n");
     text.push_str("The Q-SAFE report of 9 December 2026 is under consultation. Its recommendations are advisory until RBI issues a binding direction.\n\n");
@@ -49,14 +64,14 @@ fn render_markdown(report: &Value, cbom: &Value) -> String {
     text.push('\n');
     for (number, summary) in RECS {
         text.push_str(&format!("## Recommendation {number}\n\n{summary}\n\n"));
-        text.push_str(&evidence(number, report, components));
+        text.push_str(&evidence(number, report, components.clone()));
         text.push('\n');
     }
     text.push_str("## Evidence limits\n\nKalPQC is read-only. It does not see business owners, data classification, or vendor contracts. Those fields stay blank for the reviewer.\n");
     text
 }
 
-fn evidence(number: &str, report: &Value, components: usize) -> String {
+fn evidence(number: &str, report: &Value, components: String) -> String {
     let failed = |prefix: &str| {
         report.get("results").and_then(Value::as_array).into_iter().flatten().filter(|row| {
             row.get("status").and_then(Value::as_str) == Some("failed")

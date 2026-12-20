@@ -30,6 +30,6 @@ pub mod ssh;
 pub mod targets;
 pub mod tls;
 
-pub const VERSION: &str = "0.4.0";
+pub const VERSION: &str = "0.4.1";
 
 pub const NOTICE: &str = "KalPQC is a read-only defensive scanner.\nScan only systems you are authorized to test.\nIt does not exploit, brute-force, or submit credentials.\nIt makes no telemetry or update calls.\n";

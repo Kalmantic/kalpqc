@@ -23,6 +23,17 @@ pub fn render(report: &Value) -> String {
             esc(&refs),
         ));
     }
+    let mut overdue = String::new();
+    for item in report.get("deadlines_overdue").and_then(Value::as_array).into_iter().flatten() {
+        overdue.push_str(&format!(
+            "<div class=\"card\"><strong>{}</strong> · {} days · {}<p>{}</p><p>{} asset(s)</p></div>",
+            esc(item.get("date").and_then(Value::as_str).unwrap_or("")),
+            item.get("days_remaining").and_then(Value::as_i64).unwrap_or(0),
+            esc(item.get("title").and_then(Value::as_str).unwrap_or("")),
+            esc(item.get("plain").and_then(Value::as_str).unwrap_or("")),
+            item.get("asset_count").and_then(Value::as_u64).unwrap_or(0),
+        ));
+    }
     let mut deadlines = String::new();
     for item in report.get("deadlines_soon").and_then(Value::as_array).into_iter().flatten() {
         deadlines.push_str(&format!(
@@ -60,6 +71,7 @@ pub fn render(report: &Value) -> String {
          <header><h1>KalPQC</h1><p>Find your weak crypto today, plan your quantum migration tomorrow.</p>\
          <p>Cryptographic verification report · {} · {}</p><p>Read-only scan. Scan only systems you are authorized to test.</p></header>\
          <main>{board}<section class=\"card\"><p>Overall readiness {} · Weak today {} · Quantum risk {} · {} verified · {} failed</p></section>\
+         <h2>Overdue deadlines</h2>{overdue}\
          <h2>Deadlines in the next 90 days</h2>{deadlines}\
          <h2>Failed controls</h2><table><tr><th>Check</th><th>Severity</th><th>Asset</th><th>Finding</th><th>References</th></tr>{failed}</table>\
          </main></body></html>",

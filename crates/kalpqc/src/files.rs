@@ -12,24 +12,35 @@ use walkdir::WalkDir;
 const SKIP: &[&str] = &[".git", "node_modules", "target", "dist", "build"];
 const SUFFIXES: &[&str] = &["pem", "crt", "cer", "cert", "der", "p12", "pfx", "jks", "key"];
 
-pub fn collect_files(root: &str) -> Vec<Asset> {
+pub fn collect_files(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
     let path = Path::new(root);
+    if !path.exists() {
+        return Err(format!("scan root does not exist: {root}"));
+    }
     if path.is_file() {
-        return inspect_file(path).into_iter().collect();
+        return Ok((inspect_file(path).into_iter().collect(), Vec::new()));
     }
     let mut assets = Vec::new();
+    let mut errors = Vec::new();
     for entry in WalkDir::new(path).into_iter().filter_entry(|entry| {
         let name = entry.file_name().to_string_lossy();
         !SKIP.iter().any(|skip| name == *skip)
     }) {
-        let Ok(entry) = entry else { continue };
-        if entry.file_type().is_file() {
-            if let Some(asset) = inspect_file(entry.path()) {
-                assets.push(asset);
+        match entry {
+            Ok(entry) if entry.file_type().is_file() => {
+                if let Some(asset) = inspect_file(entry.path()) {
+                    assets.push(asset);
+                }
             }
+            Ok(_) => {}
+            Err(error) => errors.push(error.to_string()),
         }
     }
-    assets
+    // A root that cannot be read at all is a failed scan, not an empty success.
+    if assets.is_empty() && !errors.is_empty() {
+        return Err(errors.join("; "));
+    }
+    Ok((assets, errors))
 }
 
 fn inspect_file(path: &Path) -> Option<Asset> {
@@ -103,10 +114,8 @@ fn key_info(data: &[u8]) -> Option<(u32, &'static str)> {
         return Some((key.n().bits() as u32, "RSA"));
     }
     if text.contains("EC PRIVATE KEY") || text.contains("BEGIN PRIVATE KEY") {
-        if text.contains("PRIVATE KEY") {
-            // Curve size is not always visible without a full EC parser. RSA is handled above.
-            return Some((0, "EC"));
-        }
+        // Curve size is not always visible without a full EC parser. RSA is handled above.
+        return Some((0, "EC"));
     }
     if text.contains("DSA PRIVATE KEY") {
         return Some((dsa_bits(data).unwrap_or(0), "DSA"));

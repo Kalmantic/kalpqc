@@ -17,10 +17,8 @@ pub fn facts_from_bytes(data: &[u8]) -> Option<Map<String, Value>> {
 pub fn first_cert_der(data: &[u8]) -> Option<Vec<u8>> {
     if data.starts_with(b"-----BEGIN") {
         let mut cursor = std::io::Cursor::new(data);
-        for item in rustls_pemfile::certs(&mut cursor) {
-            if let Ok(cert) = item {
-                return Some(cert.to_vec());
-            }
+        if let Some(cert) = rustls_pemfile::certs(&mut cursor).flatten().next() {
+            return Some(cert.to_vec());
         }
         return None;
     }

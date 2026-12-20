@@ -16,6 +16,7 @@ pub fn build(report: &Value) -> Value {
 
 /// Write pdf-data.json next to the other reports.
 pub fn write(report: &Value, out: &Path) -> Result<(), String> {
+    crate::engine::validate_report(report)?;
     std::fs::create_dir_all(out).map_err(|err| err.to_string())?;
     let text = serde_json::to_string_pretty(&build(report)).unwrap_or_default() + "\n";
     std::fs::write(out.join("pdf-data.json"), text).map_err(|err| err.to_string())

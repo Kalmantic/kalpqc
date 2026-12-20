@@ -89,6 +89,8 @@ mod tests {
 
     #[test]
     fn file_scan_with_no_connections_has_no_unexpected_egress() {
+        let _guard = crate::tls::CONNECT_TEST_LOCK.lock().unwrap();
+        let _ = crate::tls::take_connects();
         let proof = proof(&[], false, false, None);
         assert_eq!(proof["unexpected"], 0);
         assert_eq!(proof["telemetry"], false);

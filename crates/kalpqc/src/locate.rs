@@ -20,8 +20,8 @@ pub struct Placement {
 pub fn apply(report: &mut Value, sites_path: Option<&Path>, geoip_path: Option<&str>) -> Result<(), String> {
     let catalogue = crate::sites::load(sites_path)?;
     let geoip = geoip_path.map(str::to_string).or(catalogue.geoip.clone());
-    let prefixes = cloud::load(&catalogue.cloud_ranges);
-    let reader = geoip::open(geoip.as_deref());
+    let prefixes = cloud::load(&catalogue.cloud_ranges)?;
+    let reader = geoip::open(geoip.as_deref())?;
     let mut sites = Vec::new();
     if let Some(assets) = report.get_mut("assets").and_then(Value::as_array_mut) {
         for asset in assets {

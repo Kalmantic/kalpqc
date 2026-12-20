@@ -19,16 +19,19 @@ struct Pattern {
 }
 
 /// Walk a directory, or scan one file, and return one asset per matching line.
-pub fn collect_code(root: &str) -> Vec<Asset> {
+pub fn collect_code(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
     let path = Path::new(root);
-    let files = if path.is_file() { vec![path.to_path_buf()] } else { walk(path) };
+    if !path.exists() {
+        return Err(format!("scan root does not exist: {root}"));
+    }
+    let (files, warnings) = if path.is_file() { (vec![path.to_path_buf()], Vec::new()) } else { walk(path)? };
     let patterns = patterns();
     let pins = pin_patterns();
     let mut assets = Vec::new();
     for file in files {
         assets.extend(scan_file(&file, &patterns, &pins));
     }
-    assets
+    Ok((assets, warnings))
 }
 
 fn patterns() -> Vec<Pattern> {
@@ -54,22 +57,28 @@ fn pin_patterns() -> Vec<Regex> {
     vec![Regex::new(r"(?i)pin-sha256|PublicKeyPin|CertificatePinner|ssl[_-]?pinning|NSPinnedDomains").expect("pin")]
 }
 
-fn walk(root: &Path) -> Vec<PathBuf> {
+fn walk(root: &Path) -> Result<(Vec<PathBuf>, Vec<String>), String> {
     let mut found = Vec::new();
+    let mut errors = Vec::new();
     for entry in WalkDir::new(root).into_iter().filter_entry(|entry| {
         let name = entry.file_name().to_string_lossy();
         !SKIP.iter().any(|skip| name == *skip)
     }) {
-        let Ok(entry) = entry else { continue };
-        if !entry.file_type().is_file() {
-            continue;
-        }
-        let suffix = entry.path().extension().and_then(|ext| ext.to_str()).unwrap_or("").to_lowercase();
-        if SUFFIXES.contains(&suffix.as_str()) {
-            found.push(entry.path().to_path_buf());
+        match entry {
+            Ok(entry) if entry.file_type().is_file() => {
+                let suffix = entry.path().extension().and_then(|ext| ext.to_str()).unwrap_or("").to_lowercase();
+                if SUFFIXES.contains(&suffix.as_str()) {
+                    found.push(entry.path().to_path_buf());
+                }
+            }
+            Ok(_) => {}
+            Err(error) => errors.push(error.to_string()),
         }
     }
-    found
+    if found.is_empty() && !errors.is_empty() {
+        return Err(errors.join("; "));
+    }
+    Ok((found, errors))
 }
 
 fn scan_file(path: &Path, patterns: &[Pattern], pins: &[Regex]) -> Vec<Asset> {

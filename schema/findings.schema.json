@@ -26,7 +26,7 @@
       "properties": {
         "check_id": {
           "type": "string",
-          "pattern": "^(KQ|CBOM|HISTORY)-[A-Z0-9-]+$",
+          "pattern": "^(KQ|CBOM|HISTORY)-[A-Za-z0-9-]+$",
           "description": "Stable check identifier. Do not renumber published IDs."
         },
         "title": { "type": "string" },

@@ -11,24 +11,47 @@ pub const EXPIRY_DAYS: i64 = 60;
 /// Compare a previous report with the current report.
 pub fn diff_reports(previous: &Value, current: &Value) -> Value {
     let before = failed_keys(previous);
-    let after = failed_keys(current);
+    let current_status = status_map(current);
     let new_weak: Vec<Value> = failed_rows(current).into_iter().filter(|row| {
         let key = row_key(row);
         !before.contains(&key) && weak_category(row)
     }).map(brief).collect();
-    let fixed: Vec<Value> = failed_rows(previous).into_iter().filter(|row| !after.contains(&row_key(row))).map(brief).collect();
+    // A fix needs the same asset and check to be verified now.
+    let mut fixed = Vec::new();
+    let mut missing = Vec::new();
+    let mut skipped = Vec::new();
+    for row in failed_rows(previous) {
+        match current_status.get(&row_key(row)).map(String::as_str) {
+            Some("verified") => fixed.push(brief(row)),
+            Some("skipped") => skipped.push(brief(row)),
+            Some("failed") => {}
+            _ => missing.push(brief(row)),
+        }
+    }
     let previous_expiring = expiring_ids(previous);
     let certs: Vec<Value> = expiring_assets(current).into_iter().map(|(id, name, days)| {
         json!({"asset_id": id, "asset_name": name, "days_remaining": days, "newly": !previous_expiring.contains(&id)})
+    }).collect();
+    let expired: Vec<Value> = expired_assets(current).into_iter().map(|(id, name, days)| {
+        json!({"asset_id": id, "asset_name": name, "days_remaining": days})
     }).collect();
     let previous_deadlines = deadline_keys(previous);
     let newly_hit: Vec<Value> = deadline_rows(current).into_iter().filter(|row| !previous_deadlines.contains(&deadline_key(row))).collect();
     json!({
         "new_weak_crypto": new_weak,
         "fixed": fixed,
+        "missing": missing,
+        "skipped": skipped,
         "certs_nearing_expiry": certs,
+        "certs_expired": expired,
         "newly_hit_deadlines": newly_hit,
     })
+}
+
+fn status_map(report: &Value) -> std::collections::BTreeMap<String, String> {
+    report.get("results").and_then(Value::as_array).into_iter().flatten().map(|row| {
+        (row_key(row), row["status"].as_str().unwrap_or("").to_string())
+    }).collect()
 }
 
 fn failed_rows(report: &Value) -> Vec<&Value> {
@@ -62,7 +85,23 @@ fn expiring_assets(report: &Value) -> Vec<(String, String, i64)> {
     let mut rows = Vec::new();
     for asset in report.get("assets").and_then(Value::as_array).into_iter().flatten() {
         let Some(days) = asset["facts"]["cert.days_remaining"].as_i64() else { continue };
-        if days <= EXPIRY_DAYS {
+        // Expired certificates are listed separately. Day 0 is still expiring.
+        if (0..=EXPIRY_DAYS).contains(&days) {
+            rows.push((
+                asset["asset_id"].as_str().unwrap_or("").to_string(),
+                asset["name"].as_str().unwrap_or("").to_string(),
+                days,
+            ));
+        }
+    }
+    rows
+}
+
+fn expired_assets(report: &Value) -> Vec<(String, String, i64)> {
+    let mut rows = Vec::new();
+    for asset in report.get("assets").and_then(Value::as_array).into_iter().flatten() {
+        let Some(days) = asset["facts"]["cert.days_remaining"].as_i64() else { continue };
+        if days < 0 {
             rows.push((
                 asset["asset_id"].as_str().unwrap_or("").to_string(),
                 asset["name"].as_str().unwrap_or("").to_string(),
@@ -114,7 +153,10 @@ mod tests {
             "deadlines_soon": []
         });
         let current = json!({
-            "results": [{"check_id":"KQ-TLS-011","asset_id":"tls:a:443","asset_name":"a:443","status":"failed","severity":"critical","category":"weak-today","plain":"RSA-1024"}],
+            "results": [
+                {"check_id":"KQ-TLS-002","asset_id":"tls:a:443","asset_name":"a:443","status":"verified","severity":"high","category":"weak-today","plain":"TLS 1.0"},
+                {"check_id":"KQ-TLS-011","asset_id":"tls:a:443","asset_name":"a:443","status":"failed","severity":"critical","category":"weak-today","plain":"RSA-1024"}
+            ],
             "assets": [{"asset_id":"tls:a:443","name":"a:443","facts":{"cert.days_remaining": 12}}],
             "deadlines_soon": [{"id":"cca-rsa","date":"2027-01-01","title":"RSA issuance","assets":["a:443"]}]
         });
@@ -123,5 +165,49 @@ mod tests {
         assert_eq!(delta["fixed"].as_array().unwrap().len(), 1);
         assert_eq!(delta["certs_nearing_expiry"][0]["newly"], true);
         assert_eq!(delta["newly_hit_deadlines"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn review_02_moved_or_skipped_results_are_not_fixes() {
+        let previous = json!({
+            "results": [{"check_id":"KQ-FILE-002","asset_id":"file:old.crt","asset_name":"old.crt","status":"failed","severity":"high","category":"weak-today","plain":"weak"}],
+            "assets": [],
+            "deadlines_soon": []
+        });
+        let moved = json!({
+            "results": [{"check_id":"KQ-FILE-002","asset_id":"file:new.crt","asset_name":"new.crt","status":"failed","severity":"high","category":"weak-today","plain":"weak"}],
+            "assets": [],
+            "deadlines_soon": []
+        });
+        let skipped = json!({
+            "results": [{"check_id":"KQ-FILE-002","asset_id":"file:old.crt","asset_name":"old.crt","status":"skipped","severity":"high","category":"weak-today","plain":"weak"}],
+            "assets": [],
+            "deadlines_soon": []
+        });
+        let verified = json!({
+            "results": [{"check_id":"KQ-FILE-002","asset_id":"file:old.crt","asset_name":"old.crt","status":"verified","severity":"high","category":"weak-today","plain":"weak"}],
+            "assets": [],
+            "deadlines_soon": []
+        });
+        assert_eq!(diff_reports(&previous, &moved)["fixed"].as_array().unwrap().len(), 0);
+        assert_eq!(diff_reports(&previous, &moved)["missing"].as_array().unwrap().len(), 1);
+        assert_eq!(diff_reports(&previous, &skipped)["fixed"].as_array().unwrap().len(), 0);
+        assert_eq!(diff_reports(&previous, &skipped)["skipped"].as_array().unwrap().len(), 1);
+        assert_eq!(diff_reports(&previous, &verified)["fixed"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn review_18_expired_certs_are_not_nearing_expiry() {
+        let report = |days: i64| json!({
+            "results": [],
+            "assets": [{"asset_id":"file:a","name":"a","facts":{"cert.days_remaining": days}}],
+            "deadlines_soon": []
+        });
+        let empty = json!({"results": [], "assets": [], "deadlines_soon": []});
+        assert_eq!(diff_reports(&empty, &report(-1))["certs_expired"].as_array().unwrap().len(), 1);
+        assert_eq!(diff_reports(&empty, &report(-1))["certs_nearing_expiry"].as_array().unwrap().len(), 0);
+        assert_eq!(diff_reports(&empty, &report(0))["certs_nearing_expiry"].as_array().unwrap().len(), 1);
+        assert_eq!(diff_reports(&empty, &report(60))["certs_nearing_expiry"].as_array().unwrap().len(), 1);
+        assert_eq!(diff_reports(&empty, &report(61))["certs_nearing_expiry"].as_array().unwrap().len(), 0);
     }
 }

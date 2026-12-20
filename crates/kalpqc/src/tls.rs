@@ -12,6 +12,9 @@ use x509_parser::prelude::FromDer;
 
 /// Connections opened by this process during the current scan.
 static CONNECTS: Mutex<Vec<(String, u16)>> = Mutex::new(Vec::new());
+/// Serializes tests that read or record process-wide connections.
+#[cfg(test)]
+pub static CONNECT_TEST_LOCK: Mutex<()> = Mutex::new(());
 /// Host to IP pairs already resolved by a scan connection. Locate reuses these and does no new lookup.
 static RESOLVED: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
@@ -123,9 +126,7 @@ pub fn collect_tls(host: &str, port: u16, timeout: Duration) -> Asset {
             weak.push(json!(name));
         }
     }
-    if asset.facts.get("tls.weak_ciphers").is_none() {
-        asset.set("tls.weak_ciphers", json!(weak));
-    } else if !weak.is_empty() {
+    if asset.facts.get("tls.weak_ciphers").is_none() || !weak.is_empty() {
         asset.set("tls.weak_ciphers", json!(weak));
     }
     if asset.facts.get("tls.reachable").and_then(|value| value.as_bool()) == Some(true) {
@@ -161,14 +162,20 @@ fn rustls_handshake(host: &str, port: u16, timeout: Duration, sni: Option<&str>,
     Some(Handshake { version: normalize_version(&version), cipher, chain })
 }
 
+fn client_builder() -> Option<rustls::ConfigBuilder<rustls::ClientConfig, rustls::WantsVerifier>> {
+    rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+        .with_safe_default_protocol_versions()
+        .ok()
+}
+
 fn verified_config() -> Option<rustls::ClientConfig> {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    Some(rustls::ClientConfig::builder().with_root_certificates(roots).with_no_client_auth())
+    Some(client_builder()?.with_root_certificates(roots).with_no_client_auth())
 }
 
 fn accepting_config() -> Option<rustls::ClientConfig> {
-    let config = rustls::ClientConfig::builder()
+    let config = client_builder()?
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(AcceptAny))
         .with_no_client_auth();

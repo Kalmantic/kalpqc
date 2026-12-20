@@ -74,7 +74,9 @@ fn get(host: &str, port: u16, path: &str, timeout: Duration, use_tls: bool) -> O
 }
 
 fn tls_exchange(host: &str, mut stream: TcpStream, request: &[u8]) -> Option<Vec<u8>> {
-    let config = rustls::ClientConfig::builder()
+    let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+        .with_safe_default_protocol_versions()
+        .ok()?
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(AcceptAny))
         .with_no_client_auth();
