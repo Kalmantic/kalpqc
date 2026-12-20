@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from kalqscan.models import SEVERITY_RANK, ControlResult
+from kalpqc.models import SEVERITY_RANK, ControlResult
 
 # Lower number means fix sooner. Weak-today criticals come before quantum work.
 CATEGORY_ORDER = {"weak-today": 0, "deadline": 1, "hygiene": 2, "quantum-risk": 3}

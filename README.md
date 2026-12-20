@@ -1,6 +1,8 @@
-# kalqscan
+# KalPQC
 
-kalqscan is a defensive verification harness from Kalmantic AI Labs. It helps banks and other regulated enterprises inventory cryptographic assets, find weak points that matter today, and plan a post-quantum migration.
+Find your weak crypto today, plan your quantum migration tomorrow.
+
+KalPQC is a defensive verification harness from Kalmantic AI Labs. It helps banks and other regulated enterprises inventory cryptographic assets, find weak points that matter today, and plan a post-quantum migration.
 
 Engineers run the command. CXOs read the HTML report.
 
@@ -26,7 +28,7 @@ It is built like a verification harness: a runner collects evidence, then declar
 
 **Deadlines**
 
-Dates live in `kalqscan/data/deadlines.yaml`, not in code. The CXO summary highlights deadlines in the next 90 days. As verified on 20 December 2026:
+Dates live in `kalpqc/data/deadlines.yaml`, not in code. The CXO summary highlights deadlines in the next 90 days. As verified on 20 December 2026:
 
 - 1 January 2027: Indian certifying authorities stop issuing new RSA-2048 and P-256 digital signature certificates. Existing certificates stay valid until expiry.
 - 23 February 2027: Windows removes trust in ECDSA P-256 roots.
@@ -37,31 +39,31 @@ Dates live in `kalqscan/data/deadlines.yaml`, not in code. The CXO summary highl
 
 ```bash
 pip install .
-kalqscan --help
+kalpqc --help
 ```
 
 A container image is in the `Dockerfile`. A single binary can be built with PyInstaller:
 
 ```bash
 pip install pyinstaller
-pyinstaller --onefile --name kalqscan kalqscan/__main__.py
+pyinstaller --onefile --name kalpqc kalpqc/__main__.py
 ```
 
-The scan host needs Python 3.10 or later. `openssl` on the PATH lets kalqscan read the full certificate chain. Post-quantum group detection does not need OpenSSL 3.5; kalqscan sends its own TLS ClientHello.
+The scan host needs Python 3.10 or later. `openssl` on the PATH lets KalPQC read the full certificate chain. Post-quantum group detection does not need OpenSSL 3.5; KalPQC sends its own TLS ClientHello.
 
 ## Run
 
-Scan only systems you are authorized to test. kalqscan is read-only. It does not exploit, brute-force, or send credentials. It makes no telemetry or update calls.
+Scan only systems you are authorized to test. KalPQC is read-only. It does not exploit, brute-force, or send credentials. It makes no telemetry or update calls.
 
 ```bash
-kalqscan scan www.example.com --profile bank-baseline --out kalqscan-out
-kalqscan scan --targets-file examples/targets.csv --profile tls-hygiene
-kalqscan scan --path ./certs --path ./src --no-dns
-kalqscan checks
-kalqscan profiles
+kalpqc scan www.example.com --profile bank-baseline --out kalpqc-out
+kalpqc scan --targets-file examples/targets.csv --profile tls-hygiene
+kalpqc scan --path ./certs --path ./src --no-dns
+kalpqc checks
+kalpqc profiles
 ```
 
-`examples/kalqscan.yaml` records the same settings for operators who keep a run sheet. The command line is the interface that executes a scan.
+`examples/kalpqc.yaml` records the same settings for operators who keep a run sheet. The command line is the interface that executes a scan.
 
 Profiles:
 
@@ -77,10 +79,10 @@ Outputs in the `--out` directory:
 - `findings.jsonl` and `findings.syslog` — SIEM-friendly events
 - `findings.sarif` — SARIF 2.1.0
 
-Run history is stored locally in `kalqscan-history.db`.
+Run history is stored locally in `kalpqc-history.db`.
 
 ```bash
-kalqscan scan --targets-file examples/targets.txt --baseline latest
+kalpqc scan --targets-file examples/targets.txt --baseline latest
 ```
 
 The second run records what improved or regressed. If a new critical finding appears, the command exits with status 2.
@@ -88,17 +90,17 @@ The second run records what improved or regressed. If a new critical finding app
 ## Offline check packs
 
 ```bash
-kalqscan packs checksum ./my-pack
-kalqscan packs verify ./my-pack
-kalqscan packs import ./my-pack --dest ./kalqscan-packs
-kalqscan scan example.com --packs-dir ./kalqscan-packs
+kalpqc packs checksum ./my-pack
+kalpqc packs verify ./my-pack
+kalpqc packs import ./my-pack --dest ./kalpqc-packs
+kalpqc scan example.com --packs-dir ./kalpqc-packs
 ```
 
 Version 1 verifies a SHA-256 checksum file. That is an integrity check, not a public-key signature.
 
 ## How this sits next to other tools
 
-testssl.sh and SSLyze go deeper on TLS protocol testing. CBOMkit inventories cryptography in source code and container filesystems. kalqscan is the bank-facing harness around those jobs: one authorized target list, separate scores for weak-today and quantum risk, dated deadline checks, a CXO report, CBOM export, local history, and SIEM output. It can sit beside those tools.
+testssl.sh and SSLyze go deeper on TLS protocol testing. CBOMkit inventories cryptography in source code and container filesystems. KalPQC is the bank-facing harness around those jobs: one authorized target list, separate scores for weak-today and quantum risk, dated deadline checks, a CXO report, CBOM export, local history, and SIEM output. It can sit beside those tools.
 
 ## Safety and deployment
 

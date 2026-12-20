@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kalqscan"
+name = "kalpqc"
 version = "0.1.0"
-description = "Defensive cryptographic verification harness for banks and regulated enterprises"
+description = "KalPQC: find weak crypto today and plan a post-quantum migration"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
@@ -27,13 +27,13 @@ dependencies = [
 dev = ["pytest>=7"]
 
 [project.scripts]
-kalqscan = "kalqscan.cli:main"
+kalpqc = "kalpqc.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["kalqscan*"]
+include = ["kalpqc*"]
 
 [tool.setuptools.package-data]
-kalqscan = [
+kalpqc = [
   "checks/*.yaml",
   "profiles/*.yaml",
   "data/*.yaml",

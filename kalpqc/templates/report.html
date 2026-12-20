@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>kalqscan report — {{ report.profile_title }}</title>
+  <title>KalPQC report — {{ report.profile_title }}</title>
   <style>
     :root { --ink:#142033; --muted:#5c6b80; --line:#d9e0ea; --bg:#f4f7fb; --card:#fff; --bad:#9b2335; --ok:#0f6e56; --warn:#8a5a00; }
     * { box-sizing: border-box; }
@@ -30,8 +30,9 @@
 </head>
 <body>
   <header>
-    <h1>Cryptographic verification report</h1>
-    <p>kalqscan by Kalmantic AI Labs · {{ report.profile_title }} · {{ report.generated_at }}</p>
+    <h1>KalPQC</h1>
+    <p>Find your weak crypto today, plan your quantum migration tomorrow.</p>
+    <p>Cryptographic verification report · Kalmantic AI Labs · {{ report.profile_title }} · {{ report.generated_at }}</p>
     <p>Read-only scan. Controls verified versus failed. Scan only systems you are authorized to test.</p>
   </header>
   <main>
@@ -151,7 +152,7 @@
     </table>
   </main>
   <footer>
-    kalqscan does not exploit systems, submit credentials, or send telemetry.
+    KalPQC does not exploit systems, submit credentials, or send telemetry.
     Quantum-vulnerable certificates are expected until certificate authorities issue post-quantum signatures.
     Hybrid key exchange is the near-term control for harvest-now-decrypt-later risk (NIST FIPS 203).
   </footer>

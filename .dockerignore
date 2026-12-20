@@ -2,7 +2,7 @@
 .venv
 __pycache__
 .pytest_cache
-kalqscan-out
+kalpqc-out
 *.db
 samples
 tests

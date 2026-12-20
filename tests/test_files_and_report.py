@@ -6,10 +6,10 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from kalqscan.cbom import build_cbom
-from kalqscan.collectors.code import collect_code
-from kalqscan.collectors.files import collect_files
-from kalqscan.report_html import render_html
+from kalpqc.cbom import build_cbom
+from kalpqc.collectors.code import collect_code
+from kalpqc.collectors.files import collect_files
+from kalpqc.report_html import render_html
 
 
 def test_file_inventory_reads_certificate(tmp_path: Path):
@@ -75,6 +75,8 @@ def test_html_and_cbom_render():
     html = render_html(report)
     assert "Deadlines in the next 90 days" in html
     assert "Overall readiness" in html
+    assert "KalPQC" in html
+    assert "Find your weak crypto today, plan your quantum migration tomorrow." in html
     cbom = build_cbom(report)
     assert cbom["bomFormat"] == "CycloneDX"
     assert cbom["specVersion"] == "1.6"

@@ -6,18 +6,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from kalqscan.checks_load import load_checks, load_profiles, select_checks
-from kalqscan.collectors.code import collect_code
-from kalqscan.collectors.dnscheck import collect_dns
-from kalqscan.collectors.files import collect_files
-from kalqscan.collectors.http import collect_http
-from kalqscan.collectors.ssh import collect_ssh
-from kalqscan.collectors.tls import collect_tls
-from kalqscan.deadlines import asset_hits, deadline_date_for, load_deadline_data, upcoming
-from kalqscan.match import evaluate, explain
-from kalqscan.models import Asset, Check, ControlResult, Target
-from kalqscan.safety import DEFAULT_CONCURRENCY, DEFAULT_DELAY, DEFAULT_TIMEOUT, RateLimiter
-from kalqscan.scoring import score_results
+from kalpqc.checks_load import load_checks, load_profiles, select_checks
+from kalpqc.collectors.code import collect_code
+from kalpqc.collectors.dnscheck import collect_dns
+from kalpqc.collectors.files import collect_files
+from kalpqc.collectors.http import collect_http
+from kalpqc.collectors.ssh import collect_ssh
+from kalpqc.collectors.tls import collect_tls
+from kalpqc.deadlines import asset_hits, deadline_date_for, load_deadline_data, upcoming
+from kalpqc.match import evaluate, explain
+from kalpqc.models import Asset, Check, ControlResult, Target
+from kalpqc.safety import DEFAULT_CONCURRENCY, DEFAULT_DELAY, DEFAULT_TIMEOUT, RateLimiter
+from kalpqc.scoring import score_results
 
 
 def run_scan(
@@ -43,7 +43,7 @@ def run_scan(
     results = evaluate_checks(assets, checks, deadline_data)
     scores = score_results(results)
     return {
-        "tool": "kalqscan",
+        "tool": "kalpqc",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "profile": profile_id,
         "profile_title": profile.get("title", profile_id),

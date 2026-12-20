@@ -8,13 +8,13 @@ from typing import Any
 
 import yaml
 
-from kalqscan.deadlines import deadline_checks
-from kalqscan.models import Check
+from kalpqc.deadlines import deadline_checks
+from kalpqc.models import Check
 
 
 def load_checks(extra_dirs: list[Path] | None = None) -> list[Check]:
     checks: list[Check] = []
-    checks.extend(_load_dir(resources.files("kalqscan.checks")))
+    checks.extend(_load_dir(resources.files("kalpqc.checks")))
     for directory in extra_dirs or []:
         checks.extend(_load_path(directory))
     checks.extend(deadline_checks())
@@ -25,7 +25,7 @@ def load_checks(extra_dirs: list[Path] | None = None) -> list[Check]:
 
 def load_profiles() -> dict[str, dict[str, Any]]:
     profiles = {}
-    folder = resources.files("kalqscan.profiles")
+    folder = resources.files("kalpqc.profiles")
     for item in folder.iterdir():
         if item.name.endswith(".yaml"):
             data = yaml.safe_load(item.read_text(encoding="utf-8"))

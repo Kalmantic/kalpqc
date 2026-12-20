@@ -16,7 +16,7 @@ def write_jsonl(report: dict[str, Any], path: Path) -> None:
     lines = []
     for row in report.get("results", []):
         event = {
-            "tool": "kalqscan",
+            "tool": "kalpqc",
             "run_id": report.get("run_id"),
             "time": report.get("generated_at"),
             "profile": report.get("profile"),
@@ -46,7 +46,7 @@ def write_syslog(report: dict[str, Any], path: Path) -> None:
             f"asset={row['asset_name']} category={row['category']} title={row['title']}"
         )
         lines.append(
-            f"<{syslog_pri}>1 {report.get('generated_at')} kalqscan kalqscan - {row['check_id']} - {msg}"
+            f"<{syslog_pri}>1 {report.get('generated_at')} kalpqc kalpqc - {row['check_id']} - {msg}"
         )
     path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
 
@@ -76,7 +76,7 @@ def write_sarif(report: dict[str, Any], path: Path) -> None:
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "runs": [
             {
-                "tool": {"driver": {"name": "kalqscan", "informationUri": "https://kalmantic.example", "rules": list(rules.values())}},
+                "tool": {"driver": {"name": "kalpqc", "informationUri": "https://kalmantic.example", "rules": list(rules.values())}},
                 "results": results,
             }
         ],

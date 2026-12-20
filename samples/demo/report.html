@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>kalqscan report — Bank baseline</title>
+  <title>KalPQC report — Bank baseline</title>
   <style>
     :root { --ink:#142033; --muted:#5c6b80; --line:#d9e0ea; --bg:#f4f7fb; --card:#fff; --bad:#9b2335; --ok:#0f6e56; --warn:#8a5a00; }
     * { box-sizing: border-box; }
@@ -30,16 +30,17 @@
 </head>
 <body>
   <header>
-    <h1>Cryptographic verification report</h1>
-    <p>kalqscan by Kalmantic AI Labs · Bank baseline · 2026-12-20T10:17:05.855833+00:00</p>
+    <h1>KalPQC</h1>
+    <p>Find your weak crypto today, plan your quantum migration tomorrow.</p>
+    <p>Cryptographic verification report · Kalmantic AI Labs · Bank baseline · 2026-12-20T14:23:14.541918+00:00</p>
     <p>Read-only scan. Controls verified versus failed. Scan only systems you are authorized to test.</p>
   </header>
   <main>
     <section class="grid">
       <div class="card"><div class="muted">Overall readiness</div><div class="score">72</div></div>
-      <div class="card"><div class="muted">Weak today</div><div class="score">74</div></div>
+      <div class="card"><div class="muted">Weak today</div><div class="score">75</div></div>
       <div class="card"><div class="muted">Quantum risk</div><div class="score">24</div></div>
-      <div class="card"><div class="muted">Controls</div><div class="score ok">116</div><div class="muted">verified · 72 failed</div></div>
+      <div class="card"><div class="muted">Controls</div><div class="score ok">119</div><div class="muted">verified · 72 failed</div></div>
     </section>
 
     <h2>Deadlines in the next 90 days</h2>
@@ -87,8 +88,8 @@
       <p>Failed controls by severity:
         critical 3,
         high 29,
-        medium 33,
-        low 7.
+        medium 32,
+        low 8.
       </p>
       <ul>
         
@@ -119,7 +120,7 @@
       <thead><tr><th>Run</th><th>When</th><th>Readiness</th><th>Weak today</th><th>Quantum</th><th>Failed</th></tr></thead>
       <tbody>
         
-        <tr><td>8fb3890ca800</td><td>2026-12-20T10:17:05.855833+00:00</td><td>72</td><td>74</td><td>24</td><td>72</td></tr>
+        <tr><td>301ceb11e7a9</td><td>2026-12-20T14:23:14.541918+00:00</td><td>72</td><td>75</td><td>24</td><td>72</td></tr>
         
       </tbody>
     </table>
@@ -191,7 +192,7 @@
           <td><span class="sev-medium">medium</span><br>TLS 1.2 or TLS 1.3 is available<br><span class="muted">Enable TLS 1.2 and TLS 1.3.</span></td>
           <td>The server does not offer TLS 1.2 or TLS 1.3.</td>
           <td>NIST SP 800-52 Rev. 2</td>
-          <td>2</td>
+          <td>1</td>
         </tr>
         
         <tr>
@@ -238,6 +239,14 @@
           <td class="sev-low">low</td>
           <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
           <td>cloudflare.com:443</td>
+          <td>hygiene</td>
+          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
+        </tr>
+        
+        <tr>
+          <td class="sev-low">low</td>
+          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
+          <td>expired.badssl.com:443</td>
           <td>hygiene</td>
           <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
         </tr>
@@ -567,7 +576,7 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>sha256.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;]</td>
+          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
         </tr>
         
         <tr>
@@ -575,15 +584,7 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>sha256.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;]</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-medium">medium</td>
-          <td>KQ-TLS-004<br>TLS 1.2 or TLS 1.3 is available</td>
-          <td>sha256.badssl.com:443</td>
-          <td>weak-today</td>
-          <td>The server does not offer TLS 1.2 or TLS 1.3. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;]</td>
+          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
         </tr>
         
         <tr>
@@ -836,7 +837,7 @@
             
             
             
-             · no HTTP response
+            
           </td>
         </tr>
         
@@ -1031,7 +1032,7 @@
     </table>
   </main>
   <footer>
-    kalqscan does not exploit systems, submit credentials, or send telemetry.
+    KalPQC does not exploit systems, submit credentials, or send telemetry.
     Quantum-vulnerable certificates are expected until certificate authorities issue post-quantum signatures.
     Hybrid key exchange is the near-term control for harvest-now-decrypt-later risk (NIST FIPS 203).
   </footer>

@@ -17,8 +17,8 @@ import csv
 import ipaddress
 from pathlib import Path
 
-from kalqscan.models import Target
-from kalqscan.safety import DEFAULT_MAX_HOSTS
+from kalpqc.models import Target
+from kalpqc.safety import DEFAULT_MAX_HOSTS
 
 DEFAULT_PORTS = [443, 22]
 

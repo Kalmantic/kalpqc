@@ -1,7 +1,7 @@
 """Read public DNS records that describe email and certificate posture.
 
 Queries go only to the domain under test, through the system resolver.
-There is no call to a kalqscan service. Use --no-dns when the scan host
+There is no call to a kalpqc service. Use --no-dns when the scan host
 must not resolve names.
 """
 
@@ -12,7 +12,7 @@ from typing import Any
 import dns.exception
 import dns.resolver
 
-from kalqscan.models import Asset
+from kalpqc.models import Asset
 
 # Common DKIM selectors. A miss does not prove DKIM is absent.
 DEFAULT_DKIM_SELECTORS = ("default", "google", "selector1", "selector2", "k1", "s1", "dkim", "mail")

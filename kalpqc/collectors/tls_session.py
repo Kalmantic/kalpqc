@@ -73,7 +73,7 @@ def read_hsts(host, port, timeout, sni) -> bool | None:
     try:
         with socket.create_connection((host, port), timeout) as raw:
             with ctx.wrap_socket(raw, server_hostname=sni) as tls:
-                req = f"GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nUser-Agent: kalqscan\r\n\r\n"
+                req = f"GET / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nUser-Agent: kalpqc\r\n\r\n"
                 tls.sendall(req.encode("ascii"))
                 data = tls.recv(8192).decode("latin1", "replace")
     except (ssl.SSLError, OSError, TimeoutError):

@@ -1,24 +1,24 @@
 {
-  "tool": "kalqscan",
-  "generated_at": "2026-12-20T10:17:05.855833+00:00",
+  "tool": "kalpqc",
+  "generated_at": "2026-12-20T14:23:14.541918+00:00",
   "profile": "bank-baseline",
   "profile_title": "Bank baseline",
   "scores": {
     "readiness": 72,
-    "weak_today": 74,
+    "weak_today": 75,
     "quantum_risk": 24,
-    "verified": 116,
+    "verified": 119,
     "failed": 72,
-    "skipped": 17,
+    "skipped": 14,
     "failed_by_severity": {
-      "low": 7,
+      "low": 8,
       "high": 29,
-      "medium": 33,
+      "medium": 32,
       "critical": 3
     },
     "failed_by_category": {
-      "hygiene": 7,
-      "weak-today": 31,
+      "hygiene": 8,
+      "weak-today": 30,
       "quantum-risk": 14,
       "deadline": 20
     }
@@ -47,17 +47,17 @@
       "evidence": {
         "exposed": [],
         "headers": {
-          "date": "Sun, 20 Dec 2026 10:15:36 GMT",
+          "date": "Sun, 20 Dec 2026 14:22:16 GMT",
           "content-type": "text/html; charset=UTF-8",
           "transfer-encoding": "chunked",
           "connection": "close",
           "location": "https://www.cloudflare.com/",
           "strict-transport-security": "max-age=15780000; includeSubDomains",
-          "set-cookie": "__cf_bm=TvXGXasaMDuiLb3Y5P8cm0KQuoItLga1SaKvYmfPPO4-1797761736.3432388-1.0.1.1-ac1.EPpn.HLsbItiMVCVG0yzutKzhT6YsowqX8VLc.xSSj7jyrY51_2kdo5sMx1kjCi9_tFsBxHE6hTts.T02zXTzSX5pXHzTKo65q8uK.IPC5yVbEjDXmpi4DVVxUk7; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=cloudflare.com; Expires=Sun, 20 Dec 2026 10:45:36 GMT",
-          "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=wAnan5ZyJWRAIAeYOj90xWgZ0nqiCabZAc76nZJ4sIRHmm6C3hMexydwgn66VzFzcLLlmuZXKSTyLK2jyWbQgBi5hrB1XqsyvtFd5rVL9LfCYi7HX27z0ap70qSqhaDW\"}]}",
+          "set-cookie": "__cf_bm=oc_TlmthLac4N4C1e8CWrZhs5gLTzVCCFS1GtF48Gxw-1797776536.1826088-1.0.1.1-azDkDoPu3AGykxO2pwtPw7OUJKRsDcBiSGzNbnxMclCB3cqyxsq_Fudc80E5XX9ed9vkyA.A0OWo180ooTzkZLFEt9Vx2M5lV4FOyEWKxP2L0UY3IIh8kI0tqBBWriNQ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=cloudflare.com; Expires=Sun, 20 Dec 2026 14:52:16 GMT",
+          "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=505zC9ndBUe7AnpZKSrFIpsYMB1MMnDZH2NzyeCQQQ%2BZLNxq7R9SL3FbHSrWhne0EAT6vcN0J7gUC9LmdutFJsCpjc8NncQE46IVZ0YnrgBGXyOEz7J02ieEsK180W5N\"}]}",
           "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
           "server": "cloudflare",
-          "cf-ray": "a6cde304298d6e10-PDX",
+          "cf-ray": "a6cf4c57297e4b01-PDX",
           "alt-svc": "h3=\":443\"; ma=86400"
         }
       },
@@ -70,10 +70,34 @@
       "facts": {
         "http.host": "expired.badssl.com",
         "http.port": 443,
-        "http.reachable": false
+        "http.reachable": true,
+        "http.status": 200,
+        "http.tls": true,
+        "http.header.strict-transport-security": false,
+        "http.header.content-security-policy": false,
+        "http.header.x-frame-options": false,
+        "http.header.x-content-type-options": false,
+        "http.header.referrer-policy": false,
+        "http.header.permissions-policy": false,
+        "http.server": "nginx/1.10.3 (Ubuntu)",
+        "http.exposed_paths": [],
+        "http.git_exposed": false
       },
-      "evidence": {},
-      "error": "no HTTP response"
+      "evidence": {
+        "exposed": [],
+        "headers": {
+          "server": "nginx/1.10.3 (Ubuntu)",
+          "date": "Sun, 20 Dec 2026 14:22:40 GMT",
+          "content-type": "text/html",
+          "content-length": "494",
+          "last-modified": "Tue, 15 Dec 2026 21:00:44 GMT",
+          "connection": "close",
+          "etag": "\"6b21aa7c-1ee\"",
+          "cache-control": "no-store",
+          "accept-ranges": "bytes"
+        }
+      },
+      "error": null
     },
     {
       "asset_id": "http:github.com:443",
@@ -125,11 +149,11 @@
           }
         ],
         "headers": {
-          "date": "Sun, 20 Dec 2026 10:15:36 GMT",
+          "date": "Sun, 20 Dec 2026 14:22:08 GMT",
           "content-type": "text/html; charset=utf-8",
           "vary": "X-PJAX, X-PJAX-Container, Turbo-Visit, Turbo-Frame, X-Requested-With, X-GitHub-Client-Version, Accept-Language, Accept, Sec-Fetch-Site,Accept-Encoding, Accept, X-Requested-With",
           "content-language": "en-US",
-          "etag": "W/\"390d37be44848b5fd28cbdec402af969\"",
+          "etag": "W/\"1fec09033850fece0faa6c9de1a0d0a7\"",
           "cache-control": "max-age=0, private, must-revalidate",
           "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
           "x-frame-options": "deny",
@@ -139,8 +163,8 @@
           "content-security-policy": "default-src 'none'; base-uri 'self'; child-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/; connect-src 'self' uploads.github.com www.githubstatus.com collector.github.com raw.githubusercontent.com api.github.com github-cloud.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com github-production-upload-manifest-file-7fdce7.s3.amazonaws.com github-production-user-asset-6210df.s3.amazonaws.com *.rel.tunnels.api.visualstudio.com wss://*.rel.tunnels.api.visualstudio.com github.githubassets.com objects-origin.githubusercontent.com copilot-proxy.githubusercontent.com proxy.individual.githubcopilot.com proxy.business.githubcopilot.com proxy.enterprise.githubcopilot.com *.actions.githubusercontent.com wss://*.actions.githubusercontent.com productionresultssa0.blob.core.windows.net productionresultssa1.blob.core.windows.net productionresultssa2.blob.core.windows.net productionresultssa3.blob.core.windows.net productionresultssa4.blob.core.windows.net productionresultssa5.blob.core.windows.net productionresultssa6.blob.core.windows.net productionresultssa7.blob.core.windows.net productionresultssa8.blob.core.windows.net productionresultssa9.blob.core.windows.net productionresultssa10.blob.core.windows.net productionresultssa11.blob.core.windows.net productionresultssa12.blob.core.windows.net productionresultssa13.blob.core.windows.net productionresultssa14.blob.core.windows.net productionresultssa15.blob.core.windows.net productionresultssa16.blob.core.windows.net productionresultssa17.blob.core.windows.net productionresultssa18.blob.core.windows.net productionresultssa19.blob.core.windows.net productionresultssa30.blob.core.windows.net productionresultssa31.blob.core.windows.net productionresultssa32.blob.core.windows.net github-production-repository-image-32fea6.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com insights.github.com wss://alive.github.com wss://alive-staging.github.com api.githubcopilot.com api.individual.githubcopilot.com api.business.githubcopilot.com api.enterprise.githubcopilot.com wss://*.wps.githubcopilot.com wss://production-copilot-host.webpubsub.azure.com wss://production-copilot-host-centralus.webpubsub.azure.com wss://production-copilot-host-centralus-02.webpubsub.azure.com wss://production-copilot-host-westus.webpubsub.azure.com wss://production-copilot-host-westus3.webpubsub.azure.com wss://production-copilot-host-eastasia.webpubsub.azure.com wss://production-copilot-host-austriaeast.webpubsub.azure.com api.github.com/cmc_internal/api/ edge.fullstory.com rs.fullstory.com browser.events.data.microsoft.com; font-src github.githubassets.com; form-action 'self' github.com gist.github.com copilot-workspace.githubnext.com objects-origin.githubusercontent.com; frame-ancestors 'none'; frame-src viewscreen.githubusercontent.com notebooks.githubusercontent.com www.youtube-nocookie.com; img-src 'self' data: blob: github.githubassets.com media.githubusercontent.com camo.githubusercontent.com identicons.github.com avatars.githubusercontent.com private-avatars.githubusercontent.com github-cloud.s3.amazonaws.com objects.githubusercontent.com release-assets.githubusercontent.com secured-user-images.githubusercontent.com user-images.githubusercontent.com private-user-images.githubusercontent.com opengraph.githubassets.com repository-images.githubusercontent.com marketplace-screenshots.githubusercontent.com copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ github-production-user-asset-6210df.s3.amazonaws.com customer-stories-feed.github.com spotlights-feed.github.com explore-feed.github.com *.googleusercontent.com objects-origin.githubusercontent.com *.githubusercontent.com images.ctfassets.net/8aevphvgewt8/; manifest-src 'self'; media-src github.com user-images.githubusercontent.com secured-user-images.githubusercontent.com private-user-images.githubusercontent.com github-production-user-asset-6210df.s3.amazonaws.com gist.github.com github.githubassets.com assets.ctfassets.net/8aevphvgewt8/ videos.ctfassets.net/8aevphvgewt8/; script-src github.githubassets.com 'sha256-j5P+5/dgEXruf2TAptZ9PfZnp+oyJn16ilOjeTBeeig='; style-src 'unsafe-inline' github.githubassets.com; upgrade-insecure-requests; worker-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/",
           "server": "github.com",
           "accept-ranges": "bytes",
-          "set-cookie": "logged_in=no; expires=Mon, 20 Dec 2027 10:15:38 GMT; domain=.github.com; path=/; HttpOnly; secure; SameSite=Lax",
-          "x-github-request-id": "1F7B:2F7F28:62EB06:E0E107:6B27AACA",
+          "set-cookie": "logged_in=no; expires=Mon, 20 Dec 2027 14:22:18 GMT; domain=.github.com; path=/; HttpOnly; secure; SameSite=Lax",
+          "x-github-request-id": "3050:5FC5A:6AF292:F569B2:6B27E49A",
           "x-github-edge-region": "westus2",
           "connection": "close",
           "transfer-encoding": "chunked"
@@ -184,7 +208,7 @@
         "exposed": [],
         "headers": {
           "server": "nginx/1.10.3 (Ubuntu)",
-          "date": "Sun, 20 Dec 2026 10:16:43 GMT",
+          "date": "Sun, 20 Dec 2026 14:22:44 GMT",
           "content-type": "text/html",
           "content-length": "502",
           "last-modified": "Tue, 15 Dec 2026 21:00:44 GMT",
@@ -220,7 +244,7 @@
         "exposed": [],
         "headers": {
           "server": "nginx/1.10.3 (Ubuntu)",
-          "date": "Sun, 20 Dec 2026 10:16:33 GMT",
+          "date": "Sun, 20 Dec 2026 14:22:56 GMT",
           "content-type": "text/html",
           "content-length": "498",
           "last-modified": "Tue, 15 Dec 2026 21:00:44 GMT",
@@ -256,7 +280,7 @@
         "exposed": [],
         "headers": {
           "server": "nginx/1.10.3 (Ubuntu)",
-          "date": "Sun, 20 Dec 2026 10:16:43 GMT",
+          "date": "Sun, 20 Dec 2026 14:23:00 GMT",
           "content-type": "text/html",
           "content-length": "496",
           "last-modified": "Tue, 15 Dec 2026 21:00:44 GMT",
@@ -292,7 +316,7 @@
         "exposed": [],
         "headers": {
           "server": "nginx/1.10.3 (Ubuntu)",
-          "date": "Sun, 20 Dec 2026 10:16:23 GMT",
+          "date": "Sun, 20 Dec 2026 14:22:47 GMT",
           "content-type": "text/html",
           "content-length": "500",
           "last-modified": "Tue, 15 Dec 2026 21:00:44 GMT",
@@ -328,16 +352,16 @@
         "exposed": [],
         "headers": {
           "content-type": "text/html; charset=ISO-8859-1",
-          "date": "Sun, 20 Dec 2026 10:15:36 GMT",
+          "date": "Sun, 20 Dec 2026 14:22:16 GMT",
           "expires": "-1",
           "cache-control": "private, max-age=0",
-          "content-security-policy-report-only": "object-src 'none';base-uri 'self';script-src 'nonce-9Jk3QKUg7uHsuPg_n9gtTw' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp",
+          "content-security-policy-report-only": "object-src 'none';base-uri 'self';script-src 'nonce-pSkx_yPRKZ2yQMcQoryqtg' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp",
           "accept-ch": "Sec-CH-Prefers-Color-Scheme",
           "p3p": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"",
           "server": "gws",
           "x-xss-protection": "0",
           "x-frame-options": "SAMEORIGIN",
-          "set-cookie": "NID=CvYBCAESqAEBktb8T41zZlxp9SvMYKRVxJIfTJk70tBrRUAaiRmxw5WKbgsGGpNREsXD3DVR_iSLtmF0kF0fyw24a-7bJltAjvVGClmRz1IU99p0Yx7AoNkz2ZRAGpyNeDCvxAPGlMEV_a8d6jMpfnd8S6B73rXq5Il5Xme0_Ho4rQSk1UeC0XkFixgpMhUGFYLcAxnPoQT-x8piYpRVSWQf9RC3ahOABnDvV3ec3h0oATJFAUbWjh-cRNQxPTvwMrzP_PtlC8e83lflqye7_IizzbzCvO9G22-Vwd1-VDmQ7rHIrNj6pzVek2nc0Dlgv7afKb_UdX8K; expires=Mon, 21-Jun-2027 10:15:36 GMT; path=/; domain=.google.com; HttpOnly",
+          "set-cookie": "NID=CvYBCAESqAEBktb8T-7KVhjs9WsbgJBTwGwAKA10lFOqjveqk7vrmOEHlkdFzPA2zlq-qt6-aZy7_oBA5FmVWFCm0Pyk6sc88WMUl-e5zQzttmJC0XZGfcqR860b9QFS_Un0vlK5I7JjNKRBkoJtUpD9udvn1_a0T1kXhooSBx-vvl7NoAklcZo41mi7i8Ns52B1P7IKk-ttI1BN15E0ULRIxl7GcPq0s7ExTEb6rbAoATJFAUbWjh9Hrue77MhJLO1-XBXK9sXQjxx8j9F61N_DDFdpZkiZe2FdkuZ6zY2EtJs8nmV-dgle-saepPvmO8otLaQhz1MB; expires=Mon, 21-Jun-2027 14:22:16 GMT; path=/; domain=.google.com; HttpOnly",
           "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
           "accept-ranges": "none",
           "vary": "Accept-Encoding",
@@ -595,8 +619,8 @@
           "x25519": "unsupported",
           "secp384r1": "unsupported",
           "X25519MLKEM768": "unsupported",
-          "SecP256r1MLKEM768": "unknown",
-          "SecP384r1MLKEM1024": "unknown"
+          "SecP256r1MLKEM768": "unsupported",
+          "SecP384r1MLKEM1024": "unsupported"
         },
         "tls.pq_probe": "checked",
         "tls.pq_hybrid": false,
@@ -703,7 +727,8 @@
           "RC4-SHA"
         ],
         "tls.legacy_probe_only": true,
-        "tls.trusted": false
+        "tls.trusted": false,
+        "chain.complete": false
       },
       "evidence": {
         "legacy_probe": {
@@ -762,7 +787,7 @@
           "x25519": "unsupported",
           "secp384r1": "unsupported",
           "X25519MLKEM768": "unsupported",
-          "SecP256r1MLKEM768": "unknown",
+          "SecP256r1MLKEM768": "unsupported",
           "SecP384r1MLKEM1024": "unknown"
         },
         "tls.pq_probe": "checked",
@@ -788,7 +813,8 @@
         "tls.reachable": true,
         "tls.versions": [
           "TLSv1",
-          "TLSv1.1"
+          "TLSv1.1",
+          "TLSv1.2"
         ],
         "tls.trusted": true,
         "tls.negotiated_version": "TLSv1.2",
@@ -828,8 +854,8 @@
           "x25519": "unsupported",
           "secp384r1": "unsupported",
           "X25519MLKEM768": "unsupported",
-          "SecP256r1MLKEM768": "unknown",
-          "SecP384r1MLKEM1024": "unknown"
+          "SecP256r1MLKEM768": "unsupported",
+          "SecP384r1MLKEM1024": "unsupported"
         },
         "tls.pq_probe": "checked",
         "tls.pq_hybrid": false,
@@ -959,7 +985,7 @@
           "x25519": "unsupported",
           "secp384r1": "unsupported",
           "X25519MLKEM768": "unsupported",
-          "SecP256r1MLKEM768": "unknown",
+          "SecP256r1MLKEM768": "unsupported",
           "SecP384r1MLKEM1024": "unsupported"
         },
         "tls.pq_probe": "checked",
@@ -1107,10 +1133,10 @@
       "title": "HTTPS response sets baseline security headers",
       "asset_id": "http:expired.badssl.com:443",
       "asset_name": "expired.badssl.com:443",
-      "status": "skipped",
+      "status": "failed",
       "severity": "low",
       "category": "hygiene",
-      "reason": "Required evidence was not available.",
+      "reason": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.",
       "remediation": "Set X-Content-Type-Options and X-Frame-Options, and review CSP and Referrer-Policy.",
       "standards": [
         "OWASP Secure Headers"
@@ -1124,10 +1150,10 @@
       "title": "Git metadata is not publicly readable",
       "asset_id": "http:expired.badssl.com:443",
       "asset_name": "expired.badssl.com:443",
-      "status": "skipped",
+      "status": "verified",
       "severity": "high",
       "category": "hygiene",
-      "reason": "Required evidence was not available.",
+      "reason": "Control verified. http.git_exposed=False",
       "remediation": "Block access to .git and remove the directory from the web root.",
       "standards": [
         "OWASP"
@@ -1141,10 +1167,10 @@
       "title": "Common admin paths are recorded for review",
       "asset_id": "http:expired.badssl.com:443",
       "asset_name": "expired.badssl.com:443",
-      "status": "skipped",
+      "status": "verified",
       "severity": "low",
       "category": "hygiene",
-      "reason": "Required evidence was not available.",
+      "reason": "Control verified. http.exposed_paths=[]",
       "remediation": "Confirm each exposed admin or login path is required, authenticated, and monitored.",
       "standards": [
         "Internal control"
@@ -3333,7 +3359,7 @@
       "status": "failed",
       "severity": "high",
       "category": "weak-today",
-      "reason": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1']",
+      "reason": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']",
       "remediation": "Disable TLS 1.0. Serve TLS 1.2 and TLS 1.3 only.",
       "standards": [
         "NIST SP 800-52 Rev. 2",
@@ -3351,7 +3377,7 @@
       "status": "failed",
       "severity": "high",
       "category": "weak-today",
-      "reason": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1']",
+      "reason": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']",
       "remediation": "Disable TLS 1.1. Serve TLS 1.2 and TLS 1.3 only.",
       "standards": [
         "NIST SP 800-52 Rev. 2",
@@ -3366,10 +3392,10 @@
       "title": "TLS 1.2 or TLS 1.3 is available",
       "asset_id": "tls:sha256.badssl.com:443",
       "asset_name": "sha256.badssl.com:443",
-      "status": "failed",
+      "status": "verified",
       "severity": "medium",
       "category": "weak-today",
-      "reason": "The server does not offer TLS 1.2 or TLS 1.3. Observed: tls.versions=['TLSv1', 'TLSv1.1']",
+      "reason": "Control verified. tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']",
       "remediation": "Enable TLS 1.2 and TLS 1.3.",
       "standards": [
         "NIST SP 800-52 Rev. 2"
@@ -4714,13 +4740,13 @@
     "resolved": [],
     "new_criticals": []
   },
-  "run_id": "8fb3890ca800",
+  "run_id": "301ceb11e7a9",
   "trend": [
     {
-      "run_id": "8fb3890ca800",
-      "started_at": "2026-12-20T10:17:05.855833+00:00",
+      "run_id": "301ceb11e7a9",
+      "started_at": "2026-12-20T14:23:14.541918+00:00",
       "readiness": 72,
-      "weak_today": 74,
+      "weak_today": 75,
       "quantum_risk": 24,
       "failed": 72
     }

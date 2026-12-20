@@ -9,7 +9,7 @@ import os
 import re
 from pathlib import Path
 
-from kalqscan.models import Asset
+from kalpqc.models import Asset
 
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "samples"}
 TEXT_SUFFIXES = {

@@ -1,6 +1,6 @@
 """Safety defaults: authorization notice, timeouts, and rate limits.
 
-kalqscan is read-only. These limits keep a scan from looking like an attack.
+KalPQC is read-only. These limits keep a scan from looking like an attack.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import threading
 import time
 
 NOTICE = """\
-kalqscan is a read-only defensive scanner.
+KalPQC is a read-only defensive scanner.
 Scan only systems you are authorized to test.
 It does not exploit, brute-force, or submit credentials.
 It makes no telemetry or update calls.

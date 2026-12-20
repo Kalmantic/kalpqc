@@ -1,23 +1,23 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:fef85a80-c7e8-4bdc-92dd-966739bd8d84",
+  "serialNumber": "urn:uuid:b5c63e54-5580-4fd5-8546-bb40ea99bc7a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-20T10:17:05.855833+00:00",
+    "timestamp": "2026-12-20T14:23:14.541918+00:00",
     "tools": {
       "components": [
         {
           "type": "application",
-          "name": "kalqscan",
+          "name": "kalpqc",
           "version": "0.1.0"
         }
       ]
     },
     "component": {
       "type": "application",
-      "name": "kalqscan-inventory",
-      "bom-ref": "kalqscan-inventory"
+      "name": "kalpqc-inventory",
+      "bom-ref": "kalpqc-inventory"
     }
   },
   "components": [

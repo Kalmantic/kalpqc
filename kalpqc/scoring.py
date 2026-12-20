@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from kalqscan.models import SEVERITY_RANK, ControlResult
+from kalpqc.models import SEVERITY_RANK, ControlResult
 
 WEIGHT = {"critical": 12, "high": 7, "medium": 3, "low": 1, "info": 0}
 

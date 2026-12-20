@@ -1,9 +1,9 @@
 from datetime import date
 from pathlib import Path
 
-from kalqscan.deadlines import deadline_checks, load_deadline_data, upcoming
-from kalqscan.diff import diff_reports
-from kalqscan.packs import verify_pack, write_checksums
+from kalpqc.deadlines import deadline_checks, load_deadline_data, upcoming
+from kalpqc.diff import diff_reports
+from kalpqc.packs import verify_pack, write_checksums
 
 
 def test_deadline_dates_live_in_data_file():

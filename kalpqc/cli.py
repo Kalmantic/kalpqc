@@ -1,4 +1,4 @@
-"""Command line for the kalqscan defensive verification harness."""
+"""Command line for the KalPQC defensive verification harness."""
 
 from __future__ import annotations
 
@@ -6,17 +6,17 @@ import argparse
 import sys
 from pathlib import Path
 
-from kalqscan import __version__
-from kalqscan.cbom import write_cbom
-from kalqscan.checks_load import load_checks, load_profiles
-from kalqscan.diff import diff_reports
-from kalqscan.engine import run_scan
-from kalqscan.export_json import write_json, write_jsonl, write_sarif, write_syslog
-from kalqscan.history import load_run, save_run, trend
-from kalqscan.packs import import_pack, verify_pack, write_checksums
-from kalqscan.report_html import write_html
-from kalqscan.safety import NOTICE
-from kalqscan.targets import load_targets, parse_target_token
+from kalpqc import __version__
+from kalpqc.cbom import write_cbom
+from kalpqc.checks_load import load_checks, load_profiles
+from kalpqc.diff import diff_reports
+from kalpqc.engine import run_scan
+from kalpqc.export_json import write_json, write_jsonl, write_sarif, write_syslog
+from kalpqc.history import load_run, save_run, trend
+from kalpqc.packs import import_pack, verify_pack, write_checksums
+from kalpqc.report_html import write_html
+from kalpqc.safety import NOTICE
+from kalpqc.targets import load_targets, parse_target_token
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -110,8 +110,8 @@ def _packs(args) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="kalqscan", description="Defensive cryptographic verification harness")
-    parser.add_argument("--version", action="version", version=f"kalqscan {__version__}")
+    parser = argparse.ArgumentParser(prog="kalpqc", description="KalPQC defensive cryptographic verification harness")
+    parser.add_argument("--version", action="version", version=f"KalPQC {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     scan = sub.add_parser("scan", help="Scan targets and write reports")
@@ -119,8 +119,8 @@ def _parser() -> argparse.ArgumentParser:
     scan.add_argument("--targets-file", help="Plain list or CSV/CMDB export")
     scan.add_argument("--path", action="append", help="Filesystem path to inventory")
     scan.add_argument("--profile", default="bank-baseline")
-    scan.add_argument("--out", default="kalqscan-out")
-    scan.add_argument("--history", default="kalqscan-history.db")
+    scan.add_argument("--out", default="kalpqc-out")
+    scan.add_argument("--history", default="kalpqc-history.db")
     scan.add_argument("--baseline", help="Previous run id, 'latest', or a report.json path")
     scan.add_argument("--timeout", type=float, default=8.0)
     scan.add_argument("--concurrency", type=int, default=4)
@@ -135,7 +135,7 @@ def _parser() -> argparse.ArgumentParser:
     packs = sub.add_parser("packs", help="Checksum, verify, or import an offline check pack")
     packs.add_argument("pack_command", choices=["checksum", "verify", "import"])
     packs.add_argument("pack")
-    packs.add_argument("--dest", default="kalqscan-packs")
+    packs.add_argument("--dest", default="kalpqc-packs")
     return parser
 
 

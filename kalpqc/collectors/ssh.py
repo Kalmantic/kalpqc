@@ -10,8 +10,8 @@ import socket
 import struct
 from typing import Any
 
-from kalqscan.models import Asset
-from kalqscan.safety import RateLimiter
+from kalpqc.models import Asset
+from kalpqc.safety import RateLimiter
 
 PQ_KEX_MARKERS = ("sntrup761", "mlkem", "kyber")
 WEAK_KEX = (
@@ -53,7 +53,7 @@ def _read_kexinit(host: str, port: int, timeout: float) -> tuple[str, dict[str, 
         sock.settimeout(timeout)
         banner = _read_banner(sock)
         # Identify ourselves so the server sends KEXINIT. This is not authentication.
-        sock.sendall(b"SSH-2.0-kalqscan_0.1\r\n")
+        sock.sendall(b"SSH-2.0-kalpqc_0.1\r\n")
         packet = _read_packet(sock)
     return banner, parse_kexinit(packet)
 

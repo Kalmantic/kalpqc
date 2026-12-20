@@ -8,9 +8,9 @@ from typing import Any
 
 from jinja2 import Environment, select_autoescape
 
-from kalqscan.models import ControlResult
-from kalqscan.plan import migration_plan
-from kalqscan.scoring import top_failures
+from kalpqc.models import ControlResult
+from kalpqc.plan import migration_plan
+from kalpqc.scoring import top_failures
 
 
 def write_html(report: dict[str, Any], path: Path) -> None:
@@ -19,7 +19,7 @@ def write_html(report: dict[str, Any], path: Path) -> None:
 
 def render_html(report: dict[str, Any]) -> str:
     results = [_as_result(row) for row in report.get("results", [])]
-    template = resources.files("kalqscan.templates").joinpath("report.html").read_text(encoding="utf-8")
+    template = resources.files("kalpqc.templates").joinpath("report.html").read_text(encoding="utf-8")
     env = Environment(autoescape=select_autoescape(["html"]))
     failed = [r for r in results if r.status == "failed"]
     verified = [r for r in results if r.status == "verified"]

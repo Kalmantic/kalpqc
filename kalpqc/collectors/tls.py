@@ -9,9 +9,9 @@ import ipaddress
 import ssl
 from typing import Any
 
-from kalqscan.collectors.certinfo import cert_facts, chain_facts, hostname_matches, load_cert
-from kalqscan.collectors.tls_chain import fetch_chain
-from kalqscan.collectors.tls_hello import (
+from kalpqc.collectors.certinfo import cert_facts, chain_facts, hostname_matches, load_cert
+from kalpqc.collectors.tls_chain import fetch_chain
+from kalpqc.collectors.tls_hello import (
     GROUP_NAMES,
     GROUP_SECP256_MLKEM768,
     GROUP_SECP384_MLKEM1024,
@@ -21,10 +21,10 @@ from kalqscan.collectors.tls_hello import (
     PQ_GROUPS,
     probe_group,
 )
-from kalqscan.collectors.tls_legacy import probe_selected_cipher
-from kalqscan.collectors.tls_session import accepts_cipher, negotiate, read_hsts, speaks
-from kalqscan.models import Asset
-from kalqscan.safety import RateLimiter
+from kalpqc.collectors.tls_legacy import probe_selected_cipher
+from kalpqc.collectors.tls_session import accepts_cipher, negotiate, read_hsts, speaks
+from kalpqc.models import Asset
+from kalpqc.safety import RateLimiter
 
 VERSIONS = (
     ("TLSv1", ssl.TLSVersion.TLSv1),

@@ -10,8 +10,8 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
 
-from kalqscan.collectors.certinfo import cert_facts, public_key_info
-from kalqscan.models import Asset
+from kalpqc.collectors.certinfo import cert_facts, public_key_info
+from kalpqc.models import Asset
 
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
 CERT_SUFFIXES = {".pem", ".crt", ".cer", ".cert", ".der", ".p12", ".pfx", ".jks", ".key"}

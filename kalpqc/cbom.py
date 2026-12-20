@@ -31,8 +31,8 @@ def build_cbom(report: dict[str, Any]) -> dict[str, Any]:
         "version": 1,
         "metadata": {
             "timestamp": report.get("generated_at"),
-            "tools": {"components": [{"type": "application", "name": "kalqscan", "version": "0.1.0"}]},
-            "component": {"type": "application", "name": "kalqscan-inventory", "bom-ref": "kalqscan-inventory"},
+            "tools": {"components": [{"type": "application", "name": "kalpqc", "version": "0.1.0"}]},
+            "component": {"type": "application", "name": "kalpqc-inventory", "bom-ref": "kalpqc-inventory"},
         },
         "components": components,
     }

@@ -13,7 +13,7 @@ import subprocess
 
 from cryptography import x509
 
-from kalqscan.collectors.certinfo import load_cert
+from kalpqc.collectors.certinfo import load_cert
 
 
 def fetch_chain(host: str, port: int, timeout: float, servername: str | None) -> list[x509.Certificate]:

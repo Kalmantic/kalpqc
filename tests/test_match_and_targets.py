@@ -1,5 +1,5 @@
-from kalqscan.match import evaluate
-from kalqscan.targets import load_targets, parse_target_token
+from kalpqc.match import evaluate
+from kalpqc.targets import load_targets, parse_target_token
 
 
 def test_contains_none_passes_when_legacy_tls_absent():

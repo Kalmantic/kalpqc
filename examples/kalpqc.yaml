@@ -1,8 +1,8 @@
 # Sample run settings. The CLI flags override these when you pass them.
 profile: bank-baseline
 targets_file: examples/targets.csv
-out: kalqscan-out
-history: kalqscan-history.db
+out: kalpqc-out
+history: kalpqc-history.db
 timeout: 8
 concurrency: 4
 delay: 0.15

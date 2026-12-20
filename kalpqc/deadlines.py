@@ -8,12 +8,12 @@ from typing import Any
 
 import yaml
 
-from kalqscan.match import evaluate
-from kalqscan.models import Asset, Check, ControlResult
+from kalpqc.match import evaluate
+from kalpqc.models import Asset, Check, ControlResult
 
 
 def load_deadline_data() -> dict[str, Any]:
-    raw = resources.files("kalqscan.data").joinpath("deadlines.yaml").read_text(encoding="utf-8")
+    raw = resources.files("kalpqc.data").joinpath("deadlines.yaml").read_text(encoding="utf-8")
     return yaml.safe_load(raw)
 
 

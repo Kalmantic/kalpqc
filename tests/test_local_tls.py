@@ -11,11 +11,11 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from kalqscan.collectors.tls import collect_tls
-from kalqscan.engine import evaluate_checks
-from kalqscan.checks_load import load_checks
-from kalqscan.deadlines import load_deadline_data
-from kalqscan.safety import RateLimiter
+from kalpqc.collectors.tls import collect_tls
+from kalpqc.engine import evaluate_checks
+from kalpqc.checks_load import load_checks
+from kalpqc.deadlines import load_deadline_data
+from kalpqc.safety import RateLimiter
 
 
 def _cert(tmp_path: Path):

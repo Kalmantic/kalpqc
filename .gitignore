@@ -7,6 +7,6 @@ dist/
 build/
 .pytest_cache/
 .coverage
-kalqscan-out/
+kalpqc-out/
 *.db
-.kalqscan/
+.kalpqc/

@@ -4,14 +4,14 @@ FROM python:3.12-slim
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 kalqscan
+    && useradd --create-home --uid 10001 kalpqc
 
-WORKDIR /opt/kalqscan
+WORKDIR /opt/kalpqc
 COPY pyproject.toml README.md LICENSE NOTICE ./
-COPY kalqscan ./kalqscan
+COPY kalpqc ./kalpqc
 RUN pip install --no-cache-dir .
 
-USER kalqscan
+USER kalpqc
 WORKDIR /work
-ENTRYPOINT ["kalqscan"]
+ENTRYPOINT ["kalpqc"]
 CMD ["--help"]

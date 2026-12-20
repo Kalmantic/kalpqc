@@ -1,4 +1,4 @@
-# Writing a kalqscan check
+# Writing a KalPQC check
 
 A check is a YAML document. The runner collects facts. The check says when the control passes.
 
@@ -51,13 +51,13 @@ Facts are flat names such as `tls.versions`, `cert.key_bits`, `cert.sig_hash`, `
 
 ## Deadlines
 
-Do not hardcode dates in a check. Add or edit an entry in `kalqscan/data/deadlines.yaml`. kalqscan turns each deadline into a control and lists those inside the next 90 days in the CXO summary.
+Do not hardcode dates in a check. Add or edit an entry in `kalpqc/data/deadlines.yaml`. KalPQC turns each deadline into a control and lists those inside the next 90 days in the CXO summary.
 
 ## Pack the check
 
 ```bash
-kalqscan packs checksum ./my-pack
-kalqscan packs verify ./my-pack
+kalpqc packs checksum ./my-pack
+kalpqc packs verify ./my-pack
 ```
 
 Import only after the checksum file matches.

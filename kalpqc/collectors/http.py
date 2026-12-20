@@ -10,8 +10,8 @@ import socket
 import ssl
 from typing import Any
 
-from kalqscan.models import Asset
-from kalqscan.safety import RateLimiter
+from kalpqc.models import Asset
+from kalpqc.safety import RateLimiter
 
 # Short list. This is discovery, not a directory brute force.
 ADMIN_PATHS = (
@@ -68,7 +68,7 @@ def collect_http(host: str, port: int, timeout: float, limiter: RateLimiter, use
 def _get(host, port, path, timeout, use_tls) -> tuple[int | None, dict[str, str], str]:
     request = (
         f"GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n"
-        "User-Agent: kalqscan\r\nAccept: */*\r\n\r\n"
+        "User-Agent: kalpqc\r\nAccept: */*\r\n\r\n"
     )
     try:
         raw = socket.create_connection((host, port), timeout)

@@ -1,6 +1,6 @@
 import struct
 
-from kalqscan.collectors.ssh import parse_kexinit
+from kalpqc.collectors.ssh import parse_kexinit
 
 
 def _namelist(text: str) -> bytes:
