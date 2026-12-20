@@ -2,6 +2,7 @@
 
 use clap::{Parser, Subcommand};
 use kalpqc::engine::{run_scan, ScanOptions};
+use kalpqc::monitor::{self, Settings};
 use kalpqc::targets::{load_file, parse_token};
 use std::path::PathBuf;
 
@@ -25,8 +26,9 @@ enum Command {
         profile: String,
         #[arg(long, default_value = "kalpqc-out")]
         out: PathBuf,
-        #[arg(long, default_value = "kalpqc-history.db")]
-        history: PathBuf,
+        /// History database. Defaults to `<data_dir>/history.db`.
+        #[arg(long)]
+        history: Option<PathBuf>,
         #[arg(long, default_value_t = 8.0)]
         timeout: f64,
         #[arg(long)]
@@ -36,7 +38,7 @@ enum Command {
         no_monitor: bool,
         #[arg(long)]
         config: Option<PathBuf>,
-        /// Run file and code scans in a container with no network.
+        /// Run file and code scans in a container with no network. Linux only.
         #[arg(long)]
         sandbox: bool,
         /// Compare with the previous local report. Use `latest` for the history database.
@@ -58,11 +60,19 @@ enum Command {
     },
     /// Run due rescans from the local schedule.
     Monitor {
-        #[arg(long, default_value = "kalpqc-history.db")]
-        history: PathBuf,
-        /// Rescan even if the daily interval has not elapsed.
+        #[arg(long)]
+        history: Option<PathBuf>,
+        #[arg(long)]
+        config: Option<PathBuf>,
+        /// Turn monitoring off. The command then does nothing.
+        #[arg(long)]
+        no_monitor: bool,
+        /// Rescan even if the configured interval has not elapsed.
         #[arg(long)]
         force: bool,
+        /// Keep rescanning on the saved interval until the process is stopped.
+        #[arg(long)]
+        watch: bool,
     },
     /// Optional local MCP server on stdio. Off unless this command is run.
     Mcp,
@@ -87,16 +97,36 @@ fn main() {
             0
         }
         Command::RegulatorDraft { regulator, report, out } => draft(&regulator, &report, &out),
-        Command::Monitor { history, force } => match kalpqc::monitor::run_due(&history, force) {
-            Ok(code) => code,
-            Err(error) => {
-                eprintln!("{error}");
-                1
-            }
-        },
+        Command::Monitor { history, config, no_monitor, force, watch } => monitor_cmd(history, config, no_monitor, force, watch),
         Command::Mcp => kalpqc::mcp::serve(),
     };
     std::process::exit(code);
+}
+
+fn history_db(explicit: Option<PathBuf>, settings: &Settings) -> PathBuf {
+    explicit.unwrap_or_else(|| monitor::history_path(&settings.data_dir))
+}
+
+fn monitor_cmd(history: Option<PathBuf>, config: Option<PathBuf>, no_monitor: bool, force: bool, watch: bool) -> i32 {
+    if !monitor::enabled(no_monitor, config.as_deref()) {
+        println!("monitoring off");
+        return 0;
+    }
+    let settings = monitor::load_settings(config.as_deref());
+    let history = history_db(history, &settings);
+    let webhook = settings.webhook_url.as_deref();
+    let result = if watch {
+        monitor::watch(&history, webhook)
+    } else {
+        monitor::run_due(&history, force, webhook)
+    };
+    match result {
+        Ok(code) => code,
+        Err(error) => {
+            eprintln!("{error}");
+            1
+        }
+    }
 }
 
 fn scan(
@@ -105,7 +135,7 @@ fn scan(
     mut paths: Vec<String>,
     profile: String,
     out: PathBuf,
-    history: PathBuf,
+    history: Option<PathBuf>,
     timeout: f64,
     no_dns: bool,
     no_monitor: bool,
@@ -157,12 +187,15 @@ fn scan(
         eprintln!("Provide targets, --targets-file, or --path.");
         return 1;
     }
-    let previous = if baseline.as_deref() == Some("latest") {
+    let settings = monitor::load_settings(config.as_deref());
+    let history = history_db(history, &settings);
+    let monitoring = monitor::enabled(no_monitor, config.as_deref());
+    let previous_history = if monitoring || baseline.as_deref() == Some("latest") {
         kalpqc::history::latest(&history)
     } else {
         None
     };
-    let pcap = start_pcap(&out, !targets.is_empty());
+    let pcap = kalpqc::pcap::start(&out, !targets.is_empty());
     let options = ScanOptions { profile: profile.clone(), paths: paths.clone(), timeout, dns: !no_dns };
     let report = match run_scan(&targets, &options) {
         Ok(report) => report,
@@ -171,13 +204,36 @@ fn scan(
             return 1;
         }
     };
-    stop_pcap(pcap);
+    kalpqc::pcap::stop(pcap);
     if let Err(error) = kalpqc::export::write_outputs(&report, &out) {
         eprintln!("{error}");
         return 1;
     }
-    let pcap_note = if out.join("scan.pcap").exists() { Some("scan.pcap") } else if targets.is_empty() { None } else { Some("pcap not captured") };
-    let proof = match kalpqc::egress::write(&out, &targets, !no_dns, false, pcap_note) {
+    if monitoring {
+        if let Err(error) = monitor::record_run(&history, &out, &report, previous_history.as_ref(), settings.webhook_url.as_deref()) {
+            eprintln!("monitoring: {error}");
+        }
+        let target_text = targets.iter().map(|target| target.host.clone()).collect::<Vec<_>>().join(",");
+        let _ = kalpqc::history::remember_schedule(
+            &history,
+            &target_text,
+            &paths.join(","),
+            &profile,
+            &out.to_string_lossy(),
+            settings.interval_hours,
+            !no_dns,
+            timeout,
+        );
+        let now = time::OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
+        let _ = kalpqc::history::mark_schedule_run(&history, &now);
+        println!("monitoring on: local rescan every {} hour(s)", settings.interval_hours);
+    } else {
+        println!("monitoring off");
+    }
+    // Write the proof after alerts so a local webhook connection is included.
+    let pcap_note = if out.join("scan.pcap").exists() { Some("scan.pcap") } else { kalpqc::pcap::missing_note(!targets.is_empty()) };
+    let extra = settings.webhook_url.as_deref().and_then(kalpqc::alerts::webhook_host).into_iter().collect::<Vec<_>>();
+    let proof = match kalpqc::egress::write_with(&out, &targets, !no_dns, false, pcap_note, &extra) {
         Ok(proof) => proof,
         Err(error) => {
             eprintln!("{error}");
@@ -187,23 +243,16 @@ fn scan(
     if proof["unexpected"].as_u64().unwrap_or(0) > 0 {
         eprintln!("egress proof recorded {} connection(s) outside the target allowlist", proof["unexpected"]);
     }
-    let monitoring = kalpqc::monitor::enabled(no_monitor, config.as_deref());
-    if monitoring {
-        if let Err(error) = kalpqc::history::save_run(&history, &report) {
-            eprintln!("history: {error}");
-        }
-        let target_text = targets.iter().map(|target| target.host.clone()).collect::<Vec<_>>().join(",");
-        let _ = kalpqc::history::remember_schedule(&history, &target_text, &paths.join(","), &profile, &out.to_string_lossy());
-        println!("monitoring on: daily local rescan schedule recorded");
-    } else {
-        println!("monitoring off");
-    }
     let mut code = 0;
-    if let Some(previous) = previous {
-        let delta = kalpqc::monitor::diff(&previous, &report);
-        let _ = std::fs::write(out.join("diff.json"), serde_json::to_string_pretty(&delta).unwrap_or_default() + "\n");
-        if new_critical(&previous, &report) {
-            code = 2;
+    if baseline.as_deref() == Some("latest") {
+        if let Some(previous) = previous_history.as_ref() {
+            if !monitoring {
+                let delta = kalpqc::diffreport::diff_reports(previous, &report);
+                let _ = std::fs::write(out.join("diff.json"), serde_json::to_string_pretty(&delta).unwrap_or_default() + "\n");
+            }
+            if new_critical(previous, &report) {
+                code = 2;
+            }
         }
     }
     let scores = &report["scores"];
@@ -226,35 +275,6 @@ fn failed_critical(report: &serde_json::Value) -> std::collections::BTreeSet<Str
     report["results"].as_array().into_iter().flatten().filter(|row| row["status"] == "failed" && row["severity"] == "critical").map(|row| {
         format!("{}|{}", row["check_id"].as_str().unwrap_or(""), row["asset_id"].as_str().unwrap_or(""))
     }).collect()
-}
-
-fn start_pcap(out: &PathBuf, network: bool) -> Option<std::process::Child> {
-    if !network {
-        return None;
-    }
-    let _ = std::fs::create_dir_all(out);
-    // Capture is best effort. The proof records whether a file was written.
-    std::process::Command::new("tcpdump")
-        .args(["-i", "any", "-w", out.join("scan.pcap").to_str().unwrap_or("scan.pcap"), "-U"])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .ok()
-        .or_else(|| {
-            std::process::Command::new("sudo")
-                .args(["tcpdump", "-i", "any", "-w", out.join("scan.pcap").to_str().unwrap_or("scan.pcap"), "-U"])
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .spawn()
-                .ok()
-        })
-}
-
-fn stop_pcap(child: Option<std::process::Child>) {
-    if let Some(mut child) = child {
-        let _ = child.kill();
-        let _ = child.wait();
-    }
 }
 
 fn draft(regulator: &str, report_path: &PathBuf, out: &PathBuf) -> i32 {

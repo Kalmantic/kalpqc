@@ -17,7 +17,7 @@ Use `--no-dns` if the jump host must not resolve names. Use `--path` for offline
 2. Give the scan host read access only. Do not give it application credentials.
 3. Feed targets from a CMDB export: a CSV with `host`, `ports`, `kind`, and `label`, or a plain list.
 4. Pass an explicit target list. KalPQC does not expand a CIDR range.
-5. Store `kalpqc-history.db` and the report directory on that jump host or on an internal share.
+5. Store `.kalpqc/history.db` and the report directory on that jump host or on an internal share.
 
 ## Change approval
 
@@ -27,10 +27,10 @@ A scan is read-only, but it still creates connections and log entries. Record th
 
 ```bash
 kalpqc scan --targets-file cmdb.csv --profile bank-baseline --baseline latest --out /var/lib/kalpqc/latest
-kalpqc monitor --history /var/lib/kalpqc/kalpqc-history.db
+kalpqc monitor --history /var/lib/kalpqc/history.db --force
 ```
 
-Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the daily schedule is due and rewrites the local CBOM.
+Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the configured interval is due, writes the local diff, and rewrites the living CBOM. Alerts stay on the jump host unless the bank sets a local webhook.
 
 ## Air gap
 

@@ -41,7 +41,24 @@ cargo build --release -p kalpqc
 ./target/release/kalpqc --help
 ```
 
-Static Linux builds are `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`. Copy the x86_64 binary to `dist/kalpqc` before `docker build`. The container image is distroless and runs that static binary.
+Release binaries are built for every major platform. See Supported platforms. Copy the x86_64 Linux binary to `dist/kalpqc` before `docker build`. The container image is distroless and runs that static binary.
+
+## Supported platforms
+
+KalPQC ships native release binaries for:
+
+| Platform | Target | Notes |
+| --- | --- | --- |
+| Linux x86_64 | `x86_64-unknown-linux-musl` | Static binary |
+| Linux aarch64 | `aarch64-unknown-linux-musl` | Static binary |
+| macOS Intel | `x86_64-apple-darwin` | Native binary |
+| macOS Apple silicon | `aarch64-apple-darwin` | Native binary |
+| macOS universal | lipo of the two Darwin binaries | One file for both Mac CPUs |
+| Windows x86_64 | `x86_64-pc-windows-msvc` | Static CRT |
+
+`.github/workflows/release.yml` builds these on `ubuntu`, `macos-14`, and `windows-latest`, runs the test suite on each runner, and attaches the binaries plus SHA-256 checksums to a GitHub Release when a `v*` tag is pushed.
+
+The egress test and the zero-telemetry rule apply on every platform. Every scan writes `egress-proof.json`. `--sandbox` and packet capture use Linux tools. On macOS and Windows those commands stop or skip with a clear message, and a normal scan still writes the egress proof.
 
 ## Run
 
@@ -74,11 +91,24 @@ Outputs in the `--out` directory:
 
 ## Continuous monitoring
 
-Monitoring is on by default. A scan records local SQLite history and a daily rescan schedule. Turn it off with `--no-monitor`, `monitoring.enabled: false` in the config file, or `KALPQC_MONITOR=0`. Alerts are written to a local file only.
+Monitoring is on by default. A scan records local history under `.kalpqc/` and a rescan schedule. The default interval is 24 hours. Turn monitoring off with `--no-monitor`, `monitoring.enabled: false` in the config file, or `KALPQC_MONITOR=0`.
+
+```yaml
+monitoring:
+  enabled: true
+  interval_hours: 24
+  data_dir: .kalpqc
+  # Optional. The URL must be http and must resolve only to a loopback or private address.
+  # webhook_url: http://127.0.0.1:8080/kalpqc
+```
 
 ```bash
-kalpqc monitor
+kalpqc scan --targets-file cmdb.csv --profile bank-baseline --config examples/kalpqc.yaml --out kalpqc-out
+kalpqc monitor --force
+kalpqc monitor --watch
 ```
+
+A due rescan is read-only. It rewrites the living CBOM, writes `diff.json` and `diff.md`, and writes `egress-proof.json`. The diff lists new weak crypto, fixed items, certificates nearing expiry, and assets newly hit by a date in `deadlines.yaml`. Alerts go to the console and to `alerts.jsonl`. A webhook is used only when the bank sets `webhook_url`, and only for a local address. Nothing is sent by default. `kalpqc monitor --watch` repeats the rescan on the saved interval.
 
 ## Regulatory mappings
 
@@ -112,7 +142,7 @@ kalpqc scan --path ./src --no-dns --no-monitor --out kalpqc-out
 kalpqc scan --path ./src --sandbox --out kalpqc-out
 ```
 
-`--sandbox` reruns the file scan in a container with `--network none`. A network scan records each connection and marks any address outside the resolved target list as unexpected. When `tcpdump` is allowed to run, the scan also writes `scan.pcap`. The proof stays on the local disk.
+`--sandbox` reruns the file scan in a container with `--network none`. That wrapper is Linux only. On macOS and Windows it prints a clear message and does not start a scan. A network scan records each connection and marks any address outside the resolved target list as unexpected. When `tcpdump` is allowed to run on Linux, the scan also writes `scan.pcap`. On macOS and Windows, packet capture is skipped with a clear message and `egress-proof.json` is still written. The proof stays on the local disk.
 
 ## Coding agents
 

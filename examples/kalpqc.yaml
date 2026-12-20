@@ -2,8 +2,12 @@
 profile: bank-baseline
 targets_file: examples/targets.csv
 out: kalpqc-out
-history: kalpqc-history.db
+history: .kalpqc/history.db
 timeout: 8
 dns: true
 monitoring:
   enabled: true
+  interval_hours: 24
+  data_dir: .kalpqc
+  # webhook_url is off unless the bank sets a local http URL.
+  # webhook_url: http://127.0.0.1:8080/kalpqc

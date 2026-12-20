@@ -8,9 +8,25 @@ use std::path::Path;
 
 /// Build the egress proof for one scan.
 pub fn proof(targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>) -> Value {
+    proof_with(targets, dns, sandbox, pcap, &[])
+}
+
+/// Same proof, plus hosts the operator explicitly allowed, such as a local webhook.
+pub fn proof_with(targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>, extra_allow: &[String]) -> Value {
     let connects = crate::tls::take_connects();
     let mut allow_hosts: Vec<String> = targets.iter().map(|target| target.host.clone()).collect();
+    allow_hosts.extend(extra_allow.iter().cloned());
     let mut allow_ips = resolved_ips(targets);
+    for host in extra_allow {
+        if let Ok(addrs) = (host.as_str(), 80).to_socket_addrs() {
+            for addr in addrs {
+                let ip = addr.ip().to_string();
+                if !allow_ips.contains(&ip) {
+                    allow_ips.push(ip);
+                }
+            }
+        }
+    }
     if dns {
         if let Some(ip) = crate::dns::resolver_ip() {
             allow_ips.push(ip.clone());
@@ -39,7 +55,12 @@ pub fn proof(targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>) -
 
 /// Write egress-proof.json into the report directory.
 pub fn write(out: &Path, targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>) -> std::io::Result<Value> {
-    let proof = proof(targets, dns, sandbox, pcap);
+    write_with(out, targets, dns, sandbox, pcap, &[])
+}
+
+/// Write the proof and allow extra hosts, such as a local monitoring webhook.
+pub fn write_with(out: &Path, targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>, extra_allow: &[String]) -> std::io::Result<Value> {
+    let proof = proof_with(targets, dns, sandbox, pcap, extra_allow);
     std::fs::write(out.join("egress-proof.json"), serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n")?;
     Ok(proof)
 }

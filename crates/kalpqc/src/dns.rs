@@ -15,7 +15,7 @@ pub fn collect_dns(domain: &str, timeout: Duration) -> Asset {
     asset.set("dns.domain", domain);
     asset.set("dns.reachable", false);
     let Some(resolver) = nameserver() else {
-        asset.error = Some("no resolver in /etc/resolv.conf".into());
+        asset.error = Some("no DNS resolver was found".into());
         return asset;
     };
     note_connect(&resolver.ip().to_string(), 53);
@@ -49,11 +49,56 @@ pub fn resolver_ip() -> Option<String> {
 }
 
 fn nameserver() -> Option<SocketAddr> {
+    if let Some(addr) = resolv_conf() {
+        return Some(addr);
+    }
+    #[cfg(windows)]
+    {
+        return windows_nameserver();
+    }
+    #[cfg(not(windows))]
+    None
+}
+
+fn resolv_conf() -> Option<SocketAddr> {
     let text = std::fs::read_to_string("/etc/resolv.conf").ok()?;
     for line in text.lines() {
         let line = line.trim();
         if let Some(ip) = line.strip_prefix("nameserver ") {
-            return format!("{}:53", ip.trim()).to_socket_addrs().ok()?.next();
+            return parse_nameserver(ip.trim());
+        }
+    }
+    None
+}
+
+fn parse_nameserver(ip: &str) -> Option<SocketAddr> {
+    format!("{ip}:53").to_socket_addrs().ok()?.next()
+}
+
+/// Read the first IPv4 DNS server from `ipconfig` on Windows.
+#[cfg(windows)]
+fn windows_nameserver() -> Option<SocketAddr> {
+    let output = std::process::Command::new("ipconfig").arg("/all").output().ok()?;
+    let text = String::from_utf8_lossy(&output.stdout);
+    let mut seen_label = false;
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.to_ascii_lowercase().contains("dns servers") {
+            seen_label = true;
+            if let Some(ip) = trimmed.split(':').nth(1).map(str::trim).filter(|item| !item.is_empty()) {
+                if let Some(addr) = parse_nameserver(ip) {
+                    return Some(addr);
+                }
+            }
+            continue;
+        }
+        if seen_label {
+            if let Some(addr) = parse_nameserver(trimmed) {
+                return Some(addr);
+            }
+            if !trimmed.is_empty() && !trimmed.chars().next().is_some_and(|ch| ch.is_ascii_digit()) {
+                seen_label = false;
+            }
         }
     }
     None

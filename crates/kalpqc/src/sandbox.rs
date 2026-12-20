@@ -1,11 +1,15 @@
 //! Run a file and code scan in a container with no network.
 //! The container sees only the paths the operator named.
+//! This wrapper uses Docker and Linux user IDs. On macOS and Windows it stops with a clear message.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Re-run this scan inside Docker with `--network none`.
 pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64) -> Result<(), String> {
+    if !cfg!(target_os = "linux") {
+        return Err("--sandbox is available on Linux only. On macOS and Windows, run the same file scan without --sandbox. The scan stays read-only and still writes egress-proof.json.".into());
+    }
     if paths.is_empty() {
         return Err("--sandbox needs at least one --path".into());
     }
@@ -54,11 +58,32 @@ fn absolutize(path: &Path) -> Result<PathBuf, String> {
 }
 
 fn uid() -> u32 {
-    std::fs::read_to_string("/proc/self/status").ok().and_then(|text| text.lines().find_map(|line| line.strip_prefix("Uid:").and_then(|rest| rest.split_whitespace().next()?.parse().ok()))).unwrap_or(0)
+    #[cfg(target_os = "linux")]
+    {
+        proc_id("Uid:")
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        0
+    }
 }
 
 fn gid() -> u32 {
-    std::fs::read_to_string("/proc/self/status").ok().and_then(|text| text.lines().find_map(|line| line.strip_prefix("Gid:").and_then(|rest| rest.split_whitespace().next()?.parse().ok()))).unwrap_or(0)
+    #[cfg(target_os = "linux")]
+    {
+        proc_id("Gid:")
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        0
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn proc_id(label: &str) -> u32 {
+    std::fs::read_to_string("/proc/self/status").ok().and_then(|text| {
+        text.lines().find_map(|line| line.strip_prefix(label).and_then(|rest| rest.split_whitespace().next()?.parse().ok()))
+    }).unwrap_or(0)
 }
 
 fn docker() -> Command {
@@ -68,5 +93,17 @@ fn docker() -> Command {
         let mut cmd = Command::new("sudo");
         cmd.args(["docker"]);
         cmd
+    }
+}
+
+#[cfg(all(test, not(target_os = "linux")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sandbox_explains_that_it_is_linux_only() {
+        let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0).unwrap_err();
+        assert!(error.contains("Linux only"));
+        assert!(error.contains("egress-proof.json"));
     }
 }

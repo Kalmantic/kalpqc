@@ -1,0 +1,117 @@
+# Build KalPQC release binaries on native runners.
+# Version tags publish the binaries and SHA-256 checksums to a GitHub Release.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl,aarch64-unknown-linux-musl
+      - name: Install musl toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools cmake
+          curl -fsSL https://musl.cc/aarch64-linux-musl-cross.tgz -o /tmp/aarch64-musl.tgz
+          tar -C /tmp -xzf /tmp/aarch64-musl.tgz
+          echo "/tmp/aarch64-linux-musl-cross/bin" >> "$GITHUB_PATH"
+      - name: Test
+        run: cargo test --workspace
+      - name: Build static Linux binaries
+        env:
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CC_aarch64_unknown_linux_musl: aarch64-linux-musl-gcc
+          AR_aarch64_unknown_linux_musl: aarch64-linux-musl-ar
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-musl-gcc
+        run: |
+          cargo build --release -p kalpqc --target x86_64-unknown-linux-musl
+          cargo build --release -p kalpqc --target aarch64-unknown-linux-musl
+          mkdir -p dist
+          cp target/x86_64-unknown-linux-musl/release/kalpqc dist/kalpqc-x86_64-unknown-linux-musl
+          cp target/aarch64-unknown-linux-musl/release/kalpqc dist/kalpqc-aarch64-unknown-linux-musl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - name: Test
+        run: cargo test --workspace
+      - name: Build macOS binaries
+        run: |
+          cargo build --release -p kalpqc --target x86_64-apple-darwin
+          cargo build --release -p kalpqc --target aarch64-apple-darwin
+          mkdir -p dist
+          cp target/x86_64-apple-darwin/release/kalpqc dist/kalpqc-x86_64-apple-darwin
+          cp target/aarch64-apple-darwin/release/kalpqc dist/kalpqc-aarch64-apple-darwin
+          lipo -create dist/kalpqc-x86_64-apple-darwin dist/kalpqc-aarch64-apple-darwin -output dist/kalpqc-macos-universal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  windows:
+    runs-on: windows-latest
+    env:
+      # Link the MSVC CRT statically so the binary does not need a separate runtime install.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Install NASM
+        run: choco install nasm -y
+      - name: Test
+        run: cargo test --workspace
+      - name: Build Windows binary
+        run: |
+          cargo build --release -p kalpqc --target x86_64-pc-windows-msvc
+          mkdir dist
+          copy target\x86_64-pc-windows-msvc\release\kalpqc.exe dist\kalpqc-x86_64-pc-windows-msvc.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Write SHA-256 checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Attach binaries to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes \
+            || gh release upload "${GITHUB_REF_NAME}" dist/* --clobber

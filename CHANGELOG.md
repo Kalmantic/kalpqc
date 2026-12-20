@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Continuous monitoring is on by default. History lives under `.kalpqc/`. The rescan interval is configurable. A due rescan writes a diff of new weak crypto, fixed items, certificates nearing expiry, and newly hit deadlines, updates the living CBOM, and writes the egress proof.
+- Alerts stay local: console, `alerts.jsonl`, and an optional local webhook. A public webhook URL is refused.
+- Release binaries cover Linux musl x86_64 and aarch64, macOS Intel, Apple silicon, and a universal binary, and Windows x86_64 with a static CRT. The release workflow attaches those binaries and SHA-256 checksums on version tags.
+- `--sandbox` and packet capture stay Linux-only and print a clear message on macOS and Windows. The egress proof is still written.
+
 ## 0.2.0-rs
 
 - Rewrite KalPQC in Rust. The scanner, exports, mappings, monitoring, egress proof, benchmark runner, and MCP server are Rust.

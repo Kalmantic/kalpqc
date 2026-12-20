@@ -23,6 +23,11 @@ fn sample_failures_match_golden() {
     let golden: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/golden-report.json")).unwrap()).unwrap();
     let rust = failed_set(&report, &root);
     let expected = failed_set(&golden, &root);
+    // Windows key exposure uses ACLs, not the Unix mode bit stored in the golden fixtures.
+    #[cfg(windows)]
+    let rust: BTreeSet<String> = rust.into_iter().filter(|row| !row.starts_with("KQ-FILE-001|")).collect();
+    #[cfg(windows)]
+    let expected: BTreeSet<String> = expected.into_iter().filter(|row| !row.starts_with("KQ-FILE-001|")).collect();
     let missing: Vec<_> = expected.difference(&rust).cloned().collect();
     let extra: Vec<_> = rust.difference(&expected).cloned().collect();
     assert!(missing.is_empty() && extra.is_empty(), "missing {missing:?} extra {extra:?}");
@@ -42,7 +47,8 @@ fn golden_cbom_and_csv_are_cyclonedx_and_certin() {
 fn failed_set(report: &Value, root: &std::path::Path) -> BTreeSet<String> {
     let root_text = root.to_string_lossy();
     report["results"].as_array().into_iter().flatten().filter(|row| row["status"] == "failed").map(|row| {
-        let asset = row["asset_name"].as_str().unwrap_or("").replace(root_text.as_ref(), "").trim_start_matches('/').to_string();
+        // Golden fixtures use forward slashes. Windows scans use backslashes.
+        let asset = row["asset_name"].as_str().unwrap_or("").replace('\\', "/").replace(&root_text.replace('\\', "/"), "").trim_start_matches('/').to_string();
         format!("{}|{}", row["check_id"].as_str().unwrap_or(""), asset)
     }).collect()
 }

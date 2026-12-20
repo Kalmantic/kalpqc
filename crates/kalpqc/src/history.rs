@@ -49,38 +49,54 @@ fn open(path: &Path) -> Result<Connection, String> {
             profile TEXT NOT NULL,
             interval_hours INTEGER NOT NULL,
             last_run TEXT,
-            out_dir TEXT NOT NULL DEFAULT 'kalpqc-out'
+            out_dir TEXT NOT NULL DEFAULT 'kalpqc-out',
+            dns INTEGER NOT NULL DEFAULT 1,
+            timeout REAL NOT NULL DEFAULT 8
         );",
     ).map_err(|err| err.to_string())?;
+    // Older databases may not have the newer schedule columns yet.
+    let _ = conn.execute("ALTER TABLE schedule ADD COLUMN out_dir TEXT NOT NULL DEFAULT 'kalpqc-out'", []);
+    let _ = conn.execute("ALTER TABLE schedule ADD COLUMN dns INTEGER NOT NULL DEFAULT 1", []);
+    let _ = conn.execute("ALTER TABLE schedule ADD COLUMN timeout REAL NOT NULL DEFAULT 8", []);
     Ok(conn)
 }
 
-/// One saved daily rescan.
+/// One saved rescan schedule.
 pub struct Schedule {
     pub targets: String,
     pub paths: String,
     pub profile: String,
     pub out_dir: String,
     pub last_run: Option<String>,
+    pub interval_hours: i64,
+    pub dns: bool,
+    pub timeout: f64,
 }
 
-pub fn remember_schedule(path: &Path, targets: &str, paths: &str, profile: &str, out_dir: &str) -> Result<(), String> {
+/// Store the targets and the interval used by the next local rescan.
+pub fn remember_schedule(
+    path: &Path,
+    targets: &str,
+    paths: &str,
+    profile: &str,
+    out_dir: &str,
+    interval_hours: u32,
+    dns: bool,
+    timeout: f64,
+) -> Result<(), String> {
     let conn = open(path)?;
-    // Older databases may not have the output column yet.
-    let _ = conn.execute("ALTER TABLE schedule ADD COLUMN out_dir TEXT NOT NULL DEFAULT 'kalpqc-out'", []);
     conn.execute("DELETE FROM schedule", []).map_err(|err| err.to_string())?;
     conn.execute(
-        "INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir) VALUES (?1, ?2, ?3, 24, ?4)",
-        rusqlite::params![targets, paths, profile, out_dir],
+        "INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        rusqlite::params![targets, paths, profile, interval_hours as i64, out_dir, dns as i64, timeout],
     ).map_err(|err| err.to_string())?;
     Ok(())
 }
 
 pub fn load_schedule(path: &Path) -> Option<Schedule> {
     let conn = open(path).ok()?;
-    let _ = conn.execute("ALTER TABLE schedule ADD COLUMN out_dir TEXT NOT NULL DEFAULT 'kalpqc-out'", []);
     conn.query_row(
-        "SELECT targets, paths, profile, out_dir, last_run FROM schedule ORDER BY id DESC LIMIT 1",
+        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout FROM schedule ORDER BY id DESC LIMIT 1",
         [],
         |row| Ok(Schedule {
             targets: row.get(0)?,
@@ -88,6 +104,9 @@ pub fn load_schedule(path: &Path) -> Option<Schedule> {
             profile: row.get(2)?,
             out_dir: row.get(3)?,
             last_run: row.get(4)?,
+            interval_hours: row.get(5)?,
+            dns: row.get::<_, i64>(6)? != 0,
+            timeout: row.get(7)?,
         }),
     ).ok()
 }

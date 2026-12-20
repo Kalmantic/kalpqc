@@ -45,7 +45,7 @@ fn inspect_file(path: &Path) -> Option<Asset> {
     }
     let mut asset = Asset::new(format!("file:{}", path.display()), "file", path.display().to_string());
     asset.set("file.path", path.display().to_string());
-    asset.set("file.world_readable", world_readable(&meta));
+    asset.set("file.world_readable", world_readable(path, &meta));
     let kind = classify(path, &data, &mut asset)?;
     asset.set("file.kind", kind);
     Some(asset)
@@ -237,17 +237,33 @@ fn der_len(data: &[u8]) -> (usize, usize) {
     (len, 1 + count)
 }
 
-fn world_readable(meta: &std::fs::Metadata) -> bool {
+fn world_readable(path: &Path, meta: &std::fs::Metadata) -> bool {
     #[cfg(unix)]
     {
+        let _ = path;
         use std::os::unix::fs::MetadataExt;
         meta.mode() & 0o004 != 0
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
     {
         let _ = meta;
+        windows_world_readable(path)
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = (path, meta);
         false
     }
+}
+
+/// On Windows, treat a key as exposed when Everyone or Users can read it.
+#[cfg(windows)]
+fn windows_world_readable(path: &Path) -> bool {
+    let Ok(output) = std::process::Command::new("icacls").arg(path).output() else {
+        return false;
+    };
+    let text = String::from_utf8_lossy(&output.stdout).to_ascii_lowercase();
+    text.contains("everyone:") || text.contains("builtin\\users:")
 }
 
 fn contains(data: &[u8], needle: &[u8]) -> bool {
