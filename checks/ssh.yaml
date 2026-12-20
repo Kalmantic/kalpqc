@@ -1,0 +1,54 @@
+checks:
+  - id: KQ-SSH-001
+    title: SSH server advertised its algorithms
+    severity: medium
+    category: weak-today
+    applies_to: [ssh]
+    plain: The SSH service did not answer, so its algorithms could not be verified.
+    pass_if: {fact: ssh.reachable, equals: true}
+    standards: [Internal control]
+    remediation: Confirm the host and port, then restore the SSH listener if it should be reachable.
+
+  - id: KQ-SSH-002
+    title: SSH does not offer SHA-1 key exchange
+    severity: high
+    category: weak-today
+    applies_to: [ssh]
+    requires: {fact: ssh.reachable, equals: true}
+    plain: The SSH server still offers SHA-1 key exchange.
+    pass_if: {fact: ssh.weak_kex, equals: []}
+    standards: [NIST SP 800-131A]
+    remediation: Remove diffie-hellman-group1-sha1, group14-sha1, and other SHA-1 key exchanges.
+
+  - id: KQ-SSH-003
+    title: SSH does not offer SHA-1 RSA or DSA host keys
+    severity: high
+    category: weak-today
+    applies_to: [ssh]
+    requires: {fact: ssh.reachable, equals: true}
+    plain: The SSH server still offers ssh-rsa or ssh-dss host keys, which use SHA-1 signatures.
+    pass_if: {fact: ssh.weak_host_keys, equals: []}
+    standards: [OpenSSH release notes]
+    remediation: Disable ssh-rsa and ssh-dss. Prefer rsa-sha2-256, rsa-sha2-512, or ed25519 host keys.
+
+  - id: KQ-SSH-004
+    title: SSH does not offer weak ciphers
+    severity: high
+    category: weak-today
+    applies_to: [ssh]
+    requires: {fact: ssh.reachable, equals: true}
+    plain: The SSH server still offers a weak cipher such as CBC, 3DES, or RC4.
+    pass_if: {fact: ssh.weak_ciphers, equals: []}
+    standards: [NIST SP 800-131A]
+    remediation: Limit SSH ciphers to AES-GCM or ChaCha20-Poly1305.
+
+  - id: KQ-SSH-005
+    title: SSH key exchange includes a post-quantum hybrid
+    severity: high
+    category: quantum-risk
+    applies_to: [ssh]
+    requires: {fact: ssh.reachable, equals: true}
+    plain: The SSH server does not offer sntrup761 or ML-KEM hybrid key exchange, so recorded sessions may be decrypted later.
+    pass_if: {fact: ssh.pq_hybrid, equals: true}
+    standards: [NIST FIPS 203, NIST IR 8547]
+    remediation: Enable mlkem768x25519-sha256 or sntrup761x25519-sha512 on the SSH server.

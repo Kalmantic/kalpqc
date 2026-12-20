@@ -1,0 +1,54 @@
+# Planted lab targets. Scanners must stay on this network and these hosts only.
+name: kalpqcbench
+
+x-lab: &lab
+  build: ./lab
+  networks: [bench]
+  restart: "no"
+
+services:
+  tls-rsa1024:
+    <<: *lab
+    command: ["tls-rsa1024"]
+  tls-rsa2048:
+    <<: *lab
+    command: ["tls-rsa2048"]
+  tls-sha1:
+    <<: *lab
+    command: ["tls-sha1"]
+  tls-legacy:
+    <<: *lab
+    command: ["tls-legacy"]
+  tls-weak-cipher:
+    build: ./lab-weak
+    networks: [bench]
+    restart: "no"
+    command: ["tls-weak-cipher"]
+  tls-expiring:
+    <<: *lab
+    command: ["tls-expiring"]
+  tls-p256:
+    <<: *lab
+    command: ["tls-p256"]
+  tls-hybrid:
+    <<: *lab
+    command: ["tls-hybrid"]
+  tls-clean:
+    <<: *lab
+    command: ["tls-clean"]
+  ssh-weak-kex:
+    <<: *lab
+    command: ["ssh-weak-kex"]
+  ssh-rsa-hostkey:
+    <<: *lab
+    command: ["ssh-rsa-hostkey"]
+  ssh-pq:
+    <<: *lab
+    command: ["ssh-pq"]
+
+networks:
+  bench:
+    name: kalpqcbench
+    driver: bridge
+    # Runtime traffic stays on the lab network. Image builds happen before this.
+    internal: true

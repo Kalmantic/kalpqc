@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.2.0-rs
+
+- Rewrite KalPQC in Rust. The scanner, exports, mappings, monitoring, egress proof, benchmark runner, and MCP server are Rust.
+- Keep the NIST, RBI, CERT-In, DST, and CCA mappings, the deadline file, the `rbi-qsafe` profile, and the CXO summary.
+- Add `kalpqc regulator-draft --regulator rbi-qsafe`. It writes a local Markdown and print-ready HTML draft and sends nothing.
+- Compare Rust sample results with committed golden fixtures. The fixtures were produced from the previous implementation and do not require it at test time.
+- Continuous monitoring stays on by default and can be turned off with `--no-monitor`, config, or `KALPQC_MONITOR=0`. `kalpqc monitor` rescans when the daily schedule is due.
+- File scans can run in a container with `--sandbox` and `--network none`. Each scan writes a local egress proof.
+
+## 0.2.0
+
+- Add RBI Q-SAFE mappings, the `rbi-qsafe` profile, CERT-In CSV export, deadline data, and agility checks.
+
+## 0.1.0
+
+- First defensive verification harness for TLS, SSH, files, and code.

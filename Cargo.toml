@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/kalpqc", "crates/kalpqc-bench"]
+
+[workspace.package]
+version = "0.2.0-rs"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Kalmantic AI Labs"]
+rust-version = "1.85"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

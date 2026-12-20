@@ -1,0 +1,42 @@
+[package]
+name = "kalpqc"
+description = "Read-only cryptographic verification harness for banks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "kalpqc"
+path = "src/main.rs"
+
+[dependencies]
+# TLS client with the post-quantum hybrid provider (X25519MLKEM768).
+rustls = { version = "=0.23.49", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+webpki-roots = "1"
+rustls-pemfile = "2"
+x509-parser = "0.18"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+clap = { version = "4", features = ["derive"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+time = { version = "0.3", features = ["formatting", "parsing"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.10"
+hex = "0.4"
+# Key-share material for the read-only TLS group probe. Handshake crypto stays in rustls.
+x25519-dalek = { version = "2.0.1", features = ["static_secrets"] }
+p256 = { version = "0.13", features = ["ecdh"] }
+p384 = { version = "0.13", features = ["ecdh"] }
+ml-kem = "0.2"
+rsa = { version = "0.9", features = ["pem"] }
+pkcs8 = "0.10"
+rand = "0.8"
+thiserror = "2"
+walkdir = "2"
+
+[dev-dependencies]
+tempfile = "3"

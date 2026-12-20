@@ -1,17 +1,8 @@
-FROM python:3.12-slim
+# Distroless runtime. Build the static binary first:
+# cargo build --release -p kalpqc --target x86_64-unknown-linux-musl
+FROM gcr.io/distroless/static-debian12:nonroot
 
-# openssl is used only to read the certificate chain the server already presents.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssl \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 kalpqc
-
-WORKDIR /opt/kalpqc
-COPY pyproject.toml README.md LICENSE NOTICE ./
-COPY kalpqc ./kalpqc
-RUN pip install --no-cache-dir .
-
-USER kalpqc
-WORKDIR /work
-ENTRYPOINT ["kalpqc"]
+COPY target/x86_64-unknown-linux-musl/release/kalpqc /kalpqc
+USER nonroot
+ENTRYPOINT ["/kalpqc"]
 CMD ["--help"]

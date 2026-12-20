@@ -1,12 +1,8 @@
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-dist/
-build/
-.pytest_cache/
-.coverage
+/target/
 kalpqc-out/
+bench/files/
+bench/out/
+bench/work/
+*.pcap
 *.db
 .kalpqc/

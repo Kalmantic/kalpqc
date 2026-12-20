@@ -1,0 +1,11 @@
+# Minimal config so OpenSSL 1.1.1 can create the lab certificate.
+openssl_conf = openssl_init
+
+[openssl_init]
+
+[req]
+distinguished_name = dn
+prompt = no
+
+[dn]
+CN = tls-weak-cipher

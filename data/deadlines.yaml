@@ -1,0 +1,270 @@
+# Dated cryptographic deadlines used by kalpqc.
+# Keep dates here, not in code. Update this file when a source changes.
+# verified_on is the date these entries were checked against the cited sources.
+
+verified_on: "2026-12-20"
+horizon_days: 90
+
+notes:
+  - id: nist-ir8547-final
+    text: >
+      NIST IR 8547 is final (October 2026). RSA, ECDSA, EdDSA, finite-field and
+      elliptic-curve DH, and MQV are deprecated after 2030 and disallowed after
+      2035. On 3 December 2026 NIST said a revised timeline may follow. Until a
+      replacement is published, the dates in this file are the final IR 8547 dates.
+  - id: rbi-qsafe-consultation
+    text: >
+      The RBI Q-SAFE committee report of 9 December 2026 is under public
+      consultation. Feedback closes 22 December 2026. Its recommendations are
+      advisory until RBI issues a binding direction.
+
+deadlines:
+  - id: in-cca-dsc-2027
+    date: "2027-01-01"
+    title: Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates
+    severity: high
+    category: deadline
+    source: CCA Office Order, 8 December 2026, File No. E-3186222/1366/2026-27
+    source_url: https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf
+    scope: >
+      Applies to fresh Digital Signature Certificate issuance by licensed Indian
+      certifying authorities. Existing certificates stay valid until they expire.
+      The order does not by itself revoke public TLS certificates from other CAs.
+      Banks should inventory RSA-2048 and P-256 signature certificates and keys
+      that will need replacement or that can no longer be reissued at the same size.
+    plain: >
+      From 1 January 2027, licensed Indian certifying authorities stop issuing new
+      digital signature certificates that use RSA-2048 or P-256 keys. New certificates
+      move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year.
+      Certificates already issued keep working until expiry.
+    applies_to: [file]
+    match:
+      any:
+        - all:
+            - fact: cert.key_type
+              equals: RSA
+            - fact: cert.key_bits
+              equals: 2048
+        - fact: cert.p256
+          equals: true
+    standards:
+      - CCA Office Order 8 December 2026
+    remediation: >
+      Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096
+      or P-384 where the Indian DSC rules apply, and track expiry of certificates
+      issued before the cutoff.
+
+  - id: apple-p256-ca-sign-2027
+    date: "2027-01-15"
+    title: Apple program CAs must stop signing subscriber certificates with P-256
+    severity: high
+    category: deadline
+    source: Apple Root Program Policy version 2.1, effective 10 December 2026, section 1.7.1
+    source_url: https://github.com/apple/apple-root-program/blob/main/policy.md
+    scope: >
+      From 15 January 2027, a CA in the Apple Root Program must not use an ECDSA
+      P-256 key to sign a subscriber certificate. The later 15 March 2027 block
+      depends on the CA key, not the website's own key.
+    plain: >
+      From 15 January 2027, certificate authorities trusted by Apple must stop
+      signing new website certificates with a P-256 CA key.
+    applies_to: [tls]
+    match:
+      fact: chain.has_p256_ca
+      equals: true
+    standards:
+      - Apple Root Program Policy 2.1
+    remediation: >
+      Ask the certificate provider for a replacement chain whose CA keys are not P-256.
+
+  - id: windows-p256-root-2027
+    date: "2027-02-23"
+    title: Windows removes trust in ECDSA P-256 root certificates
+    severity: critical
+    category: deadline
+    source: Microsoft Trusted Root Program announcement, 4 December 2026
+    source_url: https://github.com/trustedrootprogram/program-requirements/blob/main/Announcements.md
+    scope: >
+      Windows removes trust in ECDSA P-256 roots on 23 February 2027. Microsoft
+      named roots only for this date. Edge follows the broader CA-key change on
+      15 March 2027.
+    plain: >
+      On 23 February 2027, Windows stops trusting root certificates that use a
+      P-256 key. A site whose chain ends at such a root can fail on Windows.
+    applies_to: [tls]
+    match:
+      fact: chain.has_p256_root
+      equals: true
+    standards:
+      - Microsoft Trusted Root Program, 4 December 2026
+    remediation: >
+      Replace the certificate with a chain that does not end at a P-256 root,
+      before 23 February 2027.
+
+  - id: browsers-p256-ca-2027
+    date: "2027-03-15"
+    title: Chrome, Edge, Apple, and Firefox stop trusting P-256 CA keys
+    severity: critical
+    category: deadline
+    source: >
+      Chrome Root Program update of 3 December 2026; Microsoft Edge 15 March 2027;
+      Apple Root Program Policy 2.1; Mozilla dev-security-policy, 10 December 2026
+    source_url: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+    scope: >
+      Publicly trusted chains that include a P-256 root or intermediate CA key.
+      A P-256 key on the website certificate itself is not what these browser
+      changes block. Private PKI that is not in the public root stores is outside
+      the Chrome change. Flag the issuing CA or root, not the leaf alone.
+    plain: >
+      On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public
+      certificate chains when the issuing authority or root uses a P-256 key.
+      Visitors can see a full-page warning even if the website certificate is otherwise valid.
+    applies_to: [tls]
+    match:
+      fact: chain.has_p256_ca
+      equals: true
+    standards:
+      - Chrome Root Program
+      - Apple Root Program Policy 2.1
+      - Mozilla CA policy
+      - Microsoft Edge
+    remediation: >
+      Reissue the certificate from a chain whose intermediate and root keys are
+      not ECDSA P-256, before 15 March 2027.
+
+  - id: nist-ir8547-deprecate
+    date: "2031-01-01"
+    title: NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030
+    severity: medium
+    category: deadline
+    source: NIST IR 8547 final, October 2026
+    source_url: https://csrc.nist.gov/pubs/ir/8547/final
+    scope: >
+      NIST IR 8547 is final. RSA, ECDSA, EdDSA, finite-field DH and MQV, and
+      elliptic-curve DH and MQV are deprecated after 2030 under NIST IR 8547.
+      Deprecated means use may continue with accepted risk.
+    plain: >
+      NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV
+      after 2030.
+    applies_to: [tls, ssh, file, code]
+    match:
+      any:
+        - fact: cert.key_type
+          in: [RSA, EC, DSA, Ed25519, Ed448]
+        - fact: tls.pq_hybrid
+          equals: false
+        - fact: ssh.pq_hybrid
+          equals: false
+        - fact: code.quantum_vulnerable
+          equals: true
+    standards:
+      - NIST IR 8547
+      - NIST FIPS 203
+      - NIST FIPS 204
+      - NIST FIPS 205
+    remediation: >
+      Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203)
+      for traffic that must stay confidential, and track signature migration to
+      ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).
+
+  - id: nist-ir8547-disallow
+    date: "2036-01-01"
+    title: NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035
+    severity: medium
+    category: deadline
+    source: NIST IR 8547 final, October 2026
+    source_url: https://csrc.nist.gov/pubs/ir/8547/final
+    scope: >
+      After 2035, NIST IR 8547 disallows RSA, ECDSA, EdDSA, finite-field and
+      elliptic-curve DH, and MQV under NIST standards.
+    plain: >
+      NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.
+    applies_to: [tls, ssh, file, code]
+    match:
+      any:
+        - fact: cert.key_type
+          in: [RSA, EC, DSA, Ed25519, Ed448]
+        - fact: code.quantum_vulnerable
+          equals: true
+    standards:
+      - NIST IR 8547
+    remediation: >
+      Finish replacement of quantum-vulnerable public-key algorithms before the
+      disallowance date in the deadlines file.
+
+  - id: dst-foundations-2027
+    date: "2027-12-31"
+    milestone: true
+    title: DST roadmap, foundations for banking and other critical sectors
+    severity: medium
+    category: deadline
+    status: advisory
+    source: DST, Report on Quantum-Safe Ecosystem in India, May 2026
+    source_url: https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf
+    scope: >
+      Advisory milestone for Critical Information Infrastructure, including banking.
+      Foundations: governance, cryptographic inventory, and early pilots by 31 December 2027.
+    plain: >
+      The national roadmap asks banks and other critical sectors to finish the
+      foundations of quantum readiness, including an inventory, by the end of 2027.
+    applies_to: []
+    match: {fact: inventory.cbom, equals: true}
+    standards: [DST quantum-safe roadmap]
+    remediation: Complete governance, inventory, and pilot planning.
+
+  - id: dst-high-priority-2028
+    date: "2028-12-31"
+    milestone: true
+    title: DST roadmap, high-priority migration for banking and other critical sectors
+    severity: medium
+    category: deadline
+    status: advisory
+    source: DST, Report on Quantum-Safe Ecosystem in India, May 2026
+    source_url: https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf
+    scope: Advisory. High-priority systems in critical sectors migrate by 31 December 2028.
+    plain: >
+      The national roadmap asks banks and other critical sectors to migrate
+      high-priority systems by the end of 2028.
+    applies_to: []
+    match: {fact: inventory.cbom, equals: true}
+    standards: [DST quantum-safe roadmap]
+    remediation: Migrate high-priority systems and stop new classical-only deployments.
+
+  - id: dst-full-adoption-2029
+    date: "2029-12-31"
+    milestone: true
+    title: DST roadmap, full adoption for banking and other critical sectors
+    severity: medium
+    category: deadline
+    status: advisory
+    source: DST, Report on Quantum-Safe Ecosystem in India, May 2026
+    source_url: https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf
+    scope: Advisory. Full post-quantum adoption for critical sectors by 31 December 2029.
+    plain: >
+      The national roadmap asks banks and other critical sectors to complete
+      quantum-safe adoption by the end of 2029.
+    applies_to: []
+    match: {fact: inventory.cbom, equals: true}
+    standards: [DST quantum-safe roadmap]
+    remediation: Finish migration of remaining systems and keep the inventory current.
+
+  - id: rbi-qsafe-inventory-2027
+    date: "2027-12-31"
+    milestone: true
+    title: RBI Q-SAFE Recommendation 3, baseline inventory of critical systems
+    severity: medium
+    category: deadline
+    status: advisory
+    source: RBI Q-SAFE Committee Report, 9 December 2026, under consultation
+    source_url: https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330
+    scope: >
+      Advisory. The committee report recommends a baseline cryptographic inventory
+      of critical systems by 31 December 2027. The report is under consultation
+      and is not itself a binding direction.
+    plain: >
+      The RBI committee report recommends that banks finish a baseline inventory
+      of critical systems by 31 December 2027. This is a recommendation under consultation.
+    applies_to: []
+    match: {fact: inventory.cbom, equals: true}
+    standards: [RBI Q-SAFE Rec 3]
+    remediation: Build and maintain the cryptographic inventory for critical systems.

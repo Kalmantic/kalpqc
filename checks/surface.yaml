@@ -1,0 +1,136 @@
+checks:
+  - id: KQ-HTTP-001
+    title: HTTPS response sets baseline security headers
+    severity: low
+    category: hygiene
+    applies_to: [http]
+    requires: {fact: http.reachable, equals: true}
+    plain: The site is missing one or more common browser security headers.
+    pass_if:
+      all:
+        - {fact: http.header.x-content-type-options, equals: true}
+        - {fact: http.header.x-frame-options, equals: true}
+    standards: [OWASP Secure Headers]
+    remediation: Set X-Content-Type-Options and X-Frame-Options, and review CSP and Referrer-Policy.
+
+  - id: KQ-HTTP-002
+    title: Git metadata is not publicly readable
+    severity: high
+    category: hygiene
+    applies_to: [http]
+    requires: {fact: http.reachable, equals: true}
+    plain: The site exposes .git metadata, which can leak source code and secrets.
+    pass_if: {fact: http.git_exposed, equals: false}
+    standards: [OWASP]
+    remediation: Block access to .git and remove the directory from the web root.
+
+  - id: KQ-HTTP-003
+    title: Common admin paths are recorded for review
+    severity: low
+    category: hygiene
+    applies_to: [http]
+    requires: {fact: http.reachable, equals: true}
+    plain: A common login or admin path answered on this host. Confirm it is intended and protected.
+    pass_if: {fact: http.exposed_paths, equals: []}
+    standards: [Internal control]
+    remediation: Confirm each exposed admin or login path is required, authenticated, and monitored.
+
+  - id: KQ-DNS-001
+    title: Domain publishes an SPF record
+    severity: medium
+    category: hygiene
+    applies_to: [dns]
+    requires: {fact: dns.reachable, equals: true}
+    plain: The domain has no SPF record, so mail forgery is easier.
+    pass_if: {fact: dns.spf, equals: true}
+    standards: [RFC 7208]
+    remediation: Publish an SPF TXT record that lists authorized mail senders.
+
+  - id: KQ-DNS-002
+    title: Domain publishes a DMARC record
+    severity: medium
+    category: hygiene
+    applies_to: [dns]
+    requires: {fact: dns.reachable, equals: true}
+    plain: The domain has no DMARC record, so spoofed mail is harder to reject.
+    pass_if: {fact: dns.dmarc, equals: true}
+    standards: [RFC 7489]
+    remediation: Publish a DMARC record and move the policy toward quarantine or reject.
+
+  - id: KQ-DNS-003
+    title: A known DKIM selector is published
+    severity: low
+    category: hygiene
+    applies_to: [dns]
+    requires: {fact: dns.reachable, equals: true}
+    plain: None of the common DKIM selectors were found. DKIM may still exist under another selector.
+    pass_if: {fact: dns.dkim_present, equals: true}
+    standards: [RFC 6376]
+    remediation: Confirm DKIM signing and publish the selector used by the mail system.
+
+  - id: KQ-DNS-004
+    title: Domain publishes CAA records
+    severity: low
+    category: hygiene
+    applies_to: [dns]
+    requires: {fact: dns.reachable, equals: true}
+    plain: The domain has no CAA record, so any public CA may issue certificates for it.
+    pass_if: {fact: dns.caa, equals: true}
+    standards: [RFC 8659]
+    remediation: Publish CAA records that name the certificate authorities allowed to issue for this domain.
+
+  - id: KQ-DNS-005
+    title: Domain has DNSSEC records
+    severity: low
+    category: hygiene
+    applies_to: [dns]
+    requires: {fact: dns.reachable, equals: true}
+    plain: No DNSKEY or DS record was found, so DNS answers for this domain are not signed.
+    pass_if: {fact: dns.dnssec, equals: true}
+    standards: [RFC 4033]
+    remediation: Enable DNSSEC with the DNS operator and publish DS records at the parent.
+
+  - id: KQ-FILE-001
+    title: Private key file is encrypted or not world-readable
+    severity: critical
+    category: weak-today
+    applies_to: [file]
+    requires: {fact: file.kind, in: [private_key, pkcs12]}
+    plain: A private key is stored unencrypted and can be read by other users on the machine.
+    pass_if:
+      any:
+        - {fact: file.unencrypted_private_key, equals: false}
+        - {fact: file.world_readable, equals: false}
+    standards: [Internal control]
+    remediation: Encrypt the key, restrict file permissions, and move it into a managed key store.
+
+  - id: KQ-FILE-002
+    title: Stored RSA key is at least 2048 bits
+    severity: critical
+    category: weak-today
+    applies_to: [file]
+    requires: {fact: cert.key_type, equals: RSA}
+    plain: A stored RSA key is shorter than 2048 bits.
+    pass_if: {fact: cert.key_bits, gte: 2048}
+    standards: [NIST SP 800-131A]
+    remediation: Replace short RSA keys and revoke certificates that use them.
+
+  - id: KQ-CODE-001
+    title: Source does not hardcode a broken algorithm
+    severity: high
+    category: weak-today
+    applies_to: [code]
+    plain: Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS.
+    pass_if: {fact: code.weak_today, equals: false}
+    standards: [NIST SP 800-131A]
+    remediation: Replace the algorithm and confirm the call is not used for security.
+
+  - id: KQ-CODE-002
+    title: Source crypto usage is inventoried for quantum migration
+    severity: medium
+    category: quantum-risk
+    applies_to: [code]
+    plain: Source or config uses RSA or ECDSA, which will need a post-quantum migration plan.
+    pass_if: {fact: code.quantum_vulnerable, equals: false}
+    standards: [NIST IR 8547, NIST FIPS 204]
+    remediation: Record this call in the cryptographic inventory and plan migration to ML-DSA or SLH-DSA where signatures are required.

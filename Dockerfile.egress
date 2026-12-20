@@ -1,0 +1,11 @@
+# Verification image only. tcpdump needs privileges, so this image is not the
+# bank runtime image. The bank image stays the distroless Dockerfile.
+FROM debian:trixie-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tcpdump ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY target/x86_64-unknown-linux-musl/release/kalpqc /kalpqc
+ENTRYPOINT ["/kalpqc"]
+CMD ["--help"]

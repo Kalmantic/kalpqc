@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kalpqc.local/schema/findings.schema.json",
+  "title": "KalPQC findings",
+  "description": "Versioned scan findings. Check IDs are stable. Each finding carries a fix hint.",
+  "type": "object",
+  "required": ["schema_version", "tool", "tool_version", "findings"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "tool": { "type": "string", "const": "kalpqc" },
+    "tool_version": { "type": "string" },
+    "profile": { "type": ["string", "null"] },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["check_id", "title", "severity", "status", "asset", "fix_hint"],
+      "properties": {
+        "check_id": {
+          "type": "string",
+          "pattern": "^(KQ|CBOM|HISTORY)-[A-Z0-9-]+$",
+          "description": "Stable check identifier. Do not renumber published IDs."
+        },
+        "title": { "type": "string" },
+        "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+        "status": { "enum": ["failed", "error"] },
+        "category": { "type": "string" },
+        "asset": { "type": "string" },
+        "reason": { "type": "string" },
+        "fix_hint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short remediation an engineer or coding agent can apply."
+        },
+        "references": { "type": "array" }
+      }
+    }
+  }
+}

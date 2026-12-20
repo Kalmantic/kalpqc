@@ -51,13 +51,8 @@ Facts are flat names such as `tls.versions`, `cert.key_bits`, `cert.sig_hash`, `
 
 ## Deadlines
 
-Do not hardcode dates in a check. Add or edit an entry in `kalpqc/data/deadlines.yaml`. KalPQC turns each deadline into a control and lists those inside the next 90 days in the CXO summary.
+Do not hardcode dates in a check. Add or edit an entry in `data/deadlines.yaml`. KalPQC turns each deadline into a control and lists those inside the next 90 days in the CXO summary.
 
-## Pack the check
+## Where checks live
 
-```bash
-kalpqc packs checksum ./my-pack
-kalpqc packs verify ./my-pack
-```
-
-Import only after the checksum file matches.
+Built-in checks are the YAML files in `checks/`. The binary embeds those files. Change a check by editing the YAML and rebuilding.

@@ -1,10 +1,9 @@
-# Sample run settings. The CLI flags override these when you pass them.
+# Sample run settings. Pass --config to turn monitoring off.
 profile: bank-baseline
 targets_file: examples/targets.csv
 out: kalpqc-out
 history: kalpqc-history.db
 timeout: 8
-concurrency: 4
-delay: 0.15
-max_hosts: 256
 dns: true
+monitoring:
+  enabled: true

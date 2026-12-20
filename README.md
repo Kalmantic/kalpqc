@@ -4,9 +4,7 @@ Find your weak crypto today, plan your quantum migration tomorrow.
 
 KalPQC is a defensive verification harness from Kalmantic AI Labs. It helps banks and other regulated enterprises inventory cryptographic assets, find weak points that matter today, and plan a post-quantum migration.
 
-Engineers run the command. CXOs read the HTML report.
-
-It is built like a verification harness: a runner collects evidence, then declarative checks decide whether each control passed or failed. The first modules cover TLS, certificates, SSH, certificate and key files, and crypto usage in code. A small set of read-only hygiene checks covers HTTP headers, exposed admin paths, and DNS email posture.
+The implementation is Rust. Engineers run the command. CXOs read the HTML report.
 
 ## What it checks
 
@@ -28,30 +26,22 @@ It is built like a verification harness: a runner collects evidence, then declar
 
 **Deadlines**
 
-Dates live in `kalpqc/data/deadlines.yaml`, not in code. The CXO summary highlights deadlines in the next 90 days. As verified on 20 December 2026:
+Dates live in `data/deadlines.yaml`, not in code. The CXO summary highlights deadlines in the next 90 days. As verified on 20 December 2026:
 
 - 1 January 2027: Indian certifying authorities stop issuing new RSA-2048 and P-256 digital signature certificates. Existing certificates stay valid until expiry.
 - 23 February 2027: Windows removes trust in ECDSA P-256 roots.
-- 15 March 2027: Chrome, Edge, Apple, and Firefox stop trusting public chains whose issuing CA or root uses a P-256 key. A P-256 key on the website certificate itself is not what those browser changes block.
+- 15 March 2027: Chrome, Edge, Apple, and Firefox stop trusting public chains whose issuing CA or root uses a P-256 key.
 - NIST IR 8547 is final (October 2026): RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV are deprecated after 2030 and disallowed after 2035.
-- 31 December 2027: DST roadmap foundations for banking and other critical sectors, and the RBI Q-SAFE recommendation for a baseline inventory of critical systems. Both are advisory. The Q-SAFE report is under consultation.
-- 31 December 2028 and 31 December 2029: DST high-priority migration and full adoption for those sectors. Advisory.
+- 31 December 2027: DST roadmap foundations, and the RBI Q-SAFE recommendation for a baseline inventory. Both are advisory. The Q-SAFE report is under consultation.
 
 ## Install
 
 ```bash
-pip install .
-kalpqc --help
+cargo build --release -p kalpqc
+./target/release/kalpqc --help
 ```
 
-A container image is in the `Dockerfile`. A single binary can be built with PyInstaller:
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile --name kalpqc kalpqc/__main__.py
-```
-
-The scan host needs Python 3.10 or later. `openssl` on the PATH lets KalPQC read the full certificate chain. Post-quantum group detection does not need OpenSSL 3.5; KalPQC sends its own TLS ClientHello.
+Static Linux builds are `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`. The container image is distroless and runs the static binary.
 
 ## Run
 
@@ -59,78 +49,78 @@ Scan only systems you are authorized to test. KalPQC is read-only. It does not e
 
 ```bash
 kalpqc scan www.example.com --profile bank-baseline --out kalpqc-out
-kalpqc scan --targets-file examples/targets.csv --profile tls-hygiene
-kalpqc scan --path ./certs --path ./src --no-dns
+kalpqc scan --path ./certs --path ./src --no-dns --no-monitor
 kalpqc checks
 kalpqc profiles
+kalpqc regulator-draft --regulator rbi-qsafe --report kalpqc-out/report.json --out kalpqc-out
 ```
-
-`examples/kalpqc.yaml` records the same settings for operators who keep a run sheet. The command line is the interface that executes a scan.
 
 Profiles:
 
 - `bank-baseline` — weak-today crypto, quantum risk, deadlines, and hygiene
 - `tls-hygiene` — TLS certificates, protocols, ciphers, and HSTS
 - `pqc-readiness` — quantum risk, deadlines, and the crypto inventory
-- `rbi-qsafe` — inventory, deprecated algorithms and protocols, certificate renewal, post-quantum key exchange, and crypto-agility. The HTML report opens with a one-page board summary.
+- `rbi-qsafe` — inventory, deprecated algorithms, certificate renewal, post-quantum key exchange, and crypto-agility. The HTML report opens with a one-page board summary.
 
 Outputs in the `--out` directory:
 
-- `report.html` — executive summary, deadlines, controls verified versus failed, migration plan
+- `report.html` — executive summary, deadlines, and failed controls
 - `report.json` — full machine-readable result
 - `cbom.json` — CycloneDX 1.6 cryptographic bill of materials
 - `cbom-certin.csv` — CERT-In Table 9 fields and the RBI Q-SAFE Annex III fields the scan can fill
-- `findings.jsonl` and `findings.syslog` — SIEM-friendly events
-- `findings.sarif` — SARIF 2.1.0
+- `findings.json` — versioned findings with a stable check ID and a fix hint
+- `egress-proof.json` — connections compared with the target allowlist
+- `rbi-qsafe-draft.md` and `rbi-qsafe-draft.html` — local regulator draft, written only by `regulator-draft`
 
-Run history is stored locally in `kalpqc-history.db`.
+## Continuous monitoring
 
-```bash
-kalpqc scan --targets-file examples/targets.txt --baseline latest
-```
-
-The second run records what improved or regressed. If a new critical finding appears, the command exits with status 2.
-
-## Offline check packs
+Monitoring is on by default. A scan records local SQLite history and a daily rescan schedule. Turn it off with `--no-monitor`, `monitoring.enabled: false` in the config file, or `KALPQC_MONITOR=0`. Alerts are written to a local file only.
 
 ```bash
-kalpqc packs checksum ./my-pack
-kalpqc packs verify ./my-pack
-kalpqc packs import ./my-pack --dest ./kalpqc-packs
-kalpqc scan example.com --packs-dir ./kalpqc-packs
+kalpqc monitor
 ```
-
-Version 1 verifies a SHA-256 checksum file. That is an integrity check, not a public-key signature.
 
 ## Regulatory mappings
 
-Each finding carries references from `kalpqc/data/mappings.yaml`: framework, clause, title, URL, and whether the clause is binding, advisory, or a NIST planning schedule. The HTML report shows those references on each failed control and groups them under NIST, RBI, CERT-In, DST, and CCA. The same references are in `report.json`, `findings.jsonl`, SARIF rule properties, and syslog lines.
+Each finding carries references from `data/mappings.yaml`: framework, clause, title, URL, and whether the clause is binding, advisory, or a NIST planning schedule. A check with no clause has an explicit unmapped note.
 
-A check with no clause in that file has an explicit unmapped note. `kalpqc checks` still lists the control. The mapping file is data. Update it when a direction or guideline changes.
+`kalpqc regulator-draft --regulator rbi-qsafe` writes a draft feedback note for SETU recommendations 3, 5, 6, 7, 10, and 20. The draft includes CBOM evidence, the NIST position, deadlines, and the CXO summary. It runs offline and never sends the draft. A person must review it.
 
-## For banks
+## Benchmark
 
-Use profile `rbi-qsafe` for a review aimed at the RBI Q-SAFE recommendations and the 2026 bank directions on strong, current cryptography and certificate renewal.
+`kalpqc-bench` starts the local lab and scores each tool against `bench/answer-key.yaml`. Results are in [bench/RESULTS.md](bench/RESULTS.md). The table is filled from the measured run, including misses.
+
+Overall recall uses every planted failure, including file and code rows. In-scope recall counts only the areas that tool covers.
+
+| Tool | Overall recall | In-scope recall | False positives | CBOM | Runtime s |
+| --- | --- | --- | --- | --- | --- |
+| KalPQC | 0.952 | 0.952 | 0 | pass | 49.98 |
+| testssl.sh | 0.381 | 1.0 | 0 | n/a | 681.03 |
+| ssh-audit | 0.095 | 1.0 | 0 | n/a | 5.6 |
+| pqready | 0.476 | 1.0 | 0 | present | 0.53 |
+| AC-Scanner | 0.333 | 0.7 | 0 | present | 43.13 |
+| CBOMkit + sonar-cryptography | not run | not run | not run | not run | not run |
+
+KalPQC missed the password-protected JKS store. testssl.sh found every planted TLS failure and does not scan SSH, files, or code. ssh-audit found both planted SSH failures. pqready found the planted TLS and SSH failures. AC-Scanner missed TLS 1.0, TLS 1.1, and the weak-cipher host. On `samples/local`, the Rust scan took 0.131 s and the previous implementation took 0.389 s.
+
+## Zero egress, demonstrated
+
+Every scan writes `egress-proof.json`. A file and code scan records no connections. `cargo test` fails if that scan opens a socket.
 
 ```bash
-kalpqc scan --targets-file cmdb.csv --profile rbi-qsafe --out kalpqc-out
+kalpqc scan --path ./src --no-dns --no-monitor --out kalpqc-out
+kalpqc scan --path ./src --sandbox --out kalpqc-out
 ```
 
-The board summary at the top of `report.html` states the readiness score, how many systems still use older public-key protection, how many certificates expire soon, how many items fall short of the directions' strong and not-deprecated clauses, and the next 90-day actions. It avoids protocol jargon. The detailed tables stay below for engineers.
+`--sandbox` reruns the file scan in a container with `--network none`. A network scan records each connection and marks any address outside the resolved target list as unexpected. When `tcpdump` is allowed to run, the scan also writes `scan.pcap`. The proof stays on the local disk.
 
-`cbom-certin.csv` is the inventory extract for CERT-In Table 9 and the Q-SAFE Annex III fields. Blank columns are fields the scan cannot see, such as business criticality and the accountable owner. Field sources are in [docs/cbom.md](docs/cbom.md).
+## Coding agents
 
-The Q-SAFE committee report of 9 December 2026 is under consultation. KalPQC treats its recommendations as advisory. The Commercial Banks cyber and digital-payment directions cited in the mapping file are binding.
+Read [AGENTS.md](AGENTS.md). `kalpqc mcp` is an optional local MCP server on standard input and output. It is off by default, makes no network calls of its own, and is not part of the bank deployment. It refuses a network scan unless an allowlist is passed.
 
-## How this sits next to other tools
-
-testssl.sh and SSLyze go deeper on TLS protocol testing. CBOMkit inventories cryptography in source code and container filesystems. KalPQC is the bank-facing harness around those jobs: one authorized target list, separate scores for weak-today and quantum risk, dated deadline checks, a CXO report, CBOM export, local history, and SIEM output. It can sit beside those tools.
-
-## Safety and deployment
+## Safety
 
 Read [docs/deploying-regulated-enterprise.md](docs/deploying-regulated-enterprise.md) before a production scan. To add a check, read [docs/writing-checks.md](docs/writing-checks.md).
-
-A sample report from public endpoints is in [samples/demo/report.html](samples/demo/report.html).
 
 ## License
 

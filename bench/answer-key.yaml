@@ -1,0 +1,168 @@
+# Machine-readable answer key for the KalPQC lab.
+# expect: fail means the check should fail. expect: pass means a negative control.
+# severity is the KalPQC severity of that check.
+version: 1
+targets:
+  - target: tls-rsa1024:443
+    kind: tls
+    weakness: RSA-1024 certificate
+    check: KQ-TLS-011
+    severity: critical
+    expect: fail
+  - target: tls-rsa2048:443
+    kind: tls
+    weakness: RSA-2048 classical key exchange, no hybrid
+    check: KQ-TLS-013
+    severity: high
+    expect: fail
+  - target: tls-sha1:443
+    kind: tls
+    weakness: SHA-1 signed certificate
+    check: KQ-TLS-010
+    severity: critical
+    expect: fail
+  - target: tls-legacy:443
+    kind: tls
+    weakness: TLS 1.0 accepted
+    check: KQ-TLS-002
+    severity: high
+    expect: fail
+  - target: tls-legacy:443
+    kind: tls
+    weakness: TLS 1.1 accepted
+    check: KQ-TLS-003
+    severity: high
+    expect: fail
+  - target: tls-weak-cipher:443
+    kind: tls
+    weakness: RC4 or 3DES accepted
+    check: KQ-TLS-005
+    severity: high
+    expect: fail
+  - target: tls-expiring:443
+    kind: tls
+    weakness: certificate expires within 30 days
+    check: KQ-TLS-007
+    severity: medium
+    expect: fail
+  - target: tls-p256:443
+    kind: tls
+    weakness: P-256-only endpoint, no hybrid key exchange
+    check: KQ-TLS-013
+    severity: high
+    expect: fail
+  - target: tls-hybrid:443
+    kind: tls
+    weakness: hybrid X25519MLKEM768 must not be flagged for key exchange
+    check: KQ-TLS-013
+    severity: high
+    expect: pass
+  - target: tls-clean:443
+    kind: tls
+    weakness: clean modern endpoint must not accept TLS 1.0
+    check: KQ-TLS-002
+    severity: high
+    expect: pass
+  - target: tls-clean:443
+    kind: tls
+    weakness: clean modern endpoint must not accept a weak cipher
+    check: KQ-TLS-005
+    severity: high
+    expect: pass
+  - target: ssh-weak-kex:22
+    kind: ssh
+    weakness: diffie-hellman-group1-sha1
+    check: KQ-SSH-002
+    severity: high
+    expect: fail
+  - target: ssh-rsa-hostkey:22
+    kind: ssh
+    weakness: ssh-rsa SHA-1 host key
+    check: KQ-SSH-003
+    severity: high
+    expect: fail
+  - target: ssh-pq:22
+    kind: ssh
+    weakness: mlkem768x25519 and sntrup761 must not be flagged
+    check: KQ-SSH-005
+    severity: high
+    expect: pass
+  - target: bench/files/rsa1024.pem
+    kind: file
+    weakness: RSA-1024 private key
+    check: KQ-FILE-002
+    severity: critical
+    expect: fail
+  - target: bench/files/rsa1024.p12
+    kind: file
+    weakness: PKCS12 holding an RSA-1024 key
+    check: KQ-FILE-002
+    severity: critical
+    expect: fail
+  - target: bench/files/dsa1024.pem
+    kind: file
+    weakness: DSA key is quantum-vulnerable
+    check: KQ-TLS-014
+    severity: medium
+    expect: fail
+  - target: bench/files/sha1.crt
+    kind: file
+    weakness: SHA-1 certificate file
+    check: KQ-TLS-010
+    severity: critical
+    expect: fail
+  - target: bench/files/rsa1024.jks
+    kind: file
+    weakness: JKS holding an RSA-1024 key
+    check: KQ-FILE-002
+    severity: critical
+    expect: fail
+    note: KalPQC records a JKS but does not open a password-protected store. A miss here is expected unless a later version reads JKS entries.
+  - target: bench/code/WeakCrypto.java
+    kind: code
+    weakness: MD5
+    check: KQ-CODE-001
+    severity: high
+    expect: fail
+  - target: bench/code/WeakCrypto.java
+    kind: code
+    weakness: SHA-1
+    check: KQ-CODE-001
+    severity: high
+    expect: fail
+  - target: bench/code/WeakCrypto.java
+    kind: code
+    weakness: hard-coded RSA
+    check: KQ-CODE-002
+    severity: medium
+    expect: fail
+  - target: bench/code/JavaWeak.java
+    kind: code
+    weakness: hard-coded ECDSA
+    check: KQ-CODE-002
+    severity: medium
+    expect: fail
+  - target: bench/code/go_weak.go
+    kind: code
+    weakness: DES
+    check: KQ-CODE-001
+    severity: high
+    expect: fail
+  - target: bench/code/js_weak.js
+    kind: code
+    weakness: ECB
+    check: KQ-CODE-001
+    severity: high
+    expect: fail
+  - target: bench/code/CleanMlkem.java
+    kind: code
+    weakness: ML-KEM usage must not be flagged as weak or RSA/ECDSA
+    check: KQ-CODE-001
+    severity: high
+    expect: pass
+  - target: bench/code/CleanMldsa.java
+    kind: code
+    weakness: ML-DSA usage must not be flagged as weak or RSA/ECDSA
+    check: KQ-CODE-002
+    severity: medium
+    expect: pass

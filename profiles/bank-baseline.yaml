@@ -1,0 +1,5 @@
+id: bank-baseline
+title: Bank baseline
+description: Weak-today crypto, quantum risk, deadlines, and a small set of read-only hygiene controls.
+categories: [weak-today, quantum-risk, deadline, hygiene, agility, inventory]
+collectors: [tls, ssh, http, dns, files, code]

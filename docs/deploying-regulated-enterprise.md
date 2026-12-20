@@ -16,7 +16,7 @@ Use `--no-dns` if the jump host must not resolve names. Use `--path` for offline
 1. Place one scan host in each network zone that can reach the assets in that zone.
 2. Give the scan host read access only. Do not give it application credentials.
 3. Feed targets from a CMDB export: a CSV with `host`, `ports`, `kind`, and `label`, or a plain list.
-4. Keep `--max-hosts` at a reviewed limit before expanding a CIDR range.
+4. Pass an explicit target list. KalPQC does not expand a CIDR range.
 5. Store `kalpqc-history.db` and the report directory on that jump host or on an internal share.
 
 ## Change approval
@@ -27,13 +27,14 @@ A scan is read-only, but it still creates connections and log entries. Record th
 
 ```bash
 kalpqc scan --targets-file cmdb.csv --profile bank-baseline --baseline latest --out /var/lib/kalpqc/latest
+kalpqc monitor --history /var/lib/kalpqc/kalpqc-history.db
 ```
 
-Exit status 2 means a new critical finding appeared since the baseline. Send `findings.jsonl` or `findings.syslog` to the SIEM. Keep the HTML report for the control owners and the CXO summary.
+Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the daily schedule is due and rewrites the local CBOM.
 
 ## Air gap
 
-Install from an internal package mirror or copy the container image. Import check packs only after `kalpqc packs verify`. Deadline dates are in the installed data file; update that file through the normal change process when a regulator or browser vendor changes a date.
+Copy the static binary or the distroless image. Deadline dates are in `data/deadlines.yaml`; update that file through the normal change process when a regulator or browser vendor changes a date.
 
 ## Authorization
 
