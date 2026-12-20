@@ -1,0 +1,310 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:fef85a80-c7e8-4bdc-92dd-966739bd8d84",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-20T10:17:05.855833+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "kalqscan",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "kalqscan-inventory",
+      "bom-ref": "kalqscan-inventory"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:ssh:github.com:22",
+      "name": "SSH github.com:22",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "SSH-2.0-f2a366d0"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:cloudflare.com:443",
+      "name": "CN=cloudflare.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=cloudflare.com",
+          "issuerName": "CN=WE1,O=Google Trust Services,C=US",
+          "notValidBefore": "2026-11-03T22:47:56+00:00",
+          "notValidAfter": "2027-02-01T23:47:08+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:cloudflare.com:443",
+      "name": "TLS cloudflare.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:expired.badssl.com:443",
+      "name": "CN=*.badssl.com,OU=PositiveSSL Wildcard,OU=Domain Control Validated",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=*.badssl.com,OU=PositiveSSL Wildcard,OU=Domain Control Validated",
+          "issuerName": "CN=COMODO RSA Domain Validation Secure Server CA,O=COMODO CA Limited,L=Salford,ST=Greater Manchester,C=GB",
+          "notValidBefore": "2015-04-09T00:00:00+00:00",
+          "notValidAfter": "2015-04-12T23:59:59+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:expired.badssl.com:443",
+      "name": "TLS expired.badssl.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.2",
+          "cipherSuites": [
+            {
+              "name": "ECDHE-RSA-AES128-GCM-SHA256"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:github.com:443",
+      "name": "CN=github.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=github.com",
+          "issuerName": "CN=Sectigo Public Server Authentication CA DV E36,O=Sectigo Limited,C=GB",
+          "notValidBefore": "2026-10-30T00:00:00+00:00",
+          "notValidAfter": "2027-01-27T23:59:59+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:github.com:443",
+      "name": "TLS github.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:rc4.badssl.com:443",
+      "name": "TLS rc4.badssl.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.2",
+          "cipherSuites": [
+            {
+              "name": "RC4-SHA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:self-signed.badssl.com:443",
+      "name": "CN=*.badssl.com,O=BadSSL,L=San Francisco,ST=California,C=US",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=*.badssl.com,O=BadSSL,L=San Francisco,ST=California,C=US",
+          "issuerName": "CN=*.badssl.com,O=BadSSL,L=San Francisco,ST=California,C=US",
+          "notValidBefore": "2026-12-15T21:00:26+00:00",
+          "notValidAfter": "2028-12-14T21:00:26+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:self-signed.badssl.com:443",
+      "name": "TLS self-signed.badssl.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.2",
+          "cipherSuites": [
+            {
+              "name": "ECDHE-RSA-AES128-GCM-SHA256"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:sha256.badssl.com:443",
+      "name": "CN=*.badssl.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=*.badssl.com",
+          "issuerName": "CN=YR2,O=Let's Encrypt,C=US",
+          "notValidBefore": "2026-12-01T20:02:53+00:00",
+          "notValidAfter": "2027-03-01T20:02:52+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:sha256.badssl.com:443",
+      "name": "TLS sha256.badssl.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.2",
+          "cipherSuites": [
+            {
+              "name": "ECDHE-RSA-AES128-GCM-SHA256"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:tls-v1-0.badssl.com:1010",
+      "name": "CN=*.badssl.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=*.badssl.com",
+          "issuerName": "CN=YR2,O=Let's Encrypt,C=US",
+          "notValidBefore": "2026-12-01T20:02:53+00:00",
+          "notValidAfter": "2027-03-01T20:02:52+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:tls-v1-0.badssl.com:1010",
+      "name": "TLS tls-v1-0.badssl.com:1010",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1",
+          "cipherSuites": [
+            {
+              "name": "ECDHE-RSA-AES256-SHA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:wrong.host.badssl.com:443",
+      "name": "CN=*.badssl.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=*.badssl.com",
+          "issuerName": "CN=YR2,O=Let's Encrypt,C=US",
+          "notValidBefore": "2026-12-01T20:02:53+00:00",
+          "notValidAfter": "2027-03-01T20:02:52+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:wrong.host.badssl.com:443",
+      "name": "TLS wrong.host.badssl.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.2",
+          "cipherSuites": [
+            {
+              "name": "ECDHE-RSA-AES128-GCM-SHA256"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:tls:www.google.com:443",
+      "name": "CN=www.google.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=www.google.com",
+          "issuerName": "CN=WR2,O=Google Trust Services,C=US",
+          "notValidBefore": "2026-11-30T08:37:04+00:00",
+          "notValidAfter": "2027-02-22T08:37:03+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "proto:tls:www.google.com:443",
+      "name": "TLS www.google.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

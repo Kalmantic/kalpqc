@@ -1,0 +1,4 @@
+host,ports,kind,label
+www.google.com,443,tls,public-example
+github.com,"443,22",auto,public-example
+expired.badssl.com,443,tls,known-bad-cert

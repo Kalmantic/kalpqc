@@ -1,0 +1,40 @@
+# Deploying kalqscan in a regulated enterprise
+
+kalqscan is meant to run inside the bank, on a jump host, with no dependency on an outside kalqscan service.
+
+## What the tool does on the network
+
+- It connects only to the hosts and ports in the target list, plus DNS lookups for those domain names when DNS checks are enabled.
+- TLS probes are handshakes and ClientHello messages. SSH probes read the banner and algorithm list, then disconnect. HTTP probes are GET requests. DNS probes read SPF, DKIM selectors, DMARC, CAA, and DNSSEC records.
+- It does not exploit vulnerabilities, guess passwords, or submit credentials.
+- It does not check for updates, send telemetry, or upload results.
+
+Use `--no-dns` if the jump host must not resolve names. Use `--path` for offline file and code inventory.
+
+## Jump host per network zone
+
+1. Place one scan host in each network zone that can reach the assets in that zone.
+2. Give the scan host read access only. Do not give it application credentials.
+3. Feed targets from a CMDB export: a CSV with `host`, `ports`, `kind`, and `label`, or a plain list.
+4. Keep `--max-hosts` at a reviewed limit before expanding a CIDR range.
+5. Store `kalqscan-history.db` and the report directory on that jump host or on an internal share.
+
+## Change approval
+
+A scan is read-only, but it still creates connections and log entries. Record the approval, the target list, the profile, and the time window. Tell the operations team before scanning production listeners. Start with `tls-hygiene` or a short host list, then run `bank-baseline`.
+
+## Repeated runs
+
+```bash
+kalqscan scan --targets-file cmdb.csv --profile bank-baseline --baseline latest --out /var/lib/kalqscan/latest
+```
+
+Exit status 2 means a new critical finding appeared since the baseline. Send `findings.jsonl` or `findings.syslog` to the SIEM. Keep the HTML report for the control owners and the CXO summary.
+
+## Air gap
+
+Install from an internal package mirror or copy the container image. Import check packs only after `kalqscan packs verify`. Deadline dates are in the installed data file; update that file through the normal change process when a regulator or browser vendor changes a date.
+
+## Authorization
+
+Scan only systems the organization owns or is contracted to assess. The command prints that notice on every scan.

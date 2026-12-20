@@ -1,0 +1,1332 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "kalqscan",
+          "informationUri": "https://kalmantic.example",
+          "rules": [
+            {
+              "id": "KQ-HTTP-001",
+              "shortDescription": {
+                "text": "HTTPS response sets baseline security headers"
+              },
+              "help": {
+                "text": "Set X-Content-Type-Options and X-Frame-Options, and review CSP and Referrer-Policy."
+              }
+            },
+            {
+              "id": "KQ-HTTP-003",
+              "shortDescription": {
+                "text": "Common admin paths are recorded for review"
+              },
+              "help": {
+                "text": "Confirm each exposed admin or login path is required, authenticated, and monitored."
+              }
+            },
+            {
+              "id": "KQ-SSH-003",
+              "shortDescription": {
+                "text": "SSH does not offer SHA-1 RSA or DSA host keys"
+              },
+              "help": {
+                "text": "Disable ssh-rsa and ssh-dss. Prefer rsa-sha2-256, rsa-sha2-512, or ed25519 host keys."
+              }
+            },
+            {
+              "id": "KQ-TLS-002",
+              "shortDescription": {
+                "text": "TLS 1.0 is not accepted"
+              },
+              "help": {
+                "text": "Disable TLS 1.0. Serve TLS 1.2 and TLS 1.3 only."
+              }
+            },
+            {
+              "id": "KQ-TLS-003",
+              "shortDescription": {
+                "text": "TLS 1.1 is not accepted"
+              },
+              "help": {
+                "text": "Disable TLS 1.1. Serve TLS 1.2 and TLS 1.3 only."
+              }
+            },
+            {
+              "id": "KQ-TLS-014",
+              "shortDescription": {
+                "text": "Certificate public key is quantum-vulnerable"
+              },
+              "help": {
+                "text": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem."
+              }
+            },
+            {
+              "id": "KQ-DL-apple-p256-ca-sign-2027",
+              "shortDescription": {
+                "text": "Apple program CAs must stop signing subscriber certificates with P-256"
+              },
+              "help": {
+                "text": "Ask the certificate provider for a replacement chain whose CA keys are not P-256."
+              }
+            },
+            {
+              "id": "KQ-DL-browsers-p256-ca-2027",
+              "shortDescription": {
+                "text": "Chrome, Edge, Apple, and Firefox stop trusting P-256 CA keys"
+              },
+              "help": {
+                "text": "Reissue the certificate from a chain whose intermediate and root keys are not ECDSA P-256, before 15 March 2027."
+              }
+            },
+            {
+              "id": "KQ-DL-nist-ir8547-deprecate",
+              "shortDescription": {
+                "text": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030"
+              },
+              "help": {
+                "text": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205)."
+              }
+            },
+            {
+              "id": "KQ-DL-nist-ir8547-disallow",
+              "shortDescription": {
+                "text": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035"
+              },
+              "help": {
+                "text": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file."
+              }
+            },
+            {
+              "id": "KQ-TLS-006",
+              "shortDescription": {
+                "text": "Certificate is currently valid"
+              },
+              "help": {
+                "text": "Replace the certificate before it expires, and monitor renewal."
+              }
+            },
+            {
+              "id": "KQ-TLS-007",
+              "shortDescription": {
+                "text": "Certificate expires in more than 30 days"
+              },
+              "help": {
+                "text": "Renew the certificate and confirm the new chain is installed."
+              }
+            },
+            {
+              "id": "KQ-TLS-008",
+              "shortDescription": {
+                "text": "Certificate chain is publicly trusted"
+              },
+              "help": {
+                "text": "Install a certificate from a trusted CA, including the intermediate certificates."
+              }
+            },
+            {
+              "id": "KQ-TLS-012",
+              "shortDescription": {
+                "text": "HSTS is enabled on the HTTPS site"
+              },
+              "help": {
+                "text": "Send Strict-Transport-Security with a long max-age on HTTPS responses."
+              }
+            },
+            {
+              "id": "KQ-TLS-013",
+              "shortDescription": {
+                "text": "TLS key exchange supports a post-quantum hybrid group"
+              },
+              "help": {
+                "text": "Enable X25519MLKEM768 or another ML-KEM hybrid group on TLS 1.3."
+              }
+            },
+            {
+              "id": "KQ-TLS-005",
+              "shortDescription": {
+                "text": "No weak cipher suite was accepted"
+              },
+              "help": {
+                "text": "Disable RC4, 3DES, NULL, and export cipher suites."
+              }
+            },
+            {
+              "id": "KQ-TLS-004",
+              "shortDescription": {
+                "text": "TLS 1.2 or TLS 1.3 is available"
+              },
+              "help": {
+                "text": "Enable TLS 1.2 and TLS 1.3."
+              }
+            },
+            {
+              "id": "KQ-TLS-009",
+              "shortDescription": {
+                "text": "Certificate name matches the host"
+              },
+              "help": {
+                "text": "Install a certificate whose subject alternative names include this host."
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "KQ-HTTP-001",
+          "level": "note",
+          "message": {
+            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-HTTP-003",
+          "level": "note",
+          "message": {
+            "text": "A common login or admin path answered on this host. Confirm it is intended and protected. Observed: http.exposed_paths=['/administrator', '/login', '/phpmyadmin', '/console', '/server-status']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-HTTP-001",
+          "level": "note",
+          "message": {
+            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-HTTP-001",
+          "level": "note",
+          "message": {
+            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-HTTP-001",
+          "level": "note",
+          "message": {
+            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-HTTP-001",
+          "level": "note",
+          "message": {
+            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-HTTP-001",
+          "level": "note",
+          "message": {
+            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-SSH-003",
+          "level": "error",
+          "message": {
+            "text": "The SSH server still offers ssh-rsa or ssh-dss host keys, which use SHA-1 signatures. Observed: ssh.weak_host_keys=['ssh-rsa']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:22"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-003",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='EC'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-apple-p256-ca-sign-2027",
+          "level": "error",
+          "message": {
+            "text": "From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-browsers-p256-ca-2027",
+          "level": "error",
+          "message": {
+            "text": "On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-003",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-006",
+          "level": "error",
+          "message": {
+            "text": "The certificate is expired or not yet valid, so clients cannot trust the service. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-007",
+          "level": "warning",
+          "message": {
+            "text": "The certificate expires within 30 days. Observed: cert.days_remaining=-4270"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-008",
+          "level": "error",
+          "message": {
+            "text": "The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-012",
+          "level": "warning",
+          "message": {
+            "text": "The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-013",
+          "level": "error",
+          "message": {
+            "text": "The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-013",
+          "level": "error",
+          "message": {
+            "text": "The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='EC'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-apple-p256-ca-sign-2027",
+          "level": "error",
+          "message": {
+            "text": "From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-browsers-p256-ca-2027",
+          "level": "error",
+          "message": {
+            "text": "On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-005",
+          "level": "error",
+          "message": {
+            "text": "The server accepted a weak cipher such as RC4, 3DES, NULL, or export-grade encryption. Observed: tls.weak_ciphers=['RC4-SHA']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rc4.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-008",
+          "level": "error",
+          "message": {
+            "text": "The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "rc4.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-003",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-008",
+          "level": "error",
+          "message": {
+            "text": "The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-012",
+          "level": "warning",
+          "message": {
+            "text": "The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-013",
+          "level": "error",
+          "message": {
+            "text": "The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-003",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-004",
+          "level": "warning",
+          "message": {
+            "text": "The server does not offer TLS 1.2 or TLS 1.3. Observed: tls.versions=['TLSv1', 'TLSv1.1']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-012",
+          "level": "warning",
+          "message": {
+            "text": "The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-013",
+          "level": "error",
+          "message": {
+            "text": "The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-004",
+          "level": "warning",
+          "message": {
+            "text": "The server does not offer TLS 1.2 or TLS 1.3. Observed: tls.versions=['TLSv1']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-008",
+          "level": "error",
+          "message": {
+            "text": "The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-012",
+          "level": "warning",
+          "message": {
+            "text": "The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-013",
+          "level": "error",
+          "message": {
+            "text": "The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-003",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-008",
+          "level": "error",
+          "message": {
+            "text": "The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-009",
+          "level": "error",
+          "message": {
+            "text": "The certificate name does not match the host that was scanned. Observed: cert.hostname_match=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-012",
+          "level": "warning",
+          "message": {
+            "text": "The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-013",
+          "level": "error",
+          "message": {
+            "text": "The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-002",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-003",
+          "level": "error",
+          "message": {
+            "text": "The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-012",
+          "level": "warning",
+          "message": {
+            "text": "The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-014",
+          "level": "warning",
+          "message": {
+            "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='EC'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-deprecate",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-DL-nist-ir8547-disallow",
+          "level": "warning",
+          "message": {
+            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "www.google.com:443"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
