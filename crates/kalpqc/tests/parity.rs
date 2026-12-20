@@ -1,5 +1,5 @@
-//! Compare a Rust scan of the local samples with the committed Python golden fixtures.
-//! No Python interpreter is required.
+//! Compare a Rust scan of the local samples with the committed golden fixtures.
+//! The fixtures are plain data. Tests do not need the previous implementation.
 
 use kalpqc::engine::{run_scan, ScanOptions};
 use serde_json::Value;
@@ -11,7 +11,7 @@ fn repo_root() -> PathBuf {
 }
 
 #[test]
-fn sample_failures_match_python_golden() {
+fn sample_failures_match_golden() {
     let root = repo_root();
     let sample = root.join("samples/local");
     let report = run_scan(&[], &ScanOptions {
@@ -20,21 +20,21 @@ fn sample_failures_match_python_golden() {
         timeout: 4.0,
         dns: false,
     }).expect("scan");
-    let golden: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/python-report.json")).unwrap()).unwrap();
+    let golden: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/golden-report.json")).unwrap()).unwrap();
     let rust = failed_set(&report, &root);
-    let python = failed_set(&golden, &root);
-    let missing: Vec<_> = python.difference(&rust).cloned().collect();
-    let extra: Vec<_> = rust.difference(&python).cloned().collect();
+    let expected = failed_set(&golden, &root);
+    let missing: Vec<_> = expected.difference(&rust).cloned().collect();
+    let extra: Vec<_> = rust.difference(&expected).cloned().collect();
     assert!(missing.is_empty() && extra.is_empty(), "missing {missing:?} extra {extra:?}");
 }
 
 #[test]
 fn golden_cbom_and_csv_are_cyclonedx_and_certin() {
     let root = repo_root();
-    let cbom: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/python-cbom.json")).unwrap()).unwrap();
+    let cbom: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/golden-cbom.json")).unwrap()).unwrap();
     assert_eq!(cbom["bomFormat"], "CycloneDX");
     assert_eq!(cbom["specVersion"], "1.6");
-    let csv = std::fs::read_to_string(root.join("tests/fixtures/python-cbom-certin.csv")).unwrap();
+    let csv = std::fs::read_to_string(root.join("tests/fixtures/golden-cbom-certin.csv")).unwrap();
     assert!(csv.lines().next().unwrap().contains("quantum_vulnerability_status"));
     assert!(csv.lines().next().unwrap().contains("pqc_hybrid_compatibility"));
 }

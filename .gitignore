@@ -6,3 +6,6 @@ bench/work/
 *.pcap
 *.db
 .kalpqc/
+
+__pycache__/
+*.pyc

@@ -1,5 +1,0 @@
-id: tls-hygiene
-title: TLS hygiene
-description: Certificate, protocol, cipher, and HSTS controls for TLS endpoints.
-categories: [weak-today, deadline]
-collectors: [tls, http]

@@ -1,9 +1,0 @@
-id: rbi-qsafe
-title: RBI Q-SAFE readiness
-description: >
-  Living cryptographic inventory, phase-out of deprecated algorithms and protocols,
-  certificate renewal well in time, post-quantum key-exchange readiness, and
-  crypto-agility. Hygiene checks that are outside the Q-SAFE crypto recommendations
-  are left out of this profile.
-categories: [weak-today, quantum-risk, deadline, agility, inventory]
-collectors: [tls, ssh, files, code]

@@ -1,5 +1,0 @@
-id: pqc-readiness
-title: Post-quantum readiness
-description: Quantum-risk controls, near-term certificate deadlines, and the crypto inventory.
-categories: [quantum-risk, deadline]
-collectors: [tls, ssh, files, code]
