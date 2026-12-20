@@ -36,6 +36,27 @@
     <p>Read-only scan. Controls verified versus failed. Scan only systems you are authorized to test.</p>
   </header>
   <main>
+    {% if show_executive %}
+    <section class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">Board summary</h2>
+      <p>This page is for the board and senior management. It describes what the review found, in everyday language.</p>
+      <div class="grid">
+        <div><div class="muted">Readiness</div><div class="score">{{ executive.readiness }}</div></div>
+        <div><div class="muted">Systems still using older protection</div><div class="score">{{ executive.quantum_vulnerable_systems }}</div></div>
+        <div><div class="muted">Certificates expiring soon</div><div class="score">{{ executive.certificates_expiring_soon }}</div></div>
+        <div><div class="muted">Items below the bank directions for strong protection</div><div class="score">{{ executive.direction_breaches }}</div></div>
+      </div>
+      <p>The review covered {{ executive.systems_scanned }} system(s). A higher readiness score means more of the checked protections are in place.</p>
+      <h3>Actions for the next 90 days</h3>
+      <ol>
+        {% for action in executive.actions %}
+        <li>{{ action }}</li>
+        {% endfor %}
+      </ol>
+      <p class="muted">The RBI committee report is a recommendation under consultation, not a new binding direction by itself. The 2026 bank directions on strong, current protection are binding.</p>
+    </section>
+    {% endif %}
+
     <section class="grid">
       <div class="card"><div class="muted">Overall readiness</div><div class="score">{{ scores.readiness }}</div></div>
       <div class="card"><div class="muted">Weak today</div><div class="score">{{ scores.weak_today }}</div></div>
@@ -59,6 +80,17 @@
     {% for note in notes %}
     <p class="muted">{{ note.text }}</p>
     {% endfor %}
+
+    {% if milestones %}
+    <h2>Planning milestones</h2>
+    <p class="muted">These dates are advisory planning milestones. They are not scored as failures against each system.</p>
+    {% for item in milestones %}
+    <div class="card" style="margin-bottom:10px">
+      <strong>{{ item.date }}</strong> · {{ item.title }}
+      <p>{{ item.plain }}</p>
+    </div>
+    {% endfor %}
+    {% endif %}
 
     <h2>What leadership should know</h2>
     <div class="card">
@@ -114,6 +146,48 @@
       </tbody>
     </table>
 
+    <h2>Agility under faster-than-expected breaks</h2>
+    <div class="card">
+      <p>{{ agility.notice }}</p>
+      <p>Average agility score: <strong>{{ agility.average }}</strong>. Systems that would be slow to change: {{ agility.slow_assets }}.</p>
+    </div>
+    <table>
+      <thead><tr><th>Asset</th><th>Score</th><th>Why a change would be slow</th></tr></thead>
+      <tbody>
+        {% for item in agility.assets %}
+        <tr>
+          <td>{{ item.asset_name }}</td>
+          <td>{{ item.score }}</td>
+          <td>{{ item.reasons|join(" ") if item.reasons else "No agility gap was recorded." }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">No agility results in this run.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Regulatory coverage</h2>
+    <p class="muted">Each clause is marked binding or advisory. A planning status is a NIST transition schedule.</p>
+    {% for framework, rows in coverage.items() %}
+    <h3>{{ framework }}</h3>
+    <table>
+      <thead><tr><th>Clause</th><th>Status</th><th>Source</th><th>Failed</th><th>Verified</th></tr></thead>
+      <tbody>
+        {% for item in rows %}
+        <tr>
+          <td>{{ item.clause }}</td>
+          <td>{{ item.status }}</td>
+          <td>{% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</td>
+          <td>{{ item.failed }}</td>
+          <td>{{ item.verified }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No clauses from this framework were cited in this run.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+
     <h2>Controls failed</h2>
     <table>
       <thead><tr><th>Severity</th><th>Control</th><th>Asset</th><th>Category</th><th>Reason</th></tr></thead>
@@ -124,7 +198,18 @@
           <td>{{ item.check_id }}<br>{{ item.title }}</td>
           <td>{{ item.asset_name }}</td>
           <td>{{ item.category }}</td>
-          <td>{{ item.reason }}</td>
+          <td>
+            {{ item.reason }}
+            {% if item.references %}
+            <ul class="muted">
+              {% for ref in item.references %}
+              <li>{{ ref.framework }} · {{ ref.clause }} · {{ ref.status }} · {% if ref.url %}<a href="{{ ref.url }}">{{ ref.title }}</a>{% else %}{{ ref.title }}{% endif %}</li>
+              {% endfor %}
+            </ul>
+            {% elif item.mapping_note %}
+            <p class="muted">Unmapped: {{ item.mapping_note }}</p>
+            {% endif %}
+          </td>
         </tr>
         {% else %}
         <tr><td colspan="5">None.</td></tr>

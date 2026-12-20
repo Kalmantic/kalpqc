@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KalPQC report — Bank baseline</title>
+  <title>KalPQC report — RBI Q-SAFE readiness</title>
   <style>
     :root { --ink:#142033; --muted:#5c6b80; --line:#d9e0ea; --bg:#f4f7fb; --card:#fff; --bad:#9b2335; --ok:#0f6e56; --warn:#8a5a00; }
     * { box-sizing: border-box; }
@@ -32,15 +32,44 @@
   <header>
     <h1>KalPQC</h1>
     <p>Find your weak crypto today, plan your quantum migration tomorrow.</p>
-    <p>Cryptographic verification report · Kalmantic AI Labs · Bank baseline · 2026-12-20T14:23:14.541918+00:00</p>
+    <p>Cryptographic verification report · Kalmantic AI Labs · RBI Q-SAFE readiness · 2026-12-20T14:49:44.690244+00:00</p>
     <p>Read-only scan. Controls verified versus failed. Scan only systems you are authorized to test.</p>
   </header>
   <main>
+    
+    <section class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">Board summary</h2>
+      <p>This page is for the board and senior management. It describes what the review found, in everyday language.</p>
+      <div class="grid">
+        <div><div class="muted">Readiness</div><div class="score">68</div></div>
+        <div><div class="muted">Systems still using older protection</div><div class="score">8</div></div>
+        <div><div class="muted">Certificates expiring soon</div><div class="score">3</div></div>
+        <div><div class="muted">Items below the bank directions for strong protection</div><div class="score">22</div></div>
+      </div>
+      <p>The review covered 10 system(s). A higher readiness score means more of the checked protections are in place.</p>
+      <h3>Actions for the next 90 days</h3>
+      <ol>
+        
+        <li>Replace weak or outdated protection on 22 checked items that do not meet the bank directions for strong, current protection.</li>
+        
+        <li>Renew 3 certificate(s) that expire within 60 days, well before they lapse.</li>
+        
+        <li>List 8 system(s) that still rely on older protection a future quantum computer could break, and start with customer-facing and payment systems.</li>
+        
+        <li>By 2027-01-15, 2 system(s) need attention. Apple will stop accepting new website certificates signed with one older type of authority key.</li>
+        
+        <li>Keep the inventory of protection in use current and repeat this review. A baseline inventory of critical systems is recommended by 31 December 2027.</li>
+        
+      </ol>
+      <p class="muted">The RBI committee report is a recommendation under consultation, not a new binding direction by itself. The 2026 bank directions on strong, current protection are binding.</p>
+    </section>
+    
+
     <section class="grid">
-      <div class="card"><div class="muted">Overall readiness</div><div class="score">72</div></div>
-      <div class="card"><div class="muted">Weak today</div><div class="score">75</div></div>
+      <div class="card"><div class="muted">Overall readiness</div><div class="score">68</div></div>
+      <div class="card"><div class="muted">Weak today</div><div class="score">74</div></div>
       <div class="card"><div class="muted">Quantum risk</div><div class="score">24</div></div>
-      <div class="card"><div class="muted">Controls</div><div class="score ok">119</div><div class="muted">verified · 72 failed</div></div>
+      <div class="card"><div class="muted">Controls</div><div class="score ok">123</div><div class="muted">verified · 80 failed</div></div>
     </section>
 
     <h2>Deadlines in the next 90 days</h2>
@@ -48,7 +77,7 @@
     
     <div class="card deadline" style="margin-bottom:10px">
       <strong>2027-01-01</strong> · 12 days · Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates
-      <p>From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384. Certificates already issued keep working until expiry.</p>
+      <p>From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.</p>
       <p class="muted">0 asset(s) in this scan match this deadline.
         
       </p>
@@ -79,17 +108,50 @@
     </div>
     
     
-    <p class="muted">On 3 December 2026 NIST said it will soon release a revised and more aggressive deprecation timeline. No replacement dates have been published. Until that happens, IR 8547 remains the dated NIST schedule.
+    <p class="muted">NIST IR 8547 is final (October 2026). RSA, ECDSA, EdDSA, finite-field and elliptic-curve DH, and MQV are deprecated after 2030 and disallowed after 2035. On 3 December 2026 NIST said a revised timeline may follow. Until a replacement is published, the dates in this file are the final IR 8547 dates.
 </p>
+    
+    <p class="muted">The RBI Q-SAFE committee report of 9 December 2026 is under public consultation. Feedback closes 22 December 2026. Its recommendations are advisory until RBI issues a binding direction.
+</p>
+    
+
+    
+    <h2>Planning milestones</h2>
+    <p class="muted">These dates are advisory planning milestones. They are not scored as failures against each system.</p>
+    
+    <div class="card" style="margin-bottom:10px">
+      <strong>2027-12-31</strong> · DST roadmap, foundations for banking and other critical sectors
+      <p>The national roadmap asks banks and other critical sectors to finish the foundations of quantum readiness, including an inventory, by the end of 2027.
+</p>
+    </div>
+    
+    <div class="card" style="margin-bottom:10px">
+      <strong>2027-12-31</strong> · RBI Q-SAFE Recommendation 3, baseline inventory of critical systems
+      <p>The RBI committee report recommends that banks finish a baseline inventory of critical systems by 31 December 2027. This is a recommendation under consultation.
+</p>
+    </div>
+    
+    <div class="card" style="margin-bottom:10px">
+      <strong>2028-12-31</strong> · DST roadmap, high-priority migration for banking and other critical sectors
+      <p>The national roadmap asks banks and other critical sectors to migrate high-priority systems by the end of 2028.
+</p>
+    </div>
+    
+    <div class="card" style="margin-bottom:10px">
+      <strong>2029-12-31</strong> · DST roadmap, full adoption for banking and other critical sectors
+      <p>The national roadmap asks banks and other critical sectors to complete quantum-safe adoption by the end of 2029.
+</p>
+    </div>
+    
     
 
     <h2>What leadership should know</h2>
     <div class="card">
       <p>Failed controls by severity:
         critical 3,
-        high 29,
-        medium 32,
-        low 8.
+        high 35,
+        medium 42,
+        low 0.
       </p>
       <ul>
         
@@ -99,15 +161,15 @@
         
         <li><span class="sev-critical">critical</span> — The certificate is expired or not yet valid, so clients cannot trust the service. <span class="muted">(expired.badssl.com:443)</span></li>
         
-        <li><span class="sev-high">high</span> — From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. <span class="muted">(cloudflare.com:443)</span></li>
+        <li><span class="sev-high">high</span> — The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. <span class="muted">(expired.badssl.com:443)</span></li>
         
-        <li><span class="sev-high">high</span> — From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. <span class="muted">(github.com:443)</span></li>
+        <li><span class="sev-high">high</span> — The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. <span class="muted">(github.com:443)</span></li>
         
-        <li><span class="sev-high">high</span> — The SSH server still offers ssh-rsa or ssh-dss host keys, which use SHA-1 signatures. <span class="muted">(github.com:22)</span></li>
+        <li><span class="sev-high">high</span> — The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. <span class="muted">(self-signed.badssl.com:443)</span></li>
         
-        <li><span class="sev-high">high</span> — The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. <span class="muted">(cloudflare.com:443)</span></li>
+        <li><span class="sev-high">high</span> — The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. <span class="muted">(sha256.badssl.com:443)</span></li>
         
-        <li><span class="sev-high">high</span> — The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. <span class="muted">(expired.badssl.com:443)</span></li>
+        <li><span class="sev-high">high</span> — The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. <span class="muted">(tls-v1-0.badssl.com:1010)</span></li>
         
       </ul>
     </div>
@@ -120,7 +182,9 @@
       <thead><tr><th>Run</th><th>When</th><th>Readiness</th><th>Weak today</th><th>Quantum</th><th>Failed</th></tr></thead>
       <tbody>
         
-        <tr><td>301ceb11e7a9</td><td>2026-12-20T14:23:14.541918+00:00</td><td>72</td><td>75</td><td>24</td><td>72</td></tr>
+        <tr><td>5688d8a01a0e</td><td>2026-12-20T14:48:20.755589+00:00</td><td>68</td><td>74</td><td>24</td><td>80</td></tr>
+        
+        <tr><td>42ef9e78e7c4</td><td>2026-12-20T14:49:44.690244+00:00</td><td>68</td><td>74</td><td>24</td><td>80</td></tr>
         
       </tbody>
     </table>
@@ -213,22 +277,426 @@
         
         <tr>
           <td>11</td>
+          <td><span class="sev-medium">medium</span><br>Certificate has more than 60 days remaining<br><span class="muted">Renew the certificate well before expiry and confirm the new chain is installed.</span></td>
+          <td>The certificate expires within 60 days. Renewal should start well before expiry.</td>
+          <td>RBI Digital Payment Security Controls Directions 2026 Para 25</td>
+          <td>3</td>
+        </tr>
+        
+        <tr>
+          <td>12</td>
           <td><span class="sev-critical">critical</span><br>Chrome, Edge, Apple, and Firefox stop trusting P-256 CA keys<br><span class="muted">Reissue the certificate from a chain whose intermediate and root keys are not ECDSA P-256, before 15 March 2027.</span></td>
           <td>On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid.</td>
           <td>Chrome Root Program, Apple Root Program Policy 2.1, Mozilla CA policy, Microsoft Edge</td>
           <td>2</td>
         </tr>
         
+      </tbody>
+    </table>
+
+    <h2>Agility under faster-than-expected breaks</h2>
+    <div class="card">
+      <p>On 2 December 2026, NSA, CISA, and the Office of the National Cyber Director said AI laboratories had disclosed findings that affect some cryptography in use. They assessed that those advances do not present an immediate and widespread threat. This section scores how quickly each asset could change algorithm. It does not claim that any specific algorithm is broken.</p>
+      <p>Average agility score: <strong>74</strong>. Systems that would be slow to change: 6.</p>
+    </div>
+    <table>
+      <thead><tr><th>Asset</th><th>Score</th><th>Why a change would be slow</th></tr></thead>
+      <tbody>
+        
         <tr>
-          <td>12</td>
-          <td><span class="sev-high">high</span><br>Apple program CAs must stop signing subscriber certificates with P-256<br><span class="muted">Ask the certificate provider for a replacement chain whose CA keys are not P-256.</span></td>
-          <td>From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key.</td>
-          <td>Apple Root Program Policy 2.1</td>
+          <td>self-signed.badssl.com:443</td>
+          <td>45</td>
+          <td>The server accepted only one key-exchange family, so there is no second algorithm to fall back to. The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.</td>
+        </tr>
+        
+        <tr>
+          <td>expired.badssl.com:443</td>
+          <td>60</td>
+          <td>The server accepted only one key-exchange family, so there is no second algorithm to fall back to. The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange.</td>
+        </tr>
+        
+        <tr>
+          <td>github.com:443</td>
+          <td>60</td>
+          <td>The server accepted only one key-exchange family, so there is no second algorithm to fall back to. The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange.</td>
+        </tr>
+        
+        <tr>
+          <td>sha256.badssl.com:443</td>
+          <td>60</td>
+          <td>The server accepted only one key-exchange family, so there is no second algorithm to fall back to. The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange.</td>
+        </tr>
+        
+        <tr>
+          <td>tls-v1-0.badssl.com:1010</td>
+          <td>60</td>
+          <td>The server accepted only one key-exchange family, so there is no second algorithm to fall back to. The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange.</td>
+        </tr>
+        
+        <tr>
+          <td>wrong.host.badssl.com:443</td>
+          <td>60</td>
+          <td>The server accepted only one key-exchange family, so there is no second algorithm to fall back to. The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange.</td>
+        </tr>
+        
+        <tr>
+          <td>cloudflare.com:443</td>
+          <td>100</td>
+          <td>No agility gap was recorded.</td>
+        </tr>
+        
+        <tr>
+          <td>github.com:22</td>
+          <td>100</td>
+          <td>No agility gap was recorded.</td>
+        </tr>
+        
+        <tr>
+          <td>rc4.badssl.com:443</td>
+          <td>100</td>
+          <td>No agility gap was recorded.</td>
+        </tr>
+        
+        <tr>
+          <td>www.google.com:443</td>
+          <td>100</td>
+          <td>No agility gap was recorded.</td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <h2>Regulatory coverage</h2>
+    <p class="muted">Each clause is marked binding or advisory. A planning status is a NIST transition schedule.</p>
+    
+    <h3>NIST</h3>
+    <table>
+      <thead><tr><th>Clause</th><th>Status</th><th>Source</th><th>Failed</th><th>Verified</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>Avoid single-algorithm dependence</td>
+          <td>advisory</td>
+          <td><a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></td>
+          <td>6</td>
+          <td>3</td>
+        </tr>
+        
+        <tr>
+          <td>Block cipher transitions</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>ML-KEM parameter sets</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></td>
+          <td>6</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>RSA modulus &gt;= 2048 bits for &gt;= 112-bit strength</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths</a></td>
+          <td>0</td>
+          <td>5</td>
+        </tr>
+        
+        <tr>
+          <td>SHA-1 transitions</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Sec 3.2.1 hybrid key establishment</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>6</td>
+          <td>3</td>
+        </tr>
+        
+        <tr>
+          <td>Sec 5 inventory incl. algorithms and key lengths</td>
+          <td>advisory</td>
+          <td><a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Shorter lifetimes make algorithm replacement practical</td>
+          <td>advisory</td>
+          <td><a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></td>
+          <td>1</td>
+          <td>7</td>
+        </tr>
+        
+        <tr>
+          <td>Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>8</td>
+          <td>0</td>
+        </tr>
+        
+        <tr>
+          <td>Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>6</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Table 4; Sec 3.2.1</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>0</td>
+          <td>8</td>
+        </tr>
+        
+        <tr>
+          <td>Tables 2 and 4, deprecated after 2030</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>8</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Tables 2 and 4, disallowed after 2035</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></td>
+          <td>8</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Transitions for block ciphers (3DES disallowed after 2023)</td>
+          <td>planning</td>
+          <td><a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths</a></td>
+          <td>1</td>
+          <td>8</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    <h3>RBI</h3>
+    <table>
+      <thead><tr><th>Clause</th><th>Status</th><th>Source</th><th>Failed</th><th>Verified</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>Annex III Domain D (Crypto-Agility)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>6</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Annex III Domain D (Quantum Vulnerability Status)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>8</td>
+          <td>0</td>
+        </tr>
+        
+        <tr>
+          <td>Para 140</td>
+          <td>binding</td>
+          <td><a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></td>
+          <td>16</td>
+          <td>36</td>
+        </tr>
+        
+        <tr>
+          <td>Para 21</td>
+          <td>binding</td>
+          <td><a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></td>
+          <td>20</td>
+          <td>15</td>
+        </tr>
+        
+        <tr>
+          <td>Para 24</td>
+          <td>binding</td>
+          <td><a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></td>
+          <td>15</td>
+          <td>33</td>
+        </tr>
+        
+        <tr>
+          <td>Para 24 (digital certificates shall be strong)</td>
+          <td>binding</td>
+          <td><a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></td>
+          <td>5</td>
+          <td>4</td>
+        </tr>
+        
+        <tr>
+          <td>Para 25</td>
+          <td>binding</td>
+          <td><a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></td>
+          <td>2</td>
+          <td>14</td>
+        </tr>
+        
+        <tr>
+          <td>Para 25 (renew digital certificates well in time)</td>
+          <td>binding</td>
+          <td><a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></td>
+          <td>3</td>
+          <td>5</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 3 (continuously updated inventory); Rec 16 (readiness index, periodic self-assessment)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 3; Annex III CBOM template Domains A-E</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 5</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 5 (crypto-agility; automation)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 6 (certificate lifecycle; long-lived certificates slow replacement)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>1</td>
+          <td>7</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 7</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>0</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>6</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Rec 7; Annex III Domain D (PQC / Hybrid Compatibility)</td>
+          <td>advisory</td>
+          <td><a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></td>
+          <td>6</td>
           <td>2</td>
         </tr>
         
       </tbody>
     </table>
+    
+    <h3>CERT-In</h3>
+    <table>
+      <thead><tr><th>Clause</th><th>Status</th><th>Source</th><th>Failed</th><th>Verified</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>8.4.1.10 periodic audits; 8.4.1.13 updates on change</td>
+          <td>advisory</td>
+          <td><a href="https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&amp;CBOM,AIBOM_and_HBOM_ver2.0.pdf">CERT-In Technical Guidelines on SBOM, QBOM &amp; CBOM, AIBOM and HBOM, Version 2.0</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+        <tr>
+          <td>Table 9 minimum cryptographic asset elements; 8.4.1.5 SPDX/CycloneDX</td>
+          <td>advisory</td>
+          <td><a href="https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&amp;CBOM,AIBOM_and_HBOM_ver2.0.pdf">CERT-In Technical Guidelines on SBOM, QBOM &amp; CBOM, AIBOM and HBOM, Version 2.0</a></td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    <h3>DST</h3>
+    <table>
+      <thead><tr><th>Clause</th><th>Status</th><th>Source</th><th>Failed</th><th>Verified</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>CII full adoption by 2029, ahead of the NIST 2030 deprecation</td>
+          <td>advisory</td>
+          <td><a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></td>
+          <td>8</td>
+          <td>2</td>
+        </tr>
+        
+        <tr>
+          <td>Milestones 1-3 for CII incl. BFSI</td>
+          <td>advisory</td>
+          <td><a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></td>
+          <td>6</td>
+          <td>2</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+    <h3>CCA</h3>
+    <table>
+      <thead><tr><th>Clause</th><th>Status</th><th>Source</th><th>Failed</th><th>Verified</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>3.5 fresh DSCs max 1-year validity</td>
+          <td>binding</td>
+          <td><a href="https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf">CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs</a></td>
+          <td>1</td>
+          <td>7</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
 
     <h2>Controls failed</h2>
     <table>
@@ -236,75 +704,20 @@
       <tbody>
         
         <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>cloudflare.com:443</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>expired.badssl.com:443</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-003<br>Common admin paths are recorded for review</td>
-          <td>github.com:443</td>
-          <td>hygiene</td>
-          <td>A common login or admin path answered on this host. Confirm it is intended and protected. Observed: http.exposed_paths=[&#39;/administrator&#39;, &#39;/login&#39;, &#39;/phpmyadmin&#39;, &#39;/console&#39;, &#39;/server-status&#39;]</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>self-signed.badssl.com:443</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>sha256.badssl.com:443</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>tls-v1-0.badssl.com:1010</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>wrong.host.badssl.com:443</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
-          <td class="sev-low">low</td>
-          <td>KQ-HTTP-001<br>HTTPS response sets baseline security headers</td>
-          <td>www.google.com:443</td>
-          <td>hygiene</td>
-          <td>The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts.</td>
-        </tr>
-        
-        <tr>
           <td class="sev-high">high</td>
           <td>KQ-SSH-003<br>SSH does not offer SHA-1 RSA or DSA host keys</td>
           <td>github.com:22</td>
           <td>weak-today</td>
-          <td>The SSH server still offers ssh-rsa or ssh-dss host keys, which use SHA-1 signatures. Observed: ssh.weak_host_keys=[&#39;ssh-rsa&#39;]</td>
+          <td>
+            The SSH server still offers ssh-rsa or ssh-dss host keys, which use SHA-1 signatures. Observed: ssh.weak_host_keys=[&#39;ssh-rsa&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -312,7 +725,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>cloudflare.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -320,7 +746,20 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>cloudflare.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]</td>
+          <td>
+            The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -328,7 +767,35 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>cloudflare.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;EC&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;EC&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-TLS-015<br>Certificate has more than 60 days remaining</td>
+          <td>cloudflare.com:443</td>
+          <td>weak-today</td>
+          <td>
+            The certificate expires within 60 days. Renewal should start well before expiry. Observed: cert.days_remaining=43
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 25 (renew digital certificates well in time) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -336,7 +803,12 @@
           <td>KQ-DL-apple-p256-ca-sign-2027<br>Apple program CAs must stop signing subscriber certificates with P-256</td>
           <td>cloudflare.com:443</td>
           <td>deadline</td>
-          <td>From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. Observed: See the check condition and the asset facts.</td>
+          <td>
+            From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. Observed: See the check condition and the asset facts.
+            
+            <p class="muted">Unmapped: Browser root-program deadline, not a NIST, RBI, CERT-In, DST, or CCA clause.</p>
+            
+          </td>
         </tr>
         
         <tr>
@@ -344,7 +816,12 @@
           <td>KQ-DL-browsers-p256-ca-2027<br>Chrome, Edge, Apple, and Firefox stop trusting P-256 CA keys</td>
           <td>cloudflare.com:443</td>
           <td>deadline</td>
-          <td>On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid. Observed: See the check condition and the asset facts.</td>
+          <td>
+            On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid. Observed: See the check condition and the asset facts.
+            
+            <p class="muted">Unmapped: Browser root-program deadline, not a NIST, RBI, CERT-In, DST, or CCA clause.</p>
+            
+          </td>
         </tr>
         
         <tr>
@@ -352,7 +829,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>cloudflare.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -360,7 +848,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>cloudflare.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -368,7 +865,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>expired.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -376,7 +886,20 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>expired.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -384,7 +907,16 @@
           <td>KQ-TLS-006<br>Certificate is currently valid</td>
           <td>expired.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate is expired or not yet valid, so clients cannot trust the service. Observed: See the check condition and the asset facts.</td>
+          <td>
+            The certificate is expired or not yet valid, so clients cannot trust the service. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 25 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -392,7 +924,16 @@
           <td>KQ-TLS-007<br>Certificate expires in more than 30 days</td>
           <td>expired.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate expires within 30 days. Observed: cert.days_remaining=-4270</td>
+          <td>
+            The certificate expires within 30 days. Observed: cert.days_remaining=-4270
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 25 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -400,7 +941,16 @@
           <td>KQ-TLS-008<br>Certificate chain is publicly trusted</td>
           <td>expired.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False</td>
+          <td>
+            The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 (digital certificates shall be strong) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -408,7 +958,16 @@
           <td>KQ-TLS-012<br>HSTS is enabled on the HTTPS site</td>
           <td>expired.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False</td>
+          <td>
+            The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -416,7 +975,22 @@
           <td>KQ-TLS-013<br>TLS key exchange supports a post-quantum hybrid group</td>
           <td>expired.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False</td>
+          <td>
+            The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · ML-KEM parameter sets · planning · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></li>
+              
+              <li>NIST · Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>DST · Milestones 1-3 for CII incl. BFSI · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -424,7 +998,73 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>expired.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-TLS-015<br>Certificate has more than 60 days remaining</td>
+          <td>expired.badssl.com:443</td>
+          <td>weak-today</td>
+          <td>
+            The certificate expires within 60 days. Renewal should start well before expiry. Observed: cert.days_remaining=-4270
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 25 (renew digital certificates well in time) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-003<br>TLS key exchange is not limited to one algorithm family</td>
+          <td>expired.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True
+            
+            <ul class="muted">
+              
+              <li>NIST · Avoid single-algorithm dependence · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+              <li>RBI · Annex III Domain D (Crypto-Agility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-high">high</td>
+          <td>KQ-AGI-005<br>TLS can negotiate a hybrid post-quantum group</td>
+          <td>expired.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7; Annex III Domain D (PQC / Hybrid Compatibility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -432,7 +1072,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>expired.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -440,7 +1091,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>expired.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -448,7 +1108,22 @@
           <td>KQ-TLS-013<br>TLS key exchange supports a post-quantum hybrid group</td>
           <td>github.com:443</td>
           <td>quantum-risk</td>
-          <td>The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False</td>
+          <td>
+            The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · ML-KEM parameter sets · planning · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></li>
+              
+              <li>NIST · Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>DST · Milestones 1-3 for CII incl. BFSI · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -456,7 +1131,73 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>github.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;EC&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;EC&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-TLS-015<br>Certificate has more than 60 days remaining</td>
+          <td>github.com:443</td>
+          <td>weak-today</td>
+          <td>
+            The certificate expires within 60 days. Renewal should start well before expiry. Observed: cert.days_remaining=38
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 25 (renew digital certificates well in time) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-003<br>TLS key exchange is not limited to one algorithm family</td>
+          <td>github.com:443</td>
+          <td>agility</td>
+          <td>
+            The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True
+            
+            <ul class="muted">
+              
+              <li>NIST · Avoid single-algorithm dependence · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+              <li>RBI · Annex III Domain D (Crypto-Agility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-high">high</td>
+          <td>KQ-AGI-005<br>TLS can negotiate a hybrid post-quantum group</td>
+          <td>github.com:443</td>
+          <td>agility</td>
+          <td>
+            The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7; Annex III Domain D (PQC / Hybrid Compatibility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -464,7 +1205,12 @@
           <td>KQ-DL-apple-p256-ca-sign-2027<br>Apple program CAs must stop signing subscriber certificates with P-256</td>
           <td>github.com:443</td>
           <td>deadline</td>
-          <td>From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. Observed: See the check condition and the asset facts.</td>
+          <td>
+            From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key. Observed: See the check condition and the asset facts.
+            
+            <p class="muted">Unmapped: Browser root-program deadline, not a NIST, RBI, CERT-In, DST, or CCA clause.</p>
+            
+          </td>
         </tr>
         
         <tr>
@@ -472,7 +1218,12 @@
           <td>KQ-DL-browsers-p256-ca-2027<br>Chrome, Edge, Apple, and Firefox stop trusting P-256 CA keys</td>
           <td>github.com:443</td>
           <td>deadline</td>
-          <td>On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid. Observed: See the check condition and the asset facts.</td>
+          <td>
+            On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid. Observed: See the check condition and the asset facts.
+            
+            <p class="muted">Unmapped: Browser root-program deadline, not a NIST, RBI, CERT-In, DST, or CCA clause.</p>
+            
+          </td>
         </tr>
         
         <tr>
@@ -480,7 +1231,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>github.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -488,7 +1250,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>github.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -496,7 +1267,20 @@
           <td>KQ-TLS-005<br>No weak cipher suite was accepted</td>
           <td>rc4.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server accepted a weak cipher such as RC4, 3DES, NULL, or export-grade encryption. Observed: tls.weak_ciphers=[&#39;RC4-SHA&#39;]</td>
+          <td>
+            The server accepted a weak cipher such as RC4, 3DES, NULL, or export-grade encryption. Observed: tls.weak_ciphers=[&#39;RC4-SHA&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+              <li>NIST · Transitions for block ciphers (3DES disallowed after 2023) · planning · <a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -504,7 +1288,16 @@
           <td>KQ-TLS-008<br>Certificate chain is publicly trusted</td>
           <td>rc4.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False</td>
+          <td>
+            The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 (digital certificates shall be strong) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -512,7 +1305,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>self-signed.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -520,7 +1326,20 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>self-signed.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -528,7 +1347,16 @@
           <td>KQ-TLS-008<br>Certificate chain is publicly trusted</td>
           <td>self-signed.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False</td>
+          <td>
+            The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 (digital certificates shall be strong) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -536,7 +1364,16 @@
           <td>KQ-TLS-012<br>HSTS is enabled on the HTTPS site</td>
           <td>self-signed.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False</td>
+          <td>
+            The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -544,7 +1381,22 @@
           <td>KQ-TLS-013<br>TLS key exchange supports a post-quantum hybrid group</td>
           <td>self-signed.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False</td>
+          <td>
+            The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · ML-KEM parameter sets · planning · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></li>
+              
+              <li>NIST · Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>DST · Milestones 1-3 for CII incl. BFSI · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -552,7 +1404,77 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>self-signed.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-003<br>TLS key exchange is not limited to one algorithm family</td>
+          <td>self-signed.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True
+            
+            <ul class="muted">
+              
+              <li>NIST · Avoid single-algorithm dependence · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+              <li>RBI · Annex III Domain D (Crypto-Agility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-high">high</td>
+          <td>KQ-AGI-005<br>TLS can negotiate a hybrid post-quantum group</td>
+          <td>self-signed.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7; Annex III Domain D (PQC / Hybrid Compatibility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-007<br>Certificate lifetime is one year or less</td>
+          <td>self-signed.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement. Observed: cert.validity_days=730
+            
+            <ul class="muted">
+              
+              <li>CCA · 3.5 fresh DSCs max 1-year validity · binding · <a href="https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf">CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs</a></li>
+              
+              <li>RBI · Rec 6 (certificate lifecycle; long-lived certificates slow replacement) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>NIST · Shorter lifetimes make algorithm replacement practical · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -560,7 +1482,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>self-signed.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -568,7 +1501,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>self-signed.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -576,7 +1518,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>sha256.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -584,7 +1539,20 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>sha256.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -592,7 +1560,16 @@
           <td>KQ-TLS-012<br>HSTS is enabled on the HTTPS site</td>
           <td>sha256.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False</td>
+          <td>
+            The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -600,7 +1577,22 @@
           <td>KQ-TLS-013<br>TLS key exchange supports a post-quantum hybrid group</td>
           <td>sha256.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False</td>
+          <td>
+            The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · ML-KEM parameter sets · planning · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></li>
+              
+              <li>NIST · Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>DST · Milestones 1-3 for CII incl. BFSI · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -608,7 +1600,56 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>sha256.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-003<br>TLS key exchange is not limited to one algorithm family</td>
+          <td>sha256.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True
+            
+            <ul class="muted">
+              
+              <li>NIST · Avoid single-algorithm dependence · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+              <li>RBI · Annex III Domain D (Crypto-Agility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-high">high</td>
+          <td>KQ-AGI-005<br>TLS can negotiate a hybrid post-quantum group</td>
+          <td>sha256.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7; Annex III Domain D (PQC / Hybrid Compatibility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -616,7 +1657,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>sha256.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -624,7 +1676,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>sha256.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -632,7 +1693,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -640,7 +1714,18 @@
           <td>KQ-TLS-004<br>TLS 1.2 or TLS 1.3 is available</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>weak-today</td>
-          <td>The server does not offer TLS 1.2 or TLS 1.3. Observed: tls.versions=[&#39;TLSv1&#39;]</td>
+          <td>
+            The server does not offer TLS 1.2 or TLS 1.3. Observed: tls.versions=[&#39;TLSv1&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -648,7 +1733,16 @@
           <td>KQ-TLS-008<br>Certificate chain is publicly trusted</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>weak-today</td>
-          <td>The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False</td>
+          <td>
+            The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 (digital certificates shall be strong) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -656,7 +1750,16 @@
           <td>KQ-TLS-012<br>HSTS is enabled on the HTTPS site</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>weak-today</td>
-          <td>The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False</td>
+          <td>
+            The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -664,7 +1767,22 @@
           <td>KQ-TLS-013<br>TLS key exchange supports a post-quantum hybrid group</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>quantum-risk</td>
-          <td>The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False</td>
+          <td>
+            The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · ML-KEM parameter sets · planning · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></li>
+              
+              <li>NIST · Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>DST · Milestones 1-3 for CII incl. BFSI · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -672,7 +1790,56 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-003<br>TLS key exchange is not limited to one algorithm family</td>
+          <td>tls-v1-0.badssl.com:1010</td>
+          <td>agility</td>
+          <td>
+            The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True
+            
+            <ul class="muted">
+              
+              <li>NIST · Avoid single-algorithm dependence · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+              <li>RBI · Annex III Domain D (Crypto-Agility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-high">high</td>
+          <td>KQ-AGI-005<br>TLS can negotiate a hybrid post-quantum group</td>
+          <td>tls-v1-0.badssl.com:1010</td>
+          <td>agility</td>
+          <td>
+            The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7; Annex III Domain D (PQC / Hybrid Compatibility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -680,7 +1847,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -688,7 +1866,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>tls-v1-0.badssl.com:1010</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -696,7 +1883,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>wrong.host.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -704,7 +1904,20 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>wrong.host.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]</td>
+          <td>
+            The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -712,7 +1925,16 @@
           <td>KQ-TLS-008<br>Certificate chain is publicly trusted</td>
           <td>wrong.host.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False</td>
+          <td>
+            The certificate is self-signed or does not chain to a trusted authority. Observed: tls.trusted=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 (digital certificates shall be strong) · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -720,7 +1942,16 @@
           <td>KQ-TLS-009<br>Certificate name matches the host</td>
           <td>wrong.host.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The certificate name does not match the host that was scanned. Observed: cert.hostname_match=False</td>
+          <td>
+            The certificate name does not match the host that was scanned. Observed: cert.hostname_match=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -728,7 +1959,16 @@
           <td>KQ-TLS-012<br>HSTS is enabled on the HTTPS site</td>
           <td>wrong.host.badssl.com:443</td>
           <td>weak-today</td>
-          <td>The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False</td>
+          <td>
+            The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -736,7 +1976,22 @@
           <td>KQ-TLS-013<br>TLS key exchange supports a post-quantum hybrid group</td>
           <td>wrong.host.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False</td>
+          <td>
+            The server does not support hybrid post-quantum key exchange, so recorded traffic may be decrypted later by a quantum computer. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · ML-KEM parameter sets · planning · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 ML-KEM</a></li>
+              
+              <li>NIST · Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+              <li>DST · Milestones 1-3 for CII incl. BFSI · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -744,7 +1999,56 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>wrong.host.badssl.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;RSA&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-medium">medium</td>
+          <td>KQ-AGI-003<br>TLS key exchange is not limited to one algorithm family</td>
+          <td>wrong.host.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True
+            
+            <ul class="muted">
+              
+              <li>NIST · Avoid single-algorithm dependence · advisory · <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">CSWP 39upd1, Considerations for Achieving Crypto Agility</a></li>
+              
+              <li>RBI · Annex III Domain D (Crypto-Agility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td class="sev-high">high</td>
+          <td>KQ-AGI-005<br>TLS can negotiate a hybrid post-quantum group</td>
+          <td>wrong.host.badssl.com:443</td>
+          <td>agility</td>
+          <td>
+            The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False
+            
+            <ul class="muted">
+              
+              <li>NIST · Sec 3.2.1 hybrid key establishment · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Rec 7; Annex III Domain D (PQC / Hybrid Compatibility) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -752,7 +2056,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>wrong.host.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -760,7 +2075,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>wrong.host.badssl.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -768,7 +2092,20 @@
           <td>KQ-TLS-002<br>TLS 1.0 is not accepted</td>
           <td>www.google.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]</td>
+          <td>
+            The server still accepts TLS 1.0, which is obsolete and unsafe for banking traffic. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -776,7 +2113,20 @@
           <td>KQ-TLS-003<br>TLS 1.1 is not accepted</td>
           <td>www.google.com:443</td>
           <td>weak-today</td>
-          <td>The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]</td>
+          <td>
+            The server still accepts TLS 1.1, which is obsolete. Observed: tls.versions=[&#39;TLSv1&#39;, &#39;TLSv1.1&#39;, &#39;TLSv1.2&#39;, &#39;TLSv1.3&#39;]
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 24 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+              <li>RBI · Para 140 · binding · <a href="https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643">RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -784,7 +2134,16 @@
           <td>KQ-TLS-012<br>HSTS is enabled on the HTTPS site</td>
           <td>www.google.com:443</td>
           <td>weak-today</td>
-          <td>The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False</td>
+          <td>
+            The HTTPS site does not send Strict-Transport-Security, so browsers may fall back to HTTP. Observed: tls.hsts=False
+            
+            <ul class="muted">
+              
+              <li>RBI · Para 21 · binding · <a href="https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642">RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -792,7 +2151,18 @@
           <td>KQ-TLS-014<br>Certificate public key is quantum-vulnerable</td>
           <td>www.google.com:443</td>
           <td>quantum-risk</td>
-          <td>The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;EC&#39;</td>
+          <td>
+            The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type=&#39;EC&#39;
+            
+            <ul class="muted">
+              
+              <li>NIST · Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035) · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>RBI · Annex III Domain D (Quantum Vulnerability Status) · advisory · <a href="https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&amp;ID=1330">RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -800,7 +2170,18 @@
           <td>KQ-DL-nist-ir8547-deprecate<br>NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030</td>
           <td>www.google.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, deprecated after 2030 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+              <li>DST · CII full adoption by 2029, ahead of the NIST 2030 deprecation · advisory · <a href="https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf">DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
         <tr>
@@ -808,7 +2189,16 @@
           <td>KQ-DL-nist-ir8547-disallow<br>NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035</td>
           <td>www.google.com:443</td>
           <td>deadline</td>
-          <td>NIST&#39;s current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts.</td>
+          <td>
+            NIST&#39;s final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.
+            
+            <ul class="muted">
+              
+              <li>NIST · Tables 2 and 4, disallowed after 2035 · planning · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)</a></li>
+              
+            </ul>
+            
+          </td>
         </tr>
         
       </tbody>
@@ -818,105 +2208,6 @@
     <table>
       <thead><tr><th>Asset</th><th>Kind</th><th>Notes</th></tr></thead>
       <tbody>
-        
-        <tr>
-          <td>cloudflare.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>expired.badssl.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>github.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>rc4.badssl.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-             · no HTTP response
-          </td>
-        </tr>
-        
-        <tr>
-          <td>self-signed.badssl.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>sha256.badssl.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>tls-v1-0.badssl.com:1010</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>wrong.host.badssl.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
-        
-        <tr>
-          <td>www.google.com:443</td>
-          <td>http</td>
-          <td class="muted">
-            
-            
-            
-            
-          </td>
-        </tr>
         
         <tr>
           <td>github.com:22</td>
@@ -1023,6 +2314,17 @@
           <td class="muted">
             EC 256 · expires 2027-02-22T08:37:03+00:00
              · PQ hybrid
+            
+            
+          </td>
+        </tr>
+        
+        <tr>
+          <td>scan inventory</td>
+          <td>inventory</td>
+          <td class="muted">
+            
+            
             
             
           </td>

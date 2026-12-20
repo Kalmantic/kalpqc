@@ -1,16 +1,16 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:b5c63e54-5580-4fd5-8546-bb40ea99bc7a",
+  "serialNumber": "urn:uuid:8bd486e7-cb06-4c67-9074-349862f82a63",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-20T14:23:14.541918+00:00",
+    "timestamp": "2026-12-20T14:49:44.690244+00:00",
     "tools": {
       "components": [
         {
           "type": "application",
           "name": "kalpqc",
-          "version": "0.1.0"
+          "version": "0.2.0"
         }
       ]
     },

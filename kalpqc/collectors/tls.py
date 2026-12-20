@@ -84,6 +84,10 @@ def collect_tls(host: str, port: int, timeout: float, limiter: RateLimiter) -> A
     pq_checked = any(group_status[GROUP_NAMES[g]] != "unknown" for g in PQ_GROUPS)
     facts["tls.pq_probe"] = "checked" if pq_checked else "unavailable"
     facts["tls.pq_hybrid"] = any(GROUP_NAMES[g] in groups for g in PQ_GROUPS)
+    # One family means the server has no second key-exchange algorithm to fall back to.
+    families = _kex_families(groups)
+    facts["tls.kex_families"] = families
+    facts["tls.single_algorithm"] = len(families) <= 1
 
     weak = []
     for cipher in WEAK_CIPHERS:
@@ -124,6 +128,22 @@ def _add_chain(facts, evidence, chain, host) -> None:
     facts.update(chain_facts(chain))
     facts["cert.hostname_match"] = True if _is_ip(host) else hostname_matches(chain[0], host)
     evidence["chain_subjects"] = [c.subject.rfc4514_string() for c in chain]
+
+
+def _kex_families(groups: list[str]) -> list[str]:
+    """Collapse probed groups into algorithm families for the agility check."""
+    families = set()
+    for name in groups:
+        upper = name.upper()
+        if "MLKEM" in upper:
+            families.add("hybrid-mlkem")
+        elif "25519" in name:
+            families.add("x25519")
+        elif name.startswith("secp"):
+            families.add("nist-ecdh")
+        else:
+            families.add(name)
+    return sorted(families)
 
 
 def _is_ip(host: str) -> bool:

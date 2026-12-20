@@ -33,6 +33,8 @@ def cert_facts(cert: x509.Certificate, prefix: str = "cert") -> dict[str, Any]:
         f"{prefix}.not_before": not_before.isoformat(),
         f"{prefix}.not_after": not_after.isoformat(),
         f"{prefix}.days_remaining": (not_after - now).days,
+        # Lifetime in days. Used by the agility check for certificates longer than one year.
+        f"{prefix}.validity_days": (not_after - not_before).days,
         f"{prefix}.expired": not_after < now,
         f"{prefix}.not_yet_valid": not_before > now,
         f"{prefix}.key_type": key_type,

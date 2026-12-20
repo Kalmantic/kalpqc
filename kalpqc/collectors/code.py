@@ -33,6 +33,11 @@ PATTERNS = (
     (re.compile(r"EC\.generate|secp256r1|prime256v1|ECDSA", re.I), "ECDSA"),
 )
 
+# Certificate or public-key pins. A pin makes certificate replacement harder.
+PIN_PATTERNS = (
+    re.compile(r"pin-sha256|PublicKeyPin|CertificatePinner|ssl[_-]?pinning|NSPinnedDomains", re.I),
+)
+
 
 def collect_code(root: str) -> list[Asset]:
     path = Path(root)
@@ -66,6 +71,7 @@ def _scan_file(path: Path) -> list[Asset]:
         stripped = line.strip()
         if not stripped or stripped.startswith("#") or stripped.startswith("//"):
             continue
+        matched = False
         for pattern, label in PATTERNS:
             if pattern.search(line):
                 asset_id = f"code:{path}:{line_no}:{label}"
@@ -76,7 +82,27 @@ def _scan_file(path: Path) -> list[Asset]:
                     "code.snippet": stripped[:180],
                     "code.weak_today": label in {"MD5", "SHA-1", "RC4", "3DES", "ECB", "legacy-TLS", "RSA-1024", "SHA1-RSA"},
                     "code.quantum_vulnerable": label in {"RSA", "RSA-1024", "ECDSA", "SHA1-RSA"},
+                    # The algorithm name is written in source, so a later change needs a code edit.
+                    "code.hardcoded_algorithm": True,
+                    "code.pinned_cert": False,
                 }
                 assets.append(Asset(asset_id, "code", f"{path}:{line_no}", facts))
+                matched = True
+                break
+        if matched:
+            continue
+        for pattern in PIN_PATTERNS:
+            if pattern.search(line):
+                facts = {
+                    "code.path": str(path),
+                    "code.line": line_no,
+                    "code.algorithm": "certificate-pin",
+                    "code.snippet": stripped[:180],
+                    "code.weak_today": False,
+                    "code.quantum_vulnerable": False,
+                    "code.hardcoded_algorithm": False,
+                    "code.pinned_cert": True,
+                }
+                assets.append(Asset(f"code:{path}:{line_no}:pin", "code", f"{path}:{line_no}", facts))
                 break
     return assets

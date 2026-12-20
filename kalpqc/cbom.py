@@ -7,6 +7,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from kalpqc import __version__
+
 
 def write_cbom(report: dict[str, Any], path: Path) -> None:
     path.write_text(json.dumps(build_cbom(report), indent=2) + "\n", encoding="utf-8")
@@ -31,7 +33,7 @@ def build_cbom(report: dict[str, Any]) -> dict[str, Any]:
         "version": 1,
         "metadata": {
             "timestamp": report.get("generated_at"),
-            "tools": {"components": [{"type": "application", "name": "kalpqc", "version": "0.1.0"}]},
+            "tools": {"components": [{"type": "application", "name": "kalpqc", "version": __version__}]},
             "component": {"type": "application", "name": "kalpqc-inventory", "bom-ref": "kalpqc-inventory"},
         },
         "components": components,

@@ -45,7 +45,26 @@ def collect_ssh(host: str, port: int, timeout: float, limiter: RateLimiter) -> A
     facts["ssh.weak_host_keys"] = [n for n in facts["ssh.host_keys"] if _weak_host_key(n)]
     facts["ssh.weak_ciphers"] = [n for n in facts["ssh.ciphers"] if _weak_cipher(n)]
     facts["ssh.weak_macs"] = [n for n in facts["ssh.macs"] if n in WEAK_MAC or n.startswith("hmac-md5")]
+    families = sorted({_host_family(name) for name in facts["ssh.host_keys"]})
+    facts["ssh.host_key_families"] = families
+    # A single host-key family makes an algorithm change a coordinated cutover.
+    facts["ssh.single_host_key"] = len(families) <= 1
     return Asset(asset_id, "ssh", f"{host}:{port}", facts, evidence={"kex": kex})
+
+
+def _host_family(name: str) -> str:
+    lowered = name.lower()
+    if "ed25519" in lowered:
+        return "ed25519"
+    if "ed448" in lowered:
+        return "ed448"
+    if "rsa" in lowered:
+        return "rsa"
+    if "ecdsa" in lowered or "nistp" in lowered:
+        return "ecdsa"
+    if "dss" in lowered:
+        return "dsa"
+    return lowered
 
 
 def _read_kexinit(host: str, port: int, timeout: float) -> tuple[str, dict[str, list[str]]]:
@@ -53,7 +72,7 @@ def _read_kexinit(host: str, port: int, timeout: float) -> tuple[str, dict[str, 
         sock.settimeout(timeout)
         banner = _read_banner(sock)
         # Identify ourselves so the server sends KEXINIT. This is not authentication.
-        sock.sendall(b"SSH-2.0-kalpqc_0.1\r\n")
+        sock.sendall(b"SSH-2.0-kalpqc_0.2\r\n")
         packet = _read_packet(sock)
     return banner, parse_kexinit(packet)
 

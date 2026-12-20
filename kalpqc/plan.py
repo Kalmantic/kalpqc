@@ -5,7 +5,7 @@ from __future__ import annotations
 from kalpqc.models import SEVERITY_RANK, ControlResult
 
 # Lower number means fix sooner. Weak-today criticals come before quantum work.
-CATEGORY_ORDER = {"weak-today": 0, "deadline": 1, "hygiene": 2, "quantum-risk": 3}
+CATEGORY_ORDER = {"weak-today": 0, "deadline": 1, "agility": 2, "hygiene": 3, "quantum-risk": 4, "inventory": 5}
 
 
 def migration_plan(results: list[ControlResult], limit: int = 12) -> list[dict]:

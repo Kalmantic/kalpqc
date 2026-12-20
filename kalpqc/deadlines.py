@@ -22,6 +22,10 @@ def deadline_checks(data: dict[str, Any] | None = None) -> list[Check]:
     data = data or load_deadline_data()
     checks = []
     for item in data.get("deadlines", []):
+        # Milestones are planning dates. They are listed in the report and are
+        # not turned into a pass/fail control for every scanned asset.
+        if item.get("milestone"):
+            continue
         checks.append(
             Check(
                 id=f"KQ-DL-{item['id']}",
@@ -51,6 +55,21 @@ def upcoming(data: dict[str, Any], today: date | None = None) -> list[dict[str, 
             row = dict(item)
             row["days_remaining"] = (when - today).days
             rows.append(row)
+    rows.sort(key=lambda row: row["date"])
+    return rows
+
+
+def milestones(data: dict[str, Any], today: date | None = None) -> list[dict[str, Any]]:
+    """Advisory planning dates that are not per-asset controls."""
+    today = today or date.today()
+    rows = []
+    for item in data.get("deadlines", []):
+        if not item.get("milestone"):
+            continue
+        when = datetime.strptime(item["date"], "%Y-%m-%d").date()
+        row = dict(item)
+        row["days_remaining"] = (when - today).days
+        rows.append(row)
     rows.sort(key=lambda row: row["date"])
     return rows
 

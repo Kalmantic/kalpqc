@@ -13,7 +13,10 @@ from kalpqc.collectors.files import collect_files
 from kalpqc.collectors.http import collect_http
 from kalpqc.collectors.ssh import collect_ssh
 from kalpqc.collectors.tls import collect_tls
-from kalpqc.deadlines import asset_hits, deadline_date_for, load_deadline_data, upcoming
+from kalpqc.agility import agility_summary
+from kalpqc.deadlines import asset_hits, deadline_date_for, load_deadline_data, milestones, upcoming
+from kalpqc.executive import executive_summary
+from kalpqc.mappings import coverage, references_for, unmapped_note
 from kalpqc.match import evaluate, explain
 from kalpqc.models import Asset, Check, ControlResult, Target
 from kalpqc.safety import DEFAULT_CONCURRENCY, DEFAULT_DELAY, DEFAULT_TIMEOUT, RateLimiter
@@ -39,21 +42,37 @@ def run_scan(
     checks = select_checks(load_checks(extra_check_dirs), profile)
     limiter = RateLimiter(delay)
     assets = _collect(targets, paths or [], collectors, timeout, concurrency, limiter, dns)
+    # One inventory asset lets CBOM-OUTPUT and HISTORY-DIFF run as normal checks.
+    assets.append(
+        Asset(
+            "inventory:scan",
+            "inventory",
+            "scan inventory",
+            {"inventory.cbom": True, "history.enabled": True},
+        )
+    )
     deadline_data = load_deadline_data()
     results = evaluate_checks(assets, checks, deadline_data)
     scores = score_results(results)
-    return {
+    result_rows = [result.__dict__ | {"fingerprint": result.fingerprint} for result in results]
+    asset_rows = [_asset_dict(asset) for asset in assets]
+    report = {
         "tool": "kalpqc",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "profile": profile_id,
         "profile_title": profile.get("title", profile_id),
         "scores": scores,
-        "assets": [_asset_dict(asset) for asset in assets],
-        "results": [result.__dict__ | {"fingerprint": result.fingerprint} for result in results],
+        "assets": asset_rows,
+        "results": result_rows,
         "deadlines_soon": _deadline_hits(assets, deadline_data),
+        "planning_milestones": milestones(deadline_data),
         "deadline_notes": deadline_data.get("notes", []),
         "deadline_verified_on": deadline_data.get("verified_on"),
+        "regulatory_coverage": coverage(result_rows),
+        "agility": agility_summary(asset_rows, result_rows),
     }
+    report["executive"] = executive_summary(report)
+    return report
 
 
 def evaluate_checks(assets: list[Asset], checks: list[Check], deadline_data: dict) -> list[ControlResult]:
@@ -92,6 +111,8 @@ def _evaluate_one(asset: Asset, check: Check, deadline_data: dict) -> ControlRes
         standards=check.standards,
         plain=check.plain or check.title,
         deadline_date=deadline_date,
+        references=references_for(check.id),
+        mapping_note=unmapped_note(check.id),
     )
 
 

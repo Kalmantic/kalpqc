@@ -9,31 +9,28 @@
           "informationUri": "https://kalmantic.example",
           "rules": [
             {
-              "id": "KQ-HTTP-001",
-              "shortDescription": {
-                "text": "HTTPS response sets baseline security headers"
-              },
-              "help": {
-                "text": "Set X-Content-Type-Options and X-Frame-Options, and review CSP and Referrer-Policy."
-              }
-            },
-            {
-              "id": "KQ-HTTP-003",
-              "shortDescription": {
-                "text": "Common admin paths are recorded for review"
-              },
-              "help": {
-                "text": "Confirm each exposed admin or login path is required, authenticated, and monitored."
-              }
-            },
-            {
               "id": "KQ-SSH-003",
               "shortDescription": {
                 "text": "SSH does not offer SHA-1 RSA or DSA host keys"
               },
               "help": {
                 "text": "Disable ssh-rsa and ssh-dss. Prefer rsa-sha2-256, rsa-sha2-512, or ed25519 host keys."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_cyber_2026",
+                    "clause": "Para 140",
+                    "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+                    "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643"
             },
             {
               "id": "KQ-TLS-002",
@@ -42,7 +39,40 @@
               },
               "help": {
                 "text": "Disable TLS 1.0. Serve TLS 1.2 and TLS 1.3 only."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 21",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 24",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_cyber_2026",
+                    "clause": "Para 140",
+                    "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+                    "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-003",
@@ -51,7 +81,40 @@
               },
               "help": {
                 "text": "Disable TLS 1.1. Serve TLS 1.2 and TLS 1.3 only."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 21",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 24",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_cyber_2026",
+                    "clause": "Para 140",
+                    "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+                    "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-014",
@@ -60,7 +123,55 @@
               },
               "help": {
                 "text": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "NIST",
+                    "source": "nist_ir_8547",
+                    "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+                    "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+                    "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+                    "status": "planning",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_qsafe",
+                    "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+                    "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+                    "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+                    "status": "advisory",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://csrc.nist.gov/pubs/ir/8547/final"
+            },
+            {
+              "id": "KQ-TLS-015",
+              "shortDescription": {
+                "text": "Certificate has more than 60 days remaining"
+              },
+              "help": {
+                "text": "Renew the certificate well before expiry and confirm the new chain is installed."
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 25 (renew digital certificates well in time)",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-DL-apple-p256-ca-sign-2027",
@@ -69,6 +180,10 @@
               },
               "help": {
                 "text": "Ask the certificate provider for a replacement chain whose CA keys are not P-256."
+              },
+              "properties": {
+                "references": [],
+                "mappingNote": "Browser root-program deadline, not a NIST, RBI, CERT-In, DST, or CCA clause."
               }
             },
             {
@@ -78,6 +193,10 @@
               },
               "help": {
                 "text": "Reissue the certificate from a chain whose intermediate and root keys are not ECDSA P-256, before 15 March 2027."
+              },
+              "properties": {
+                "references": [],
+                "mappingNote": "Browser root-program deadline, not a NIST, RBI, CERT-In, DST, or CCA clause."
               }
             },
             {
@@ -87,7 +206,31 @@
               },
               "help": {
                 "text": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205)."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "NIST",
+                    "source": "nist_ir_8547",
+                    "clause": "Tables 2 and 4, deprecated after 2030",
+                    "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+                    "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+                    "status": "planning",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "DST",
+                    "source": "dst_roadmap",
+                    "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+                    "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+                    "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+                    "status": "advisory",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://csrc.nist.gov/pubs/ir/8547/final"
             },
             {
               "id": "KQ-DL-nist-ir8547-disallow",
@@ -96,7 +239,22 @@
               },
               "help": {
                 "text": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "NIST",
+                    "source": "nist_ir_8547",
+                    "clause": "Tables 2 and 4, disallowed after 2035",
+                    "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+                    "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+                    "status": "planning",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://csrc.nist.gov/pubs/ir/8547/final"
             },
             {
               "id": "KQ-TLS-006",
@@ -105,7 +263,22 @@
               },
               "help": {
                 "text": "Replace the certificate before it expires, and monitor renewal."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 25",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-007",
@@ -114,7 +287,22 @@
               },
               "help": {
                 "text": "Renew the certificate and confirm the new chain is installed."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 25",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-008",
@@ -123,7 +311,22 @@
               },
               "help": {
                 "text": "Install a certificate from a trusted CA, including the intermediate certificates."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 24 (digital certificates shall be strong)",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-012",
@@ -132,7 +335,22 @@
               },
               "help": {
                 "text": "Send Strict-Transport-Security with a long max-age on HTTPS responses."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 21",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-013",
@@ -141,7 +359,115 @@
               },
               "help": {
                 "text": "Enable X25519MLKEM768 or another ML-KEM hybrid group on TLS 1.3."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "NIST",
+                    "source": "nist_fips_203",
+                    "clause": "ML-KEM parameter sets",
+                    "title": "FIPS 203 ML-KEM",
+                    "url": "https://csrc.nist.gov/pubs/fips/203/final",
+                    "status": "planning",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "NIST",
+                    "source": "nist_ir_8547",
+                    "clause": "Table 4 (quantum-vulnerable key establishment deprecated after 2030, disallowed after 2035); Sec 3.2.1 hybrid key establishment",
+                    "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+                    "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+                    "status": "planning",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_qsafe",
+                    "clause": "Rec 7 (phased migration; hybrid or PQC per use case; CII milestones 2027/2028/2029)",
+                    "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+                    "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+                    "status": "advisory",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "DST",
+                    "source": "dst_roadmap",
+                    "clause": "Milestones 1-3 for CII incl. BFSI",
+                    "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+                    "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+                    "status": "advisory",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://csrc.nist.gov/pubs/fips/203/final"
+            },
+            {
+              "id": "KQ-AGI-003",
+              "shortDescription": {
+                "text": "TLS key exchange is not limited to one algorithm family"
+              },
+              "help": {
+                "text": "Offer more than one modern key-exchange group, including a hybrid post-quantum group."
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "NIST",
+                    "source": "nist_cswp_39",
+                    "clause": "Avoid single-algorithm dependence",
+                    "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+                    "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+                    "status": "advisory",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_qsafe",
+                    "clause": "Annex III Domain D (Crypto-Agility)",
+                    "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+                    "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+                    "status": "advisory",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final"
+            },
+            {
+              "id": "KQ-AGI-005",
+              "shortDescription": {
+                "text": "TLS can negotiate a hybrid post-quantum group"
+              },
+              "help": {
+                "text": "Enable X25519MLKEM768 or another ML-KEM hybrid group on TLS 1.3."
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "NIST",
+                    "source": "nist_ir_8547",
+                    "clause": "Sec 3.2.1 hybrid key establishment",
+                    "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+                    "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+                    "status": "planning",
+                    "strength": "supporting"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_qsafe",
+                    "clause": "Rec 7; Annex III Domain D (PQC / Hybrid Compatibility)",
+                    "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+                    "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+                    "status": "advisory",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://csrc.nist.gov/pubs/ir/8547/final"
             },
             {
               "id": "KQ-TLS-005",
@@ -150,7 +476,82 @@
               },
               "help": {
                 "text": "Disable RC4, 3DES, NULL, and export cipher suites."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 24",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_cyber_2026",
+                    "clause": "Para 140",
+                    "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+                    "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "NIST",
+                    "source": "nist_sp_800_131a_r2",
+                    "clause": "Transitions for block ciphers (3DES disallowed after 2023)",
+                    "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+                    "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+                    "status": "planning",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
+            },
+            {
+              "id": "KQ-AGI-007",
+              "shortDescription": {
+                "text": "Certificate lifetime is one year or less"
+              },
+              "help": {
+                "text": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle."
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "CCA",
+                    "source": "cca_order",
+                    "clause": "3.5 fresh DSCs max 1-year validity",
+                    "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+                    "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+                    "status": "binding",
+                    "strength": "supporting"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_qsafe",
+                    "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+                    "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+                    "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+                    "status": "advisory",
+                    "strength": "supporting"
+                  },
+                  {
+                    "framework": "NIST",
+                    "source": "nist_cswp_39",
+                    "clause": "Shorter lifetimes make algorithm replacement practical",
+                    "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+                    "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+                    "status": "advisory",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf"
             },
             {
               "id": "KQ-TLS-004",
@@ -159,7 +560,31 @@
               },
               "help": {
                 "text": "Enable TLS 1.2 and TLS 1.3."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 21",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "direct"
+                  },
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_cyber_2026",
+                    "clause": "Para 140",
+                    "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+                    "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+                    "status": "binding",
+                    "strength": "direct"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             },
             {
               "id": "KQ-TLS-009",
@@ -168,140 +593,27 @@
               },
               "help": {
                 "text": "Install a certificate whose subject alternative names include this host."
-              }
+              },
+              "properties": {
+                "references": [
+                  {
+                    "framework": "RBI",
+                    "source": "rbi_cb_dpsc_2026",
+                    "clause": "Para 24",
+                    "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+                    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+                    "status": "binding",
+                    "strength": "supporting"
+                  }
+                ],
+                "mappingNote": ""
+              },
+              "helpUri": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642"
             }
           ]
         }
       },
       "results": [
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "cloudflare.com:443"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "expired.badssl.com:443"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-003",
-          "level": "note",
-          "message": {
-            "text": "A common login or admin path answered on this host. Confirm it is intended and protected. Observed: http.exposed_paths=['/administrator', '/login', '/phpmyadmin', '/console', '/server-status']"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "github.com:443"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "self-signed.badssl.com:443"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "sha256.badssl.com:443"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "tls-v1-0.badssl.com:1010"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "wrong.host.badssl.com:443"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "ruleId": "KQ-HTTP-001",
-          "level": "note",
-          "message": {
-            "text": "The site is missing one or more common browser security headers. Observed: See the check condition and the asset facts."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "www.google.com:443"
-                }
-              }
-            }
-          ]
-        },
         {
           "ruleId": "KQ-SSH-003",
           "level": "error",
@@ -367,6 +679,22 @@
           ]
         },
         {
+          "ruleId": "KQ-TLS-015",
+          "level": "warning",
+          "message": {
+            "text": "The certificate expires within 60 days. Renewal should start well before expiry. Observed: cert.days_remaining=43"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloudflare.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "KQ-DL-apple-p256-ca-sign-2027",
           "level": "error",
           "message": {
@@ -402,7 +730,7 @@
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -418,7 +746,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -559,10 +887,58 @@
           ]
         },
         {
+          "ruleId": "KQ-TLS-015",
+          "level": "warning",
+          "message": {
+            "text": "The certificate expires within 60 days. Renewal should start well before expiry. Observed: cert.days_remaining=-4270"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-003",
+          "level": "warning",
+          "message": {
+            "text": "The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-005",
+          "level": "error",
+          "message": {
+            "text": "The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "expired.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -578,7 +954,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -611,6 +987,54 @@
           "level": "warning",
           "message": {
             "text": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='EC'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-TLS-015",
+          "level": "warning",
+          "message": {
+            "text": "The certificate expires within 60 days. Renewal should start well before expiry. Observed: cert.days_remaining=38"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-003",
+          "level": "warning",
+          "message": {
+            "text": "The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "github.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-005",
+          "level": "error",
+          "message": {
+            "text": "The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False"
           },
           "locations": [
             {
@@ -658,7 +1082,7 @@
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -674,7 +1098,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -815,10 +1239,58 @@
           ]
         },
         {
+          "ruleId": "KQ-AGI-003",
+          "level": "warning",
+          "message": {
+            "text": "The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-005",
+          "level": "error",
+          "message": {
+            "text": "The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-007",
+          "level": "warning",
+          "message": {
+            "text": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement. Observed: cert.validity_days=730"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "self-signed.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -834,7 +1306,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -927,10 +1399,42 @@
           ]
         },
         {
+          "ruleId": "KQ-AGI-003",
+          "level": "warning",
+          "message": {
+            "text": "The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-005",
+          "level": "error",
+          "message": {
+            "text": "The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sha256.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -946,7 +1450,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -1055,10 +1559,42 @@
           ]
         },
         {
+          "ruleId": "KQ-AGI-003",
+          "level": "warning",
+          "message": {
+            "text": "The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-005",
+          "level": "error",
+          "message": {
+            "text": "The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tls-v1-0.badssl.com:1010"
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -1074,7 +1610,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -1199,10 +1735,42 @@
           ]
         },
         {
+          "ruleId": "KQ-AGI-003",
+          "level": "warning",
+          "message": {
+            "text": "The server accepted only one key-exchange family, so there is no second algorithm to fall back to. Observed: tls.single_algorithm=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "KQ-AGI-005",
+          "level": "error",
+          "message": {
+            "text": "The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange. Observed: tls.pq_hybrid=False"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wrong.host.badssl.com:443"
+                }
+              }
+            }
+          ]
+        },
+        {
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -1218,7 +1786,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -1298,7 +1866,7 @@
           "ruleId": "KQ-DL-nist-ir8547-deprecate",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule deprecates RSA and elliptic-curve cryptography after 2030. A stricter NIST timeline has been announced but not yet dated. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {
@@ -1314,7 +1882,7 @@
           "ruleId": "KQ-DL-nist-ir8547-disallow",
           "level": "warning",
           "message": {
-            "text": "NIST's current schedule disallows RSA and elliptic-curve cryptography after 2035. Observed: See the check condition and the asset facts."
+            "text": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts."
           },
           "locations": [
             {

@@ -4,4 +4,4 @@ Kalmantic AI Labs. Apache-2.0.
 The tool only reads. It does not exploit, brute-force, or send credentials.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

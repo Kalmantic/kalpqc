@@ -65,6 +65,9 @@ class ControlResult:
     standards: list[str] = field(default_factory=list)
     plain: str = ""
     deadline_date: str | None = None
+    # Regulatory references resolved from mappings.yaml. Empty when the check is unmapped.
+    references: list[dict[str, str]] = field(default_factory=list)
+    mapping_note: str = ""
 
     @property
     def fingerprint(self) -> str:

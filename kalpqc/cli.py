@@ -8,6 +8,7 @@ from pathlib import Path
 
 from kalpqc import __version__
 from kalpqc.cbom import write_cbom
+from kalpqc.cbom_csv import write_cbom_csv
 from kalpqc.checks_load import load_checks, load_profiles
 from kalpqc.diff import diff_reports
 from kalpqc.engine import run_scan
@@ -79,6 +80,7 @@ def _scan(args) -> int:
     write_syslog(report, out / "findings.syslog")
     write_sarif(report, out / "findings.sarif")
     write_cbom(report, out / "cbom.json")
+    write_cbom_csv(report, out / "cbom-certin.csv")
     write_html(report, out / "report.html")
 
     scores = report["scores"]

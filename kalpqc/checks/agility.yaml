@@ -1,0 +1,91 @@
+checks:
+  # Agility checks ask how hard it would be to change algorithm if a break
+  # arrives sooner than the published migration dates. They do not claim that
+  # any named algorithm is broken.
+  - id: KQ-TLS-015
+    title: Certificate has more than 60 days remaining
+    severity: medium
+    category: weak-today
+    applies_to: [tls]
+    requires: {fact: cert.days_remaining, exists: true}
+    plain: The certificate expires within 60 days. Renewal should start well before expiry.
+    pass_if: {fact: cert.days_remaining, gt: 60}
+    standards: [RBI Digital Payment Security Controls Directions 2026 Para 25]
+    remediation: Renew the certificate well before expiry and confirm the new chain is installed.
+
+  - id: KQ-AGI-001
+    title: Source does not hardcode a cryptographic algorithm
+    severity: medium
+    category: agility
+    applies_to: [code]
+    requires: {fact: code.hardcoded_algorithm, equals: true}
+    plain: Source or config names a cryptographic algorithm directly, so changing it later needs a code change.
+    pass_if: {fact: code.hardcoded_algorithm, equals: false}
+    standards: [NIST CSWP 39, RBI Q-SAFE Rec 5]
+    remediation: Move algorithm choice into configuration or a crypto provider that can be updated without rewriting callers.
+
+  - id: KQ-AGI-002
+    title: Source does not pin a certificate or public key
+    severity: medium
+    category: agility
+    applies_to: [code]
+    requires: {fact: code.pinned_cert, equals: true}
+    plain: Source or config pins a certificate or public key, so a replacement certificate may be rejected until the pin changes.
+    pass_if: {fact: code.pinned_cert, equals: false}
+    standards: [NIST CSWP 39, RBI Q-SAFE Rec 5]
+    remediation: Prefer normal trust validation, or keep pins in configuration with a documented rotation path.
+
+  - id: KQ-AGI-003
+    title: TLS key exchange is not limited to one algorithm family
+    severity: medium
+    category: agility
+    applies_to: [tls]
+    requires: {fact: tls.kex_families, exists: true}
+    plain: The server accepted only one key-exchange family, so there is no second algorithm to fall back to.
+    pass_if: {fact: tls.single_algorithm, equals: false}
+    standards: [NIST CSWP 39]
+    remediation: Offer more than one modern key-exchange group, including a hybrid post-quantum group.
+
+  - id: KQ-AGI-004
+    title: SSH offers more than one host-key family
+    severity: low
+    category: agility
+    applies_to: [ssh]
+    requires: {fact: ssh.reachable, equals: true}
+    plain: The SSH server offers only one host-key family, so replacing that algorithm needs a coordinated cutover.
+    pass_if: {fact: ssh.single_host_key, equals: false}
+    standards: [NIST CSWP 39]
+    remediation: Offer a second host-key type so clients can move without a single cutover.
+
+  - id: KQ-AGI-005
+    title: TLS can negotiate a hybrid post-quantum group
+    severity: high
+    category: agility
+    applies_to: [tls]
+    requires: {fact: tls.pq_probe, equals: checked}
+    plain: The server cannot negotiate hybrid post-quantum key exchange, so recorded traffic stays tied to classical key exchange.
+    pass_if: {fact: tls.pq_hybrid, equals: true}
+    standards: [NIST IR 8547, RBI Q-SAFE Rec 7]
+    remediation: Enable X25519MLKEM768 or another ML-KEM hybrid group on TLS 1.3.
+
+  - id: KQ-AGI-006
+    title: SSH can negotiate a hybrid post-quantum key exchange
+    severity: high
+    category: agility
+    applies_to: [ssh]
+    requires: {fact: ssh.reachable, equals: true}
+    plain: The SSH server offers no hybrid post-quantum key exchange.
+    pass_if: {fact: ssh.pq_hybrid, equals: true}
+    standards: [NIST IR 8547, RBI Q-SAFE Rec 7]
+    remediation: Enable mlkem768x25519-sha256 or sntrup761x25519-sha512.
+
+  - id: KQ-AGI-007
+    title: Certificate lifetime is one year or less
+    severity: medium
+    category: agility
+    applies_to: [tls, file]
+    requires: {fact: cert.validity_days, exists: true}
+    plain: The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.
+    pass_if: {fact: cert.validity_days, lte: 366}
+    standards: [CCA Office Order 8 December 2026, NIST CSWP 39]
+    remediation: Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.

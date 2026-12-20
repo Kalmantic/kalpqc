@@ -36,6 +36,11 @@ def render_html(report: dict[str, Any]) -> str:
         assets=report.get("assets", []),
         diff=report.get("diff") or {},
         trend=report.get("trend") or [],
+        executive=report.get("executive") or {},
+        coverage=report.get("regulatory_coverage") or {},
+        agility=report.get("agility") or {"notice": "", "average": "", "slow_assets": 0, "assets": []},
+        milestones=report.get("planning_milestones") or [],
+        show_executive=report.get("profile") == "rbi-qsafe",
     )
 
 
@@ -53,4 +58,6 @@ def _as_result(row: dict[str, Any]) -> ControlResult:
         standards=row.get("standards") or [],
         plain=row.get("plain", ""),
         deadline_date=row.get("deadline_date"),
+        references=row.get("references") or [],
+        mapping_note=row.get("mapping_note") or "",
     )
