@@ -9,15 +9,18 @@ pub fn save_run(path: &Path, report: &Value) -> Result<String, String> {
         std::fs::create_dir_all(parent).map_err(|err| err.to_string())?;
     }
     let conn = open(path)?;
-    let run_id = uuid::Uuid::new_v4().simple().to_string()[..12].to_string();
+    // Prefer the run id already stamped on the report so every artifact shares it.
+    let run_id = report.get("run_id").and_then(Value::as_str).map(str::to_string).unwrap_or_else(|| uuid::Uuid::new_v4().simple().to_string()[..12].to_string());
     let scores = report.get("scores").cloned().unwrap_or(Value::Null);
+    // Empty assessments store NULL readiness, not zero.
+    let readiness = scores.get("readiness").and_then(Value::as_i64);
     conn.execute(
         "INSERT INTO runs (id, started_at, profile, readiness, failed, report_json) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         rusqlite::params![
             run_id,
             report.get("generated_at").and_then(Value::as_str).unwrap_or(""),
             report.get("profile").and_then(Value::as_str).unwrap_or(""),
-            scores.get("readiness").and_then(Value::as_i64).unwrap_or(0),
+            readiness,
             scores.get("failed").and_then(Value::as_i64).unwrap_or(0),
             report.to_string(),
         ],

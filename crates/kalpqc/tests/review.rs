@@ -174,29 +174,27 @@ fn review_11_overlapping_roots_do_not_duplicate_bom_refs() {
 #[test]
 fn review_12_rescan_keeps_sites() {
     let dir = tempfile::tempdir().unwrap();
-    let cert = dir.path().join("site.crt");
-    std::fs::copy(sample_cert(), &cert).unwrap();
-    let sites = dir.path().join("sites.yaml");
-    std::fs::write(&sites, format!(
-        "sites:\n  - id: hq\n    name: HQ\n    city: Mumbai\n    state: Maharashtra\n    country: IN\n    type: office\nassets:\n  - asset: {}\n    site: hq\n",
-        cert.display()
-    )).unwrap();
+    std::fs::copy(sample_cert(), dir.path().join("item.crt")).unwrap();
+    // Relative spellings are the default operator input. The earlier test used only absolute paths.
+    std::fs::write(dir.path().join("sites.yaml"), "sites:\n  - id: hq\n    name: HQ\n    city: Mumbai\n    state: Maharashtra\n    country: IN\n    type: office\nassets:\n  - asset: item.crt\n    site: hq\n").unwrap();
     let history = dir.path().join("history.db");
-    let out_dir = dir.path().join("out");
-    let first = scan(&[
-        "scan", "--path", cert.to_str().unwrap(), "--sites", sites.to_str().unwrap(), "--no-dns",
-        "--out", out_dir.to_str().unwrap(),
-        "--history", history.to_str().unwrap(),
-    ]);
+    let first = Command::new(bin())
+        .current_dir(dir.path())
+        .args(["scan", "--path", "item.crt", "--sites", "sites.yaml", "--no-dns", "--out", "out", "--history", history.to_str().unwrap()])
+        .output()
+        .unwrap();
     assert!(first.status.success(), "{}", String::from_utf8_lossy(&first.stderr));
-    let before: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(out_dir.join("report.json")).unwrap()).unwrap();
+    let before: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.path().join("out/report.json")).unwrap()).unwrap();
     let site = before["assets"].as_array().unwrap().iter().find(|asset| asset["kind"] == "file").unwrap()["site"]["id"].clone();
     assert_eq!(site, "hq");
     let second = Command::new(bin()).args(["monitor", "--force", "--history", history.to_str().unwrap()]).output().unwrap();
     assert!(second.status.success(), "{}", String::from_utf8_lossy(&second.stderr));
-    let after: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(out_dir.join("report.json")).unwrap()).unwrap();
+    let after: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.path().join("out/report.json")).unwrap()).unwrap();
     let site = after["assets"].as_array().unwrap().iter().find(|asset| asset["kind"] == "file").unwrap()["site"]["id"].clone();
     assert_eq!(site, "hq");
+    let before_id = before["assets"].as_array().unwrap().iter().find(|asset| asset["kind"] == "file").unwrap()["asset_id"].clone();
+    let after_id = after["assets"].as_array().unwrap().iter().find(|asset| asset["kind"] == "file").unwrap()["asset_id"].clone();
+    assert_eq!(before_id, after_id);
 }
 
 #[test]
@@ -209,6 +207,17 @@ fn review_13_baseline_typo_fails() {
     ]);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("unsupported baseline"));
+
+    // An existing but invalid report must fail even with monitoring left on.
+    let bad = dir.path().join("bad.json");
+    std::fs::write(&bad, "{}\n").unwrap();
+    let invalid = scan(&[
+        "scan", "--path", sample_cert().to_str().unwrap(), "--no-dns",
+        "--baseline", bad.to_str().unwrap(),
+        "--out", dir.path().join("out-bad").to_str().unwrap(),
+        "--history", dir.path().join("history.db").to_str().unwrap(),
+    ]);
+    assert!(!invalid.status.success(), "{}", String::from_utf8_lossy(&invalid.stderr));
 }
 
 #[test]
@@ -394,6 +403,7 @@ fn review_31_permission_findings_are_separate_from_umask() {
         geoip: None,
         history_recorded: true,
         today: None,
+        path_spellings: Vec::new(),
     }).unwrap();
     #[cfg(unix)]
     {

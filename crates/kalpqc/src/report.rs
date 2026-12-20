@@ -54,7 +54,7 @@ pub fn render(report: &Value) -> String {
              <p>Readiness {}. Systems still using older protection: {}. Certificates expiring soon: {}. Items below the bank directions for strong protection: {}.</p>\
              <h3>Actions for the next 90 days</h3><ol>{actions}</ol>\
              <p>The RBI committee report is a recommendation under consultation, not a new binding direction by itself. The 2026 bank directions on strong, current protection are binding.</p></section>",
-            executive.get("readiness").and_then(Value::as_i64).unwrap_or(0),
+            readiness_label(executive.get("readiness")),
             executive.get("quantum_vulnerable_systems").and_then(Value::as_u64).unwrap_or(0),
             executive.get("certificates_expiring_soon").and_then(Value::as_u64).unwrap_or(0),
             executive.get("direction_breaches").and_then(Value::as_u64).unwrap_or(0),
@@ -77,12 +77,20 @@ pub fn render(report: &Value) -> String {
          </main></body></html>",
         esc(report.get("profile_title").and_then(Value::as_str).unwrap_or("")),
         esc(report.get("generated_at").and_then(Value::as_str).unwrap_or("")),
-        scores.get("readiness").and_then(Value::as_i64).unwrap_or(0),
-        scores.get("weak_today").and_then(Value::as_i64).unwrap_or(0),
-        scores.get("quantum_risk").and_then(Value::as_i64).unwrap_or(0),
+        readiness_label(scores.get("readiness")),
+        readiness_label(scores.get("weak_today")),
+        readiness_label(scores.get("quantum_risk")),
         scores.get("verified").and_then(Value::as_u64).unwrap_or(0),
         scores.get("failed").and_then(Value::as_u64).unwrap_or(0),
     )
+}
+
+/// Null scores mean the scan assessed nothing. Do not print that as zero.
+fn readiness_label(value: Option<&Value>) -> String {
+    match value.and_then(Value::as_i64) {
+        Some(score) => score.to_string(),
+        None => "Not assessed".into(),
+    }
 }
 
 fn esc(text: &str) -> String {

@@ -41,7 +41,7 @@ pub fn apply(report: &mut Value, sites_path: Option<&Path>, geoip_path: Option<&
 /// Locate one asset. RFC1918 addresses without a register or subnet stay unknown unless a higher name or certificate source matches.
 pub fn locate_asset(asset: &Value, catalogue: &Catalogue, prefixes: &[cloud::Prefix], reader: Option<&maxminddb::Reader<Vec<u8>>>) -> Placement {
     let name = asset_keys(asset);
-    if let Some(site_id) = catalogue.assets.iter().find(|(key, _)| name.iter().any(|item| item == key)).map(|(_, site)| site.clone()) {
+    if let Some(site_id) = catalogue.assets.iter().find(|(key, _)| name.iter().any(|item| item == key || crate::identity::same_file(item, key))).map(|(_, site)| site.clone()) {
         return confirmed(catalogue, &site_id, "asset-register");
     }
     let ip = asset_ip(asset);

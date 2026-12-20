@@ -21,12 +21,14 @@ pub struct Prefix {
 /// Load the shipped snapshots, then any extra files named in sites.yaml.
 pub fn load(extra: &[String]) -> Result<Vec<Prefix>, String> {
     let mut rows = Vec::new();
-    rows.extend(parse("aws", AWS));
-    rows.extend(parse("gcp", GCP));
-    rows.extend(parse("azure", AZURE));
+    rows.extend(parse("aws", AWS).unwrap_or_default());
+    rows.extend(parse("gcp", GCP).unwrap_or_default());
+    rows.extend(parse("azure", AZURE).unwrap_or_default());
     for path in extra {
         let text = std::fs::read_to_string(path).map_err(|err| format!("cannot read cloud ranges {path}: {err}"))?;
-        rows.extend(parse("file", &text));
+        // A supplied file that does not parse must name the file. Silent zero rows hid bad catalogues.
+        let parsed = parse("file", &text).map_err(|err| format!("cannot parse cloud ranges {path}: {err}"))?;
+        rows.extend(parsed);
     }
     Ok(rows)
 }
@@ -37,8 +39,8 @@ pub fn lookup(ip: IpAddr, prefixes: &[Prefix]) -> Option<Site> {
     Some(region_site(&hit.provider, &hit.region))
 }
 
-fn parse(provider: &str, text: &str) -> Vec<Prefix> {
-    let Ok(value) = serde_json::from_str::<Value>(text) else { return Vec::new() };
+fn parse(provider: &str, text: &str) -> Result<Vec<Prefix>, String> {
+    let value = serde_json::from_str::<Value>(text).map_err(|err| err.to_string())?;
     let mut rows = Vec::new();
     // AWS published format.
     for row in value.get("prefixes").and_then(Value::as_array).into_iter().flatten() {
@@ -75,7 +77,7 @@ fn parse(provider: &str, text: &str) -> Vec<Prefix> {
             }
         }
     }
-    rows
+    Ok(rows)
 }
 
 fn region_site(provider: &str, region: &str) -> Site {

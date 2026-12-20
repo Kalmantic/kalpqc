@@ -32,14 +32,19 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
         cmd.args(["-v", &format!("{}:{mount}:ro", host.display())]);
         inner_paths.push(mount);
     }
-    if let Some(sites) = sites {
-        let host = absolutize(sites)?;
-        cmd.args(["-v", &format!("{}:/sites.yaml:ro", host.display())]);
-    }
-    if let Some(geoip) = geoip {
-        let host = absolutize(geoip)?;
-        cmd.args(["-v", &format!("{}:/geoip.mmdb:ro", host.display())]);
-    }
+    // Stage the catalogue and every file it names before Docker starts.
+    let staged = if let Some(sites) = sites {
+        let staging = out.join(".kalpqc-catalogue");
+        stage_catalogue(sites, geoip, &staging)?;
+        cmd.args(["-v", &format!("{}:/catalogue:ro", staging.display())]);
+        true
+    } else {
+        if let Some(geoip) = geoip {
+            let host = absolutize(geoip)?;
+            cmd.args(["-v", &format!("{}:/geoip.mmdb:ro", host.display())]);
+        }
+        false
+    };
     // debian is only the sandbox shell. The scan itself is the KalPQC binary.
     cmd.args(["--entrypoint", "/kalpqc", "debian:trixie-slim", "scan"]);
     for path in &inner_paths {
@@ -53,11 +58,13 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
         "--timeout", &timeout.to_string(),
         "--history", "/tmp/kalpqc-history.db",
     ]);
-    if sites.is_some() {
-        cmd.args(["--sites", "/sites.yaml"]);
+    if staged {
+        cmd.args(["--sites", "/catalogue/sites.yaml"]);
     }
-    if geoip.is_some() {
+    if geoip.is_some() && !staged {
         cmd.args(["--geoip", "/geoip.mmdb"]);
+    } else if geoip.is_some() && staged {
+        cmd.args(["--geoip", "/catalogue/geoip.mmdb"]);
     }
     let status = cmd.status().map_err(|err| format!("sandbox needs Docker: {err}"))?;
     if status.success() {
@@ -65,6 +72,70 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
     } else {
         Err(format!("sandbox scan failed: {status}"))
     }
+}
+
+/// Copy the catalogue and its referenced files into `staging`, preserving relative paths.
+/// Missing references are rejected before Docker starts.
+pub fn stage_catalogue(sites: &Path, geoip: Option<&Path>, staging: &Path) -> Result<(), String> {
+    let sites = absolutize(sites)?;
+    if !sites.is_file() {
+        return Err(format!("sites catalogue does not exist: {}", sites.display()));
+    }
+    let _ = std::fs::remove_dir_all(staging);
+    std::fs::create_dir_all(staging).map_err(|err| err.to_string())?;
+    let text = std::fs::read_to_string(&sites).map_err(|err| err.to_string())?;
+    let mut yaml: serde_yaml::Value = serde_yaml::from_str(&text).map_err(|err| err.to_string())?;
+    let base = sites.parent().unwrap_or(Path::new("."));
+    if let Some(register) = yaml.get("asset_register").and_then(|item| item.as_str()).map(str::to_string) {
+        let staged = stage_one(base, &register, staging)?;
+        yaml["asset_register"] = serde_yaml::Value::String(staged);
+    }
+    if let Some(path) = yaml.get("geoip").and_then(|item| item.as_str()).map(str::to_string) {
+        let staged = stage_one(base, &path, staging)?;
+        yaml["geoip"] = serde_yaml::Value::String(staged);
+    }
+    if let Some(paths) = yaml.get("cloud_ranges").and_then(|item| item.as_sequence()).cloned() {
+        let mut rewritten = Vec::new();
+        for item in paths {
+            if let Some(path) = item.as_str() {
+                rewritten.push(serde_yaml::Value::String(stage_one(base, path, staging)?));
+            }
+        }
+        yaml["cloud_ranges"] = serde_yaml::Value::Sequence(rewritten);
+    }
+    let staged_yaml = serde_yaml::to_string(&yaml).map_err(|err| err.to_string())?;
+    std::fs::write(staging.join("sites.yaml"), staged_yaml).map_err(|err| err.to_string())?;
+    if let Some(geoip) = geoip {
+        let host = absolutize(geoip)?;
+        if !host.is_file() {
+            return Err(format!("GeoIP database does not exist: {}", host.display()));
+        }
+        std::fs::copy(&host, staging.join("geoip.mmdb")).map_err(|err| err.to_string())?;
+    }
+    Ok(())
+}
+
+fn stage_one(base: &Path, item: &str, staging: &Path) -> Result<String, String> {
+    let source = if Path::new(item).is_absolute() {
+        PathBuf::from(item)
+    } else {
+        base.join(item)
+    };
+    if !source.is_file() {
+        return Err(format!("catalogue reference does not exist: {item}"));
+    }
+    // Absolute references are copied under external/ so the container can still read them.
+    let relative = if Path::new(item).is_absolute() {
+        PathBuf::from("external").join(source.file_name().unwrap_or_default())
+    } else {
+        PathBuf::from(item)
+    };
+    let dest = staging.join(&relative);
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent).map_err(|err| err.to_string())?;
+    }
+    std::fs::copy(&source, &dest).map_err(|err| err.to_string())?;
+    Ok(relative.to_string_lossy().into_owned())
 }
 
 fn absolutize(path: &Path) -> Result<PathBuf, String> {
@@ -113,10 +184,29 @@ fn docker() -> Command {
     }
 }
 
-#[cfg(all(test, not(target_os = "linux")))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
+    #[test]
+    fn review_n_stages_catalogue_references_or_rejects_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let sites = dir.path().join("sites.yaml");
+        std::fs::write(&sites, "asset_register: cmdb.csv\ncloud_ranges: [ranges.json]\nsites: []\n").unwrap();
+        std::fs::write(dir.path().join("cmdb.csv"), "asset,site\nitem.crt,hq\n").unwrap();
+        std::fs::write(dir.path().join("ranges.json"), "{\"prefixes\":[]}").unwrap();
+        let staging = dir.path().join("stage");
+        stage_catalogue(&sites, None, &staging).unwrap();
+        assert!(staging.join("sites.yaml").is_file());
+        assert!(staging.join("cmdb.csv").is_file());
+        assert!(staging.join("ranges.json").is_file());
+
+        std::fs::remove_file(dir.path().join("ranges.json")).unwrap();
+        let error = stage_catalogue(&sites, None, &staging).unwrap_err();
+        assert!(error.contains("ranges.json"), "{error}");
+    }
+
+    #[cfg(not(target_os = "linux"))]
     #[test]
     fn sandbox_explains_that_it_is_linux_only() {
         let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0, None, None, None).unwrap_err();

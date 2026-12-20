@@ -55,14 +55,22 @@ pub fn proof_with(targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&st
 
 /// Write egress-proof.json into the report directory.
 pub fn write(out: &Path, targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>) -> std::io::Result<Value> {
-    write_with(out, targets, dns, sandbox, pcap, &[])
+    write_with(out, targets, dns, sandbox, pcap, &[], None)
 }
 
 /// Write the proof and allow extra hosts, such as a local monitoring webhook.
-pub fn write_with(out: &Path, targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>, extra_allow: &[String]) -> std::io::Result<Value> {
-    let proof = proof_with(targets, dns, sandbox, pcap, extra_allow);
+pub fn write_with(out: &Path, targets: &[Target], dns: bool, sandbox: bool, pcap: Option<&str>, extra_allow: &[String], run_id: Option<&str>) -> std::io::Result<Value> {
+    let mut proof = proof_with(targets, dns, sandbox, pcap, extra_allow);
+    if let Some(run_id) = run_id {
+        proof["run_id"] = serde_json::json!(run_id);
+    }
     std::fs::write(out.join("egress-proof.json"), serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n")?;
     Ok(proof)
+}
+
+/// Remove a leftover proof so a failed run cannot leave an earlier connection record in place.
+pub fn clear(out: &Path) {
+    let _ = std::fs::remove_file(out.join("egress-proof.json"));
 }
 
 fn resolved_ips(targets: &[Target]) -> Vec<String> {

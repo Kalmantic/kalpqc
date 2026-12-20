@@ -13,12 +13,21 @@ const SKIP: &[&str] = &[".git", "node_modules", "target", "dist", "build"];
 const SUFFIXES: &[&str] = &["pem", "crt", "cer", "cert", "der", "p12", "pfx", "jks", "key"];
 
 pub fn collect_files(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
-    let path = Path::new(root);
+    collect_files_as(root, root)
+}
+
+/// Scan `open` and keep `spelling` as the display and catalogue name.
+pub fn collect_files_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
+    let path = Path::new(open);
     if !path.exists() {
-        return Err(format!("scan root does not exist: {root}"));
+        return Err(format!("scan root does not exist: {spelling}"));
     }
     if path.is_file() {
-        return Ok((inspect_file(path).into_iter().collect(), Vec::new()));
+        // An explicit file that cannot be read is a failed scan, not an empty inventory.
+        return match inspect_file(path, spelling) {
+            Ok(asset) => Ok((asset.into_iter().collect(), Vec::new())),
+            Err(error) => Err(error),
+        };
     }
     let mut assets = Vec::new();
     let mut errors = Vec::new();
@@ -28,8 +37,11 @@ pub fn collect_files(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
     }) {
         match entry {
             Ok(entry) if entry.file_type().is_file() => {
-                if let Some(asset) = inspect_file(entry.path()) {
-                    assets.push(asset);
+                let display = crate::identity::display_path(entry.path(), path, spelling);
+                match inspect_file(entry.path(), &display) {
+                    Ok(Some(asset)) => assets.push(asset),
+                    Ok(None) => {}
+                    Err(error) => errors.push(error),
                 }
             }
             Ok(_) => {}
@@ -43,23 +55,35 @@ pub fn collect_files(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
     Ok((assets, errors))
 }
 
-fn inspect_file(path: &Path) -> Option<Asset> {
-    let meta = path.metadata().ok()?;
+fn inspect_file(path: &Path, spelling: &str) -> Result<Option<Asset>, String> {
+    let meta = path.metadata().map_err(|err| format!("cannot read {spelling}: {err}"))?;
     if meta.len() > 2_000_000 {
-        return None;
+        return Ok(None);
     }
     let suffix = path.extension().and_then(|ext| ext.to_str()).unwrap_or("").to_lowercase();
-    let data = std::fs::read(path).ok()?;
-    let interesting = SUFFIXES.contains(&suffix.as_str()) || data.starts_with(b"-----BEGIN") || data.starts_with(&[0xfe, 0xed, 0xfe, 0xed]);
+    let interesting_suffix = SUFFIXES.contains(&suffix.as_str());
+    let data = match std::fs::read(path) {
+        Ok(data) => data,
+        Err(error) => {
+            // Unreadable certificate and key files are reported. Other unreadable files are ignored.
+            if interesting_suffix {
+                return Err(format!("cannot read {spelling}: {error}"));
+            }
+            return Ok(None);
+        }
+    };
+    let interesting = interesting_suffix || data.starts_with(b"-----BEGIN") || data.starts_with(&[0xfe, 0xed, 0xfe, 0xed]);
     if !interesting {
-        return None;
+        return Ok(None);
     }
-    let mut asset = Asset::new(format!("file:{}", path.display()), "file", path.display().to_string());
-    asset.set("file.path", path.display().to_string());
+    // Identity is the canonical absolute path. Display and catalogue matching keep the original spelling.
+    let mut asset = Asset::new(crate::identity::file_id(path), "file", spelling.to_string());
+    asset.set("file.path", spelling.to_string());
+    asset.set("file.canonical", crate::identity::canonical(path));
     asset.set("file.world_readable", world_readable(path, &meta));
-    let kind = classify(path, &data, &mut asset)?;
+    let Some(kind) = classify(path, &data, &mut asset) else { return Ok(None) };
     asset.set("file.kind", kind);
-    Some(asset)
+    Ok(Some(asset))
 }
 
 fn classify(path: &Path, data: &[u8], asset: &mut Asset) -> Option<String> {

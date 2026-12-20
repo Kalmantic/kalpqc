@@ -15,6 +15,7 @@ pub mod cloud;
 pub mod geoip;
 pub mod history;
 pub mod http;
+pub mod identity;
 pub mod locate;
 pub mod matcher;
 pub mod mcp;
@@ -30,6 +31,11 @@ pub mod ssh;
 pub mod targets;
 pub mod tls;
 
-pub const VERSION: &str = "0.4.1";
+pub const VERSION: &str = "0.4.2";
 
 pub const NOTICE: &str = "KalPQC is a read-only defensive scanner.\nScan only systems you are authorized to test.\nIt does not exploit, brute-force, or submit credentials.\nIt makes no telemetry or update calls.\n";
+
+/// Short id shared by every artifact of one scan.
+pub fn new_run_id() -> String {
+    uuid::Uuid::new_v4().simple().to_string()[..12].to_string()
+}

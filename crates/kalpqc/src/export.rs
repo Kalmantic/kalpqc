@@ -104,7 +104,8 @@ pub fn cbom(report: &Value) -> Value {
         "metadata": {
             "timestamp": report.get("generated_at"),
             "tools": {"components": [{"type": "application", "name": "kalpqc", "version": VERSION}]},
-            "component": {"type": "application", "name": "kalpqc-inventory", "bom-ref": "kalpqc-inventory"}
+            "component": {"type": "application", "name": "kalpqc-inventory", "bom-ref": "kalpqc-inventory"},
+            "run_id": report.get("run_id")
         },
         "components": components
     })
@@ -238,6 +239,7 @@ pub fn findings(report: &Value) -> Value {
         "tool_version": VERSION,
         "profile": report.get("profile"),
         "sites": report.get("sites").cloned().unwrap_or(json!([])),
+        "run_id": report.get("run_id"),
         "findings": findings,
     })
 }

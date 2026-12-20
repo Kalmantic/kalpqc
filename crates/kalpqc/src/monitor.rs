@@ -5,7 +5,8 @@ use crate::diffreport::diff_reports;
 use crate::engine::{run_scan, ScanOptions};
 use crate::export::write_outputs;
 use crate::history::{self, Schedule};
-use crate::targets::{decode_paths, decode_targets};
+use crate::targets::{decode_path_entries, decode_targets};
+use serde::Deserialize;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use time::OffsetDateTime;
@@ -43,25 +44,41 @@ impl Clock for SystemClock {
     }
 }
 
+/// Typed config file. Unknown top-level keys such as profile are ignored.
+#[derive(Debug, Default, Deserialize)]
+struct ConfigFile {
+    #[serde(default)]
+    monitoring: Option<MonitoringFile>,
+}
+
+/// Monitoring keys. Wrong types are rejected with the field name.
+#[derive(Debug, Default, Deserialize)]
+struct MonitoringFile {
+    enabled: Option<bool>,
+    interval_hours: Option<u32>,
+    data_dir: Option<String>,
+    webhook_url: Option<String>,
+}
+
 /// Read monitoring settings. An omitted file leaves monitoring on.
 /// An explicit file that is missing or invalid is an error.
 pub fn load_settings(config_path: Option<&Path>) -> Result<Settings, String> {
     let mut settings = Settings::default();
     let Some(path) = config_path else { return Ok(settings) };
     let text = std::fs::read_to_string(path).map_err(|err| format!("cannot read config {}: {err}", path.display()))?;
-    let value = serde_yaml::from_str::<serde_yaml::Value>(&text).map_err(|err| format!("invalid config {}: {err}", path.display()))?;
-    let Some(monitoring) = value.get("monitoring") else { return Ok(settings) };
-    if let Some(enabled) = monitoring.get("enabled").and_then(|item| item.as_bool()) {
+    let parsed: ConfigFile = serde_yaml::from_str(&text).map_err(|err| format!("invalid config {}: {err}", path.display()))?;
+    let Some(monitoring) = parsed.monitoring else { return Ok(settings) };
+    if let Some(enabled) = monitoring.enabled {
         settings.enabled = enabled;
     }
-    if let Some(hours) = monitoring.get("interval_hours").and_then(|item| item.as_u64()) {
-        settings.interval_hours = hours.max(1) as u32;
+    if let Some(hours) = monitoring.interval_hours {
+        settings.interval_hours = hours.max(1);
     }
-    if let Some(dir) = monitoring.get("data_dir").and_then(|item| item.as_str()) {
+    if let Some(dir) = monitoring.data_dir {
         settings.data_dir = PathBuf::from(dir);
     }
-    if let Some(url) = monitoring.get("webhook_url").and_then(|item| item.as_str()) {
-        settings.webhook_url = Some(url.to_string());
+    if monitoring.webhook_url.is_some() {
+        settings.webhook_url = monitoring.webhook_url;
     }
     Ok(settings)
 }
@@ -105,17 +122,31 @@ pub fn seconds_until_due(last_run: Option<&str>, interval_hours: u32, now: Offse
     }
 }
 
-/// Save the run, rewrite the living CBOM outputs, and write a diff when a previous run exists.
+/// Save the run. Diff export is a separate step so a later write failure does not rewrite history status.
 pub fn record_run(history_db: &Path, out: &Path, report: &Value, previous: Option<&Value>, webhook: Option<&str>) -> Result<(), String> {
+    persist_run(history_db, report)?;
+    export_diff(out, report, previous, webhook)
+}
+
+/// Persist the report. HISTORY-DIFF stays verified after this succeeds.
+pub fn persist_run(history_db: &Path, report: &Value) -> Result<(), String> {
     history::save_run(history_db, report)?;
+    let _ = report;
+    println!("living CBOM updated");
+    Ok(())
+}
+
+/// Write the comparison files for this run, or clear leftovers when there is no previous report.
+pub fn export_diff(out: &Path, report: &Value, previous: Option<&Value>, webhook: Option<&str>) -> Result<(), String> {
     if let Some(previous) = previous {
-        write_diff(out, &diff_reports(previous, report), webhook)?;
+        let mut delta = diff_reports(previous, report);
+        if let Some(run_id) = report.get("run_id").cloned() {
+            delta["run_id"] = run_id;
+        }
+        write_diff(out, &delta, webhook)?;
     } else {
-        // A reused output directory must not keep a previous comparison.
         clear_diff(out);
     }
-    // write_outputs already rewrote cbom.json. Say so for the living inventory.
-    println!("living CBOM updated in {}", out.display());
     Ok(())
 }
 
@@ -175,9 +206,11 @@ pub fn watch_with(history_db: &Path, webhook: Option<&str>, force: bool, clock: 
 
 fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Result<(), String> {
     let targets = decode_targets(&schedule.targets);
-    let paths = decode_paths(&schedule.paths);
+    let entries = decode_path_entries(&schedule.paths);
+    let paths: Vec<String> = entries.iter().map(|entry| entry.open.clone()).collect();
+    let spellings: Vec<String> = entries.iter().map(|entry| entry.spelling.clone()).collect();
     let previous = history::latest(history_db)?;
-    let report = run_scan(&targets, &ScanOptions {
+    let mut report = run_scan(&targets, &ScanOptions {
         profile: schedule.profile.clone(),
         paths,
         timeout: schedule.timeout,
@@ -186,14 +219,18 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         geoip: schedule.geoip.clone(),
         history_recorded: true,
         today: None,
+        path_spellings: spellings,
     })?;
+    let run_id = crate::new_run_id();
+    report["run_id"] = serde_json::json!(run_id);
     let out = Path::new(&schedule.out_dir);
     write_outputs(&report, out).map_err(|err| err.to_string())?;
-    record_run(history_db, out, &report, previous.as_ref(), webhook)?;
+    persist_run(history_db, &report)?;
+    export_diff(out, &report, previous.as_ref(), webhook)?;
     // Egress proof is written after alerts so a local webhook connection is included.
     let extra = webhook.and_then(crate::alerts::webhook_host).into_iter().collect::<Vec<_>>();
     let pcap_note = crate::pcap::missing_note(!targets.is_empty());
-    crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra).map_err(|err| err.to_string())?;
+    crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)).map_err(|err| err.to_string())?;
     let now = OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
     history::mark_schedule_run(history_db, &now)?;
     Ok(())
@@ -258,5 +295,14 @@ mod tests {
         let bad = dir.path().join("bad.yaml");
         std::fs::write(&bad, "monitoring: [\n").unwrap();
         assert!(load_settings(Some(&bad)).is_err());
+    }
+
+    #[test]
+    fn review_j_quoted_false_is_a_typed_config_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("quoted.yaml");
+        std::fs::write(&path, "monitoring:\n  enabled: \"false\"\n").unwrap();
+        let error = load_settings(Some(&path)).unwrap_err();
+        assert!(error.contains("enabled") || error.contains("invalid type"), "{error}");
     }
 }

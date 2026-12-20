@@ -1,9 +1,7 @@
 //! Collect evidence, then evaluate declarative checks against the facts.
 
 use crate::catalog;
-use crate::code::collect_code;
 use crate::dns::collect_dns;
-use crate::files::collect_files;
 use crate::http::collect_http;
 use crate::matcher::{evaluate, explain};
 use crate::model::{Asset, Check, ControlResult, Target};
@@ -26,6 +24,33 @@ pub struct ScanOptions {
     pub history_recorded: bool,
     /// Optional fixed date for deadline tests. None means today in UTC.
     pub today: Option<time::Date>,
+    /// Original path spellings, parallel to `paths`. Empty means use `paths` as written.
+    pub path_spellings: Vec<String>,
+}
+
+/// Collectors chosen for one target port. A declared protocol is never overridden by the port number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Dispatch {
+    pub tls: bool,
+    pub ssh: bool,
+    pub http: bool,
+}
+
+/// Choose collectors from the declared kind. Port 22 selects SSH only for auto targets.
+pub fn dispatch(kind: &str, port: u16) -> Dispatch {
+    match kind {
+        "ssh" => Dispatch { tls: false, ssh: true, http: false },
+        "tls" => Dispatch { tls: true, ssh: false, http: true },
+        "http" => Dispatch { tls: port != 80, ssh: false, http: true },
+        // Auto keeps the historical heuristic: port 22 is SSH, every other port is TLS and HTTP.
+        _ => {
+            if port == 22 {
+                Dispatch { tls: false, ssh: true, http: false }
+            } else {
+                Dispatch { tls: true, ssh: false, http: true }
+            }
+        }
+    }
 }
 
 /// Run one scan and return the report document.
@@ -50,22 +75,23 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         }
         let ports = if target.ports.is_empty() { default_ports(&target.kind) } else { target.ports.clone() };
         for port in ports {
-            if collectors.iter().any(|item| item == "tls") && target.kind != "ssh" && port != 22 {
+            let chosen = dispatch(&target.kind, port);
+            if collectors.iter().any(|item| item == "tls") && chosen.tls {
                 let tls = collect_tls(&target.host, port, timeout);
                 let reachable = tls.facts.get("tls.reachable").and_then(Value::as_bool) == Some(true);
                 if reachable || target.kind == "tls" || target.kind == "auto" {
                     assets.push(tls);
                 }
             }
-            if collectors.iter().any(|item| item == "ssh") && (port == 22 || target.kind == "ssh") {
+            if collectors.iter().any(|item| item == "ssh") && chosen.ssh {
                 let ssh = collect_ssh(&target.host, port, timeout);
                 let reachable = ssh.facts.get("ssh.reachable").and_then(Value::as_bool) == Some(true);
                 if reachable || target.kind == "ssh" {
                     assets.push(ssh);
                 }
             }
-            // HTTP headers are read with GET only. Port 22 is SSH, not HTTP.
-            if collectors.iter().any(|item| item == "http") && port != 22 && target.kind != "ssh" {
+            // HTTP headers are read with GET only when dispatch selected HTTP.
+            if collectors.iter().any(|item| item == "http") && chosen.http {
                 assets.push(collect_http(&target.host, port, timeout, port != 80));
             }
         }
@@ -74,19 +100,20 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
             assets.push(collect_dns(&target.host, timeout));
         }
     }
-    for path in &paths {
+    for (index, path) in paths.iter().enumerate() {
+        let spelling = options.path_spellings.get(index).map(String::as_str).unwrap_or(path);
         if collectors.iter().any(|item| item == "files") {
-            let (found, warnings) = collect_files(path)?;
+            let (found, warnings) = crate::files::collect_files_as(path, spelling)?;
             assets.extend(found);
             scan_errors.extend(warnings);
         }
         if collectors.iter().any(|item| item == "code") {
-            let (found, warnings) = collect_code(path)?;
+            let (found, warnings) = crate::code::collect_code_as(path, spelling)?;
             assets.extend(found);
             scan_errors.extend(warnings);
         }
     }
-    // The same file named twice, or two overlapping roots, is one asset.
+    // Dedup uses the canonical asset id, so item.crt and ./item.crt are one component.
     let mut seen = std::collections::BTreeSet::new();
     assets.retain(|asset| seen.insert(asset.asset_id.clone()));
     // Reuse addresses the scan already resolved. Locate does not look anything up again.
@@ -385,10 +412,19 @@ pub fn validate_report(report: &Value) -> Result<(), String> {
             return Err(format!("executive.{key} must be a number"));
         }
     }
-    if executive.get("readiness").is_none() {
-        return Err("executive.readiness is missing".into());
-    }
+    check_readiness(executive.get("readiness"), "executive.readiness")?;
+    check_readiness(scores.get("readiness"), "scores.readiness")?;
     Ok(())
+}
+
+/// Readiness is null for an empty assessment, or an integer from 0 to 100.
+fn check_readiness(value: Option<&Value>, field: &str) -> Result<(), String> {
+    match value {
+        None => Err(format!("{field} is missing")),
+        Some(Value::Null) => Ok(()),
+        Some(Value::Number(number)) if number.as_i64().is_some_and(|score| (0..=100).contains(&score)) => Ok(()),
+        Some(_) => Err(format!("{field} must be null or an integer from 0 to 100")),
+    }
 }
 
 fn parse_date(text: &str) -> Option<time::Date> {
@@ -421,6 +457,7 @@ mod tests {
             geoip: None,
             history_recorded: false,
             today: None,
+            path_spellings: Vec::new(),
         });
         assert!(missing.unwrap_err().contains("does not exist"));
         let dir = tempfile::tempdir().unwrap();
@@ -433,6 +470,7 @@ mod tests {
             geoip: None,
             history_recorded: false,
             today: None,
+            path_spellings: Vec::new(),
         }).unwrap();
         assert_eq!(empty["scores"]["empty"], true);
         assert!(empty["scores"]["readiness"].is_null());
@@ -451,6 +489,7 @@ mod tests {
             geoip: None,
             history_recorded: true,
             today: None,
+            path_spellings: Vec::new(),
         }).unwrap();
         let assets = report["assets"].as_array().unwrap();
         let files: Vec<_> = assets.iter().filter(|asset| asset["kind"] == "file").collect();
@@ -493,5 +532,33 @@ mod tests {
         let actions = summary["actions"].as_array().unwrap().iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ");
         assert!(actions.contains("already expired"));
         assert!(actions.contains("expire within 60 days"));
+    }
+
+    #[test]
+    fn review_m_declared_protocol_is_not_overridden_by_port() {
+        let tls_on_ssh_port = dispatch("tls", 22);
+        assert!(tls_on_ssh_port.tls);
+        assert!(!tls_on_ssh_port.ssh);
+        let ssh_on_tls_port = dispatch("ssh", 443);
+        assert!(ssh_on_tls_port.ssh);
+        assert!(!ssh_on_tls_port.tls);
+        let auto_ssh = dispatch("auto", 22);
+        assert!(auto_ssh.ssh);
+        assert!(!auto_ssh.tls);
+    }
+
+    #[test]
+    fn review_i_readiness_type_and_range_are_checked() {
+        let mut report = json!({
+            "scores": {"verified": 0, "failed": 0, "readiness": null},
+            "assets": [],
+            "results": [],
+            "executive": {"readiness": null, "quantum_vulnerable_systems": 0, "certificates_expiring_soon": 0, "direction_breaches": 0}
+        });
+        assert!(validate_report(&report).is_ok());
+        report["executive"]["readiness"] = json!("invalid");
+        assert!(validate_report(&report).unwrap_err().contains("executive.readiness"));
+        report["executive"]["readiness"] = json!(140);
+        assert!(validate_report(&report).is_err());
     }
 }

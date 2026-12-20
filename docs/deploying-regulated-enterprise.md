@@ -30,7 +30,7 @@ kalpqc scan --targets-file cmdb.csv --profile bank-baseline --baseline latest --
 kalpqc monitor --history /var/lib/kalpqc/history.db --force
 ```
 
-Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the configured interval is due, writes the local diff, and rewrites the living CBOM. Alerts stay on the jump host unless the bank sets a local webhook.
+`--baseline latest` needs a stored run. With no history it exits non-zero and reports initialisation. Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the configured interval is due, writes the local diff, and rewrites the living CBOM. Alerts stay on the jump host unless the bank sets a local webhook.
 
 ## Air gap
 

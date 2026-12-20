@@ -1,39 +1,84 @@
 //! Optional packet capture for a network scan.
 //! Capture uses tcpdump and is available on Linux. Other platforms still write the egress proof.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 /// A capture that stops its child when the scan ends, including on error.
 pub struct Capture {
     child: Option<Child>,
     started: bool,
+    dest: Option<PathBuf>,
+    /// True when the child exited before the scan asked it to stop.
+    early_exit: bool,
 }
 
 impl Capture {
     /// Start tcpdump when this is a Linux network scan. Otherwise explain and continue.
-    pub fn start(out: &Path, network: bool) -> Self {
-        let child = start_child(out, network);
+    pub fn start(out: &Path, network: bool, run_id: &str) -> Self {
+        let dest = out.join(format!("scan-{run_id}.pcap"));
+        let child = start_child(out, network, &dest);
         let started = child.is_some();
-        Self { child, started }
+        Self { child, started, dest: started.then_some(dest), early_exit: false }
     }
 
-    /// True when this run started a capture process.
+    /// Start a named program. Tests use this to exercise real process cleanup.
+    pub fn start_program(out: &Path, run_id: &str, program: &str, args: &[&str]) -> Self {
+        let dest = out.join(format!("scan-{run_id}.pcap"));
+        let _ = std::fs::create_dir_all(out);
+        let child = spawn(program, args);
+        let started = child.is_some();
+        Self { child, started, dest: started.then_some(dest), early_exit: false }
+    }
+
+    /// True when this run started a capture process that is still treated as this run's capture.
     pub fn started(&self) -> bool {
-        self.started
+        self.started && !self.early_exit
+    }
+
+    /// Process id of the capture child, when one is running.
+    pub fn pid(&self) -> Option<u32> {
+        self.child.as_ref().map(Child::id)
     }
 
     /// Stop the capture now. Drop also stops it.
-    pub fn stop(mut self) {
+    pub fn stop(mut self) -> CaptureOutcome {
         self.halt();
+        self.outcome()
     }
 
     fn halt(&mut self) {
         if let Some(mut child) = self.child.take() {
-            let _ = child.kill();
-            let _ = child.wait();
+            match child.try_wait() {
+                Ok(Some(_)) => {
+                    // The child finished on its own. That is a failed capture for this run.
+                    self.early_exit = true;
+                }
+                _ => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                }
+            }
         }
     }
+
+    fn outcome(&self) -> CaptureOutcome {
+        let file = self.dest.as_ref().and_then(|path| {
+            let name = path.file_name()?.to_str()?.to_string();
+            if !self.early_exit && path.exists() {
+                Some(name)
+            } else {
+                None
+            }
+        });
+        CaptureOutcome { started: self.started && !self.early_exit, file }
+    }
+}
+
+/// Result of one capture attempt.
+pub struct CaptureOutcome {
+    pub started: bool,
+    pub file: Option<String>,
 }
 
 impl Drop for Capture {
@@ -61,7 +106,7 @@ impl<F: FnMut()> Drop for ScopeGuard<F> {
     }
 }
 
-fn start_child(out: &Path, network: bool) -> Option<Child> {
+fn start_child(out: &Path, network: bool, dest: &Path) -> Option<Child> {
     if !network {
         return None;
     }
@@ -71,7 +116,6 @@ fn start_child(out: &Path, network: bool) -> Option<Child> {
         return None;
     }
     let _ = std::fs::create_dir_all(out);
-    let dest = out.join("scan.pcap");
     let dest = dest.to_str().unwrap_or("scan.pcap");
     // Capture is best effort. The proof records whether a file was written.
     spawn("tcpdump", &["-i", "any", "-w", dest, "-U"]).or_else(|| spawn_sudo(dest))
@@ -89,11 +133,11 @@ pub fn missing_note(network: bool) -> Option<&'static str> {
 }
 
 /// Proof note for this run. A leftover file from an earlier scan is ignored.
-pub fn proof_note(out: &Path, network: bool, started: bool) -> Option<&'static str> {
-    if started && out.join("scan.pcap").exists() {
-        Some("scan.pcap")
+pub fn proof_note(network: bool, outcome: &CaptureOutcome) -> Option<String> {
+    if let Some(file) = &outcome.file {
+        Some(file.clone())
     } else {
-        missing_note(network)
+        missing_note(network).map(str::to_string)
     }
 }
 
@@ -134,5 +178,30 @@ mod tests {
         };
         assert!(result.is_err());
         assert!(stopped.get());
+    }
+
+    #[test]
+    fn review_09_capture_stops_a_real_stub_child() {
+        let dir = tempfile::tempdir().unwrap();
+        let capture = Capture::start_program(dir.path(), "cleanup", "sleep", &["30"]);
+        let pid = capture.pid().expect("stub child");
+        assert!(std::path::Path::new(&format!("/proc/{pid}")).exists());
+        drop(capture);
+        std::thread::sleep(std::time::Duration::from_millis(80));
+        assert!(!std::path::Path::new(&format!("/proc/{pid}")).exists(), "capture child {pid} was still running");
+    }
+
+    #[test]
+    fn review_o_early_exit_is_a_failed_capture() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("scan.pcap"), "old").unwrap();
+        let capture = Capture::start_program(dir.path(), "early", "true", &[]);
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        let outcome = capture.stop();
+        assert!(!outcome.started);
+        assert!(outcome.file.is_none());
+        let note = proof_note(true, &outcome);
+        assert_ne!(note.as_deref(), Some("scan.pcap"));
+        assert_ne!(note.as_deref(), Some("scan-early.pcap"));
     }
 }

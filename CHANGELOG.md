@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.2
+
+- A. Explicit `--baseline` files are loaded and validated first and take precedence over history, including when monitoring is on.
+- B. File and code assets use one canonical absolute identity on every run. The original spelling is kept for catalogue matching and display.
+- C. History persistence and diff export are tracked separately, so a failed `diff.md` write does not rewrite HISTORY-DIFF.
+- D. Every artifact of a run carries the same run ID. A leftover egress proof is removed or replaced on failure paths.
+- E. `--baseline latest` with no stored run exits non-zero and reports initialisation.
+- F. Equivalent path spellings such as `item.crt` and `./item.crt` collapse to one inventory component.
+- G. An unreadable explicit input fails the scan. Unreadable files found in a walk are listed in `scan_errors`.
+- H. Empty assessments keep null scores and display `Not assessed` in HTML, the regulator draft, and history.
+- I. Report validation checks readiness type and range, and still allows null for an empty assessment.
+- J. Monitoring config is deserialized into typed fields. A wrong type is rejected with the field name.
+- K. A malformed cloud range file names the file and the parse error.
+- L. CSV path targets are separated before the schedule is saved and follow the same absolute-path handling as `--path`.
+- M. A declared protocol is never overridden by the port heuristic. Port 22 selects SSH only for auto targets.
+- N. Sandbox scans stage catalogue registers, range files, and GeoIP databases, or reject missing references before Docker starts.
+- O. Packet capture writes a unique per-run file. A child that exits early is a failed capture.
+
 ## 0.4.1
 
 - #1 Missing scan roots now fail, partial walk errors are reported, and an empty assessment is not scored 100.

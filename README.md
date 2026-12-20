@@ -195,7 +195,7 @@ kalpqc scan --path ./src --no-dns --no-monitor --out kalpqc-out
 kalpqc scan --path ./src --sandbox --out kalpqc-out
 ```
 
-`--sandbox` reruns the file scan in a container with `--network none`. That wrapper is Linux only. On macOS and Windows it prints a clear message and does not start a scan. A network scan records each connection and marks any address outside the resolved target list as unexpected. When `tcpdump` is allowed to run on Linux, the scan also writes `scan.pcap`. On macOS and Windows, packet capture is skipped with a clear message and `egress-proof.json` is still written. The proof stays on the local disk.
+`--sandbox` reruns the file scan in a container with `--network none`. That wrapper is Linux only. On macOS and Windows it prints a clear message and does not start a scan. A network scan records each connection and marks any address outside the resolved target list as unexpected. When `tcpdump` is allowed to run on Linux, the scan also writes a per-run capture file named `scan-<run-id>.pcap`. On macOS and Windows, packet capture is skipped with a clear message and `egress-proof.json` is still written. The proof stays on the local disk.
 
 ## Coding agents
 

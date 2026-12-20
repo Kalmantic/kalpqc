@@ -46,7 +46,7 @@ fn render_markdown(report: &Value, cbom: &Value) -> String {
     text.push_str("## CXO summary\n\n");
     text.push_str(&format!(
         "Readiness {}. Systems still using older protection: {}. Certificates expiring soon: {}. Items below the bank directions for strong protection: {}.\n\n",
-        executive.get("readiness").and_then(Value::as_i64).unwrap_or(0),
+        readiness_label(executive.get("readiness")),
         executive.get("quantum_vulnerable_systems").and_then(Value::as_u64).unwrap_or(0),
         executive.get("certificates_expiring_soon").and_then(Value::as_u64).unwrap_or(0),
         executive.get("direction_breaches").and_then(Value::as_u64).unwrap_or(0),
@@ -105,6 +105,13 @@ fn render_html(markdown: &str) -> String {
     format!("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>RBI Q-SAFE draft</title>\
         <style>body{{font:16px/1.45 serif;max-width:800px;margin:32px auto;color:#142033}} @media print{{body{{margin:12mm}}}}</style>\
         </head><body>{body}<p>Draft only. Not submitted.</p></body></html>")
+}
+
+fn readiness_label(value: Option<&Value>) -> String {
+    match value.and_then(Value::as_i64) {
+        Some(score) => score.to_string(),
+        None => "Not assessed".into(),
+    }
 }
 
 fn esc(text: &str) -> String {

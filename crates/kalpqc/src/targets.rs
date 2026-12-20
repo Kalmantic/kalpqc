@@ -67,17 +67,44 @@ pub fn encode_targets(targets: &[Target]) -> String {
     serde_json::Value::Array(rows).to_string()
 }
 
+/// One scheduled path: where to open it, and the spelling used for display.
+#[derive(Debug, Clone)]
+pub struct PathEntry {
+    pub open: String,
+    pub spelling: String,
+}
+
 /// Store scan paths as a JSON array so commas in filenames survive a rescan.
 pub fn encode_paths(paths: &[String]) -> String {
     serde_json::to_string(paths).unwrap_or_else(|_| "[]".into())
 }
 
+/// Store open paths together with the original spellings.
+pub fn encode_path_entries(entries: &[PathEntry]) -> String {
+    let rows: Vec<serde_json::Value> = entries.iter().map(|entry| {
+        serde_json::json!({"open": entry.open, "spelling": entry.spelling})
+    }).collect();
+    serde_json::Value::Array(rows).to_string()
+}
+
 /// Read paths saved by `encode_paths`. Older comma lists still load.
 pub fn decode_paths(text: &str) -> Vec<String> {
-    if let Ok(paths) = serde_json::from_str::<Vec<String>>(text) {
-        return paths;
+    decode_path_entries(text).into_iter().map(|entry| entry.open).collect()
+}
+
+/// Read scheduled paths. Older string arrays use the stored path as the spelling.
+pub fn decode_path_entries(text: &str) -> Vec<PathEntry> {
+    if let Ok(rows) = serde_json::from_str::<Vec<serde_json::Value>>(text) {
+        return rows.into_iter().filter_map(|row| {
+            if let Some(path) = row.as_str() {
+                return Some(PathEntry { open: path.to_string(), spelling: path.to_string() });
+            }
+            let open = row.get("open").and_then(|item| item.as_str())?.to_string();
+            let spelling = row.get("spelling").and_then(|item| item.as_str()).unwrap_or(&open).to_string();
+            Some(PathEntry { open, spelling })
+        }).collect();
     }
-    text.split(',').filter(|item| !item.is_empty()).map(str::to_string).collect()
+    text.split(',').filter(|item| !item.is_empty()).map(|item| PathEntry { open: item.to_string(), spelling: item.to_string() }).collect()
 }
 
 /// Read targets saved by `encode_targets`. Older comma lists still load.

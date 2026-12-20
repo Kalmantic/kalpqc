@@ -3,7 +3,7 @@
 use clap::{Parser, Subcommand};
 use kalpqc::engine::{run_scan, ScanOptions};
 use kalpqc::monitor::{self, Settings};
-use kalpqc::targets::{encode_paths, encode_targets, load_file, parse_token};
+use kalpqc::targets::{encode_targets, load_file, parse_token};
 use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
@@ -183,19 +183,52 @@ fn scan(
     geoip: Option<PathBuf>,
 ) -> i32 {
     eprintln!("{}", kalpqc::NOTICE);
+    // Typed config is loaded before monitoring is decided, so a quoted false cannot enable history.
+    let settings = match monitor::load_settings(config.as_deref()) {
+        Ok(settings) => settings,
+        Err(error) => {
+            eprintln!("{error}");
+            return 1;
+        }
+    };
+    let monitoring = match monitor::enabled(no_monitor, config.as_deref()) {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("{error}");
+            return 1;
+        }
+    };
     if let Err(error) = check_baseline(baseline.as_deref()) {
         eprintln!("{error}");
         return 1;
     }
+    let history = history_db(history, &settings);
+    // Explicit baseline files are loaded and validated before history, whatever the monitoring setting.
+    let previous_history = match load_baseline(baseline.as_deref(), monitoring, &history) {
+        Ok(value) => value,
+        Err(error) => {
+            // A corrupt history file must not hide the scan report. Persistence still fails later.
+            if monitoring && baseline.is_none() {
+                eprintln!("{error}");
+                None
+            } else {
+                eprintln!("{error}");
+                return 1;
+            }
+        }
+    };
     if sandbox {
         if !tokens.is_empty() || targets_file.is_some() {
             eprintln!("--sandbox is for file and code scans only");
             return 1;
         }
+        let run_id = kalpqc::new_run_id();
+        let _ = std::fs::create_dir_all(&out);
+        kalpqc::egress::clear(&out);
         return match kalpqc::sandbox::run(&paths, &profile, &out, timeout, sites.as_deref(), geoip.as_deref(), baseline.as_deref()) {
             Ok(()) => {
-                let proof = serde_json::json!({"telemetry": false, "sandbox": true, "network": "none", "unexpected": 0, "connections": []});
-                if let Err(error) = std::fs::create_dir_all(&out).and_then(|_| std::fs::write(out.join("egress-proof.json"), serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n")) {
+                let proof = serde_json::json!({"telemetry": false, "sandbox": true, "network": "none", "unexpected": 0, "connections": [], "run_id": run_id});
+                if let Err(error) = std::fs::write(out.join("egress-proof.json"), serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n") {
                     eprintln!("sandbox proof: {error}");
                     return 1;
                 }
@@ -204,6 +237,7 @@ fn scan(
             }
             Err(error) => {
                 eprintln!("{error}");
+                let _ = write_failure_proof(&out, &[], !no_dns, &run_id);
                 1
             }
         };
@@ -219,7 +253,16 @@ fn scan(
     }
     if let Some(path) = targets_file {
         match load_file(&path) {
-            Ok(mut rows) => targets.append(&mut rows),
+            Ok(rows) => {
+                // CSV path rows follow the same schedule handling as --path.
+                for row in rows {
+                    if row.kind == "path" {
+                        paths.push(row.host);
+                    } else {
+                        targets.push(row);
+                    }
+                }
+            }
             Err(error) => {
                 eprintln!("{error}");
                 return 1;
@@ -230,36 +273,12 @@ fn scan(
         eprintln!("Provide targets, --targets-file, or --path.");
         return 1;
     }
-    let settings = match monitor::load_settings(config.as_deref()) {
-        Ok(settings) => settings,
-        Err(error) => {
-            eprintln!("{error}");
-            return 1;
-        }
-    };
-    let monitoring = match monitor::enabled(no_monitor, config.as_deref()) {
-        Ok(value) => value,
-        Err(error) => {
-            eprintln!("{error}");
-            return 1;
-        }
-    };
-    let history = history_db(history, &settings);
-    let previous_history = match load_baseline(baseline.as_deref(), monitoring, &history) {
-        Ok(value) => value,
-        Err(error) => {
-            // A corrupt history file must not hide the scan report. Persistence still fails later.
-            if monitoring && baseline.as_deref() != Some("latest") {
-                eprintln!("{error}");
-                None
-            } else {
-                eprintln!("{error}");
-                return 1;
-            }
-        }
-    };
+    let run_id = kalpqc::new_run_id();
+    let _ = std::fs::create_dir_all(&out);
+    // Drop a leftover proof so an earlier run cannot pass as this one.
+    kalpqc::egress::clear(&out);
     // Capture stops when this guard drops, including when the scan returns early.
-    let capture = kalpqc::pcap::Capture::start(&out, !targets.is_empty());
+    let capture = kalpqc::pcap::Capture::start(&out, !targets.is_empty(), &run_id);
     let options = ScanOptions {
         profile: profile.clone(),
         paths: paths.clone(),
@@ -269,25 +288,36 @@ fn scan(
         geoip: geoip.as_ref().map(|path| path.to_string_lossy().into_owned()),
         history_recorded: monitoring,
         today: None,
+        path_spellings: paths.clone(),
     };
     let mut report = match run_scan(&targets, &options) {
         Ok(report) => report,
         Err(error) => {
             eprintln!("{error}");
+            capture.stop();
+            let _ = write_failure_proof(&out, &targets, !no_dns, &run_id);
             return 1;
         }
     };
-    let captured = capture.started();
-    capture.stop();
+    report["run_id"] = serde_json::json!(run_id);
+    let outcome = capture.stop();
     if let Err(error) = kalpqc::export::write_outputs(&report, &out) {
         eprintln!("{error}");
+        let _ = write_failure_proof(&out, &targets, !no_dns, &run_id);
         return 1;
     }
     if monitoring {
-        if let Err(error) = persist_monitor(&history, &out, &mut report, previous_history.as_ref(), &settings, &targets, &paths, &profile, !no_dns, timeout, sites.as_deref(), geoip.as_deref()) {
+        if let Err(error) = persist_monitor(&history, &out, &mut report, &settings, &targets, &paths, &profile, !no_dns, timeout, sites.as_deref(), geoip.as_deref()) {
             eprintln!("monitoring: {error}");
             kalpqc::engine::mark_history_unrecorded(&mut report);
             let _ = kalpqc::export::write_outputs(&report, &out);
+            let _ = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id);
+            return 1;
+        }
+        // Diff export is separate from history persistence. A failed write does not rewrite HISTORY-DIFF.
+        if let Err(error) = monitor::export_diff(&out, &report, previous_history.as_ref(), settings.webhook_url.as_deref()) {
+            eprintln!("export: {error}");
+            let _ = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id);
             return 1;
         }
         println!("monitoring on: local rescan every {} hour(s)", settings.interval_hours);
@@ -298,10 +328,7 @@ fn scan(
             monitor::clear_diff(&out);
         }
     }
-    // Write the proof after alerts so a local webhook connection is included.
-    let pcap_note = kalpqc::pcap::proof_note(&out, !targets.is_empty(), captured);
-    let extra = settings.webhook_url.as_deref().and_then(kalpqc::alerts::webhook_host).into_iter().collect::<Vec<_>>();
-    let proof = match kalpqc::egress::write_with(&out, &targets, !no_dns, false, pcap_note, &extra) {
+    let proof = match finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id) {
         Ok(proof) => proof,
         Err(error) => {
             eprintln!("{error}");
@@ -314,7 +341,8 @@ fn scan(
     let mut code = 0;
     if let Some(previous) = previous_history.as_ref() {
         if !monitoring {
-            let delta = kalpqc::diffreport::diff_reports(previous, &report);
+            let mut delta = kalpqc::diffreport::diff_reports(previous, &report);
+            delta["run_id"] = serde_json::json!(run_id);
             if let Err(error) = monitor::write_diff(&out, &delta, None) {
                 eprintln!("{error}");
                 return 1;
@@ -339,12 +367,29 @@ fn scan(
     code
 }
 
+fn finish_proof(
+    out: &Path,
+    targets: &[kalpqc::model::Target],
+    dns: bool,
+    settings: &Settings,
+    network: bool,
+    outcome: &kalpqc::pcap::CaptureOutcome,
+    run_id: &str,
+) -> Result<serde_json::Value, String> {
+    let pcap_note = kalpqc::pcap::proof_note(network, outcome);
+    let extra = settings.webhook_url.as_deref().and_then(kalpqc::alerts::webhook_host).into_iter().collect::<Vec<_>>();
+    kalpqc::egress::write_with(out, targets, dns, false, pcap_note.as_deref(), &extra, Some(run_id)).map_err(|err| err.to_string())
+}
+
+fn write_failure_proof(out: &Path, targets: &[kalpqc::model::Target], dns: bool, run_id: &str) -> Result<(), String> {
+    kalpqc::egress::write_with(out, targets, dns, false, None, &[], Some(run_id)).map(|_| ()).map_err(|err| err.to_string())
+}
+
 #[allow(clippy::too_many_arguments)]
 fn persist_monitor(
     history: &Path,
     out: &Path,
     report: &mut serde_json::Value,
-    previous: Option<&serde_json::Value>,
     settings: &Settings,
     targets: &[kalpqc::model::Target],
     paths: &[String],
@@ -354,14 +399,21 @@ fn persist_monitor(
     sites: Option<&Path>,
     geoip: Option<&Path>,
 ) -> Result<(), String> {
-    monitor::record_run(history, out, report, previous, settings.webhook_url.as_deref())?;
-    let abs_paths: Vec<String> = paths.iter().map(|path| absolutize(Path::new(path))).collect::<Result<_, _>>()?;
+    monitor::persist_run(history, report)?;
+    // Open paths are absolute so a rescan can run from another directory.
+    // Spellings stay as the operator wrote them, for catalogue matching and display.
+    let entries: Vec<kalpqc::targets::PathEntry> = paths.iter().map(|path| {
+        Ok(kalpqc::targets::PathEntry {
+            open: absolutize(Path::new(path))?,
+            spelling: path.clone(),
+        })
+    }).collect::<Result<_, String>>()?;
     let abs_out = absolutize(out)?;
     let sites = sites.map(absolutize).transpose()?;
     let geoip = geoip.map(absolutize).transpose()?;
     kalpqc::history::remember_schedule(history, &kalpqc::history::ScheduleWrite {
         targets: &encode_targets(targets),
-        paths: &encode_paths(&abs_paths),
+        paths: &kalpqc::targets::encode_path_entries(&entries),
         profile,
         out_dir: &abs_out,
         interval_hours: settings.interval_hours,
@@ -385,17 +437,22 @@ fn check_baseline(baseline: Option<&str>) -> Result<(), String> {
 }
 
 fn load_baseline(baseline: Option<&str>, monitoring: bool, history: &Path) -> Result<Option<serde_json::Value>, String> {
-    if baseline == Some("latest") || monitoring {
-        match kalpqc::history::latest(history)? {
-            Some(report) => Ok(Some(report)),
-            None if baseline == Some("latest") && !monitoring => Err("no baseline run is stored".into()),
-            None => Ok(None),
-        }
-    } else if let Some(path) = baseline {
+    // An explicit report file always wins over history, including when monitoring is on.
+    if let Some(path) = baseline.filter(|value| *value != "latest") {
         let text = std::fs::read_to_string(path).map_err(|err| err.to_string())?;
         let report: serde_json::Value = serde_json::from_str(&text).map_err(|err| err.to_string())?;
         kalpqc::engine::validate_report(&report)?;
-        Ok(Some(report))
+        return Ok(Some(report));
+    }
+    if baseline == Some("latest") {
+        return match kalpqc::history::latest(history)? {
+            Some(report) => Ok(Some(report)),
+            // Explicit latest with no history is an initialisation failure, not a silent first scan.
+            None => Err("baseline latest: no stored run yet (initialisation)".into()),
+        };
+    }
+    if monitoring {
+        kalpqc::history::latest(history)
     } else {
         Ok(None)
     }

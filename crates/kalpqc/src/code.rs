@@ -20,16 +20,39 @@ struct Pattern {
 
 /// Walk a directory, or scan one file, and return one asset per matching line.
 pub fn collect_code(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
-    let path = Path::new(root);
+    collect_code_as(root, root)
+}
+
+/// Scan `open` and keep `spelling` as the display and catalogue name.
+pub fn collect_code_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
+    let path = Path::new(open);
     if !path.exists() {
-        return Err(format!("scan root does not exist: {root}"));
+        return Err(format!("scan root does not exist: {spelling}"));
     }
-    let (files, warnings) = if path.is_file() { (vec![path.to_path_buf()], Vec::new()) } else { walk(path)? };
+    let (files, mut warnings) = if path.is_file() {
+        (vec![path.to_path_buf()], Vec::new())
+    } else {
+        walk(path)?
+    };
     let patterns = patterns();
     let pins = pin_patterns();
     let mut assets = Vec::new();
     for file in files {
-        assets.extend(scan_file(&file, &patterns, &pins));
+        let display = if path.is_file() {
+            spelling.to_string()
+        } else {
+            crate::identity::display_path(&file, path, spelling)
+        };
+        match scan_file(&file, &display, &patterns, &pins) {
+            Ok(found) => assets.extend(found),
+            Err(error) => {
+                // An explicit unreadable source file fails the scan. A walk records the error.
+                if path.is_file() {
+                    return Err(error);
+                }
+                warnings.push(error);
+            }
+        }
     }
     Ok((assets, warnings))
 }
@@ -81,12 +104,12 @@ fn walk(root: &Path) -> Result<(Vec<PathBuf>, Vec<String>), String> {
     Ok((found, errors))
 }
 
-fn scan_file(path: &Path, patterns: &[Pattern], pins: &[Regex]) -> Vec<Asset> {
-    let Ok(meta) = path.metadata() else { return Vec::new() };
+fn scan_file(path: &Path, spelling: &str, patterns: &[Pattern], pins: &[Regex]) -> Result<Vec<Asset>, String> {
+    let meta = path.metadata().map_err(|err| format!("cannot read {spelling}: {err}"))?;
     if meta.len() > 1_000_000 {
-        return Vec::new();
+        return Ok(Vec::new());
     }
-    let Ok(text) = std::fs::read_to_string(path) else { return Vec::new() };
+    let text = std::fs::read_to_string(path).map_err(|err| format!("cannot read {spelling}: {err}"))?;
     let mut assets = Vec::new();
     for (index, line) in text.lines().enumerate() {
         let stripped = line.trim();
@@ -97,7 +120,7 @@ fn scan_file(path: &Path, patterns: &[Pattern], pins: &[Regex]) -> Vec<Asset> {
         let mut matched = false;
         for pattern in patterns {
             if pattern.regex.is_match(line) {
-                assets.push(code_asset(path, line_no, pattern.label, stripped, false));
+                assets.push(code_asset(path, spelling, line_no, pattern.label, stripped, false));
                 matched = true;
                 break;
             }
@@ -106,19 +129,16 @@ fn scan_file(path: &Path, patterns: &[Pattern], pins: &[Regex]) -> Vec<Asset> {
             continue;
         }
         if pins.iter().any(|pin| pin.is_match(line)) {
-            assets.push(code_asset(path, line_no, "certificate-pin", stripped, true));
+            assets.push(code_asset(path, spelling, line_no, "certificate-pin", stripped, true));
         }
     }
-    assets
+    Ok(assets)
 }
 
-fn code_asset(path: &Path, line_no: usize, label: &str, snippet: &str, pinned: bool) -> Asset {
-    let display = path.display().to_string();
-    let asset_id = if pinned {
-        format!("code:{display}:{line_no}:pin")
-    } else {
-        format!("code:{display}:{line_no}:{label}")
-    };
+fn code_asset(path: &Path, spelling: &str, line_no: usize, label: &str, snippet: &str, pinned: bool) -> Asset {
+    let display = spelling.to_string();
+    // Identity uses the canonical path. Display keeps the operator spelling.
+    let asset_id = crate::identity::code_id(path, line_no, label, pinned);
     let mut asset = Asset::new(asset_id, "code", format!("{display}:{line_no}"));
     let weak = matches!(label, "MD5" | "SHA-1" | "RC4" | "3DES" | "DES" | "ECB" | "legacy-TLS" | "RSA-1024" | "SHA1-RSA");
     let quantum = matches!(label, "RSA" | "RSA-1024" | "ECDSA" | "SHA1-RSA");
