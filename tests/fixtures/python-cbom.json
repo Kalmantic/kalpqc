@@ -1,0 +1,114 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:31bd5cb3-35f0-457b-bc0d-166e23125a22",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-20T15:36:54.106252+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "kalpqc",
+          "version": "0.3.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "kalpqc-inventory",
+      "bom-ref": "kalpqc-inventory"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:code:samples/local/code/JavaWeak.java:1:DES",
+      "name": "DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:code:samples/local/code/WeakCrypto.java:6:MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:code:samples/local/code/WeakCrypto.java:8:RSA",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:file:samples/local/certs/rsa1024.crt",
+      "name": "CN=rsa1024.sample",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=rsa1024.sample",
+          "issuerName": "CN=rsa1024.sample",
+          "notValidBefore": "2026-12-20T15:34:59+00:00",
+          "notValidAfter": "2028-01-24T15:34:59+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:file:samples/local/certs/rsa2048.crt",
+      "name": "CN=rsa2048.sample",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=rsa2048.sample",
+          "issuerName": "CN=rsa2048.sample",
+          "notValidBefore": "2026-12-20T15:34:59+00:00",
+          "notValidAfter": "2028-01-24T15:34:59+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:file:samples/local/certs/sha1.crt",
+      "name": "CN=sha1.sample",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=sha1.sample",
+          "issuerName": "CN=sha1.sample",
+          "notValidBefore": "2026-12-20T15:34:59+00:00",
+          "notValidAfter": "2028-01-24T15:34:59+00:00",
+          "certificateFormat": "X.509"
+        }
+      }
+    }
+  ]
+}

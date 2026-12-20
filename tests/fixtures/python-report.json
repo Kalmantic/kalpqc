@@ -1,0 +1,4113 @@
+{
+  "tool": "kalpqc",
+  "generated_at": "2026-12-20T15:36:54.106252+00:00",
+  "profile": "bank-baseline",
+  "profile_title": "Bank baseline",
+  "scores": {
+    "readiness": 42,
+    "weak_today": 52,
+    "quantum_risk": 30,
+    "verified": 24,
+    "failed": 43,
+    "skipped": 13,
+    "failed_by_severity": {
+      "high": 7,
+      "medium": 28,
+      "critical": 8
+    },
+    "failed_by_category": {
+      "weak-today": 11,
+      "agility": 7,
+      "quantum-risk": 7,
+      "deadline": 18
+    }
+  },
+  "assets": [
+    {
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "kind": "code",
+      "name": "samples/local/code/JavaWeak.java:1",
+      "facts": {
+        "code.path": "samples/local/code/JavaWeak.java",
+        "code.line": 1,
+        "code.algorithm": "DES",
+        "code.snippet": "Cipher.getInstance(\"DES/ECB/PKCS5Padding\");",
+        "code.weak_today": true,
+        "code.quantum_vulnerable": false,
+        "code.hardcoded_algorithm": true,
+        "code.pinned_cert": false
+      },
+      "evidence": {},
+      "error": null
+    },
+    {
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "kind": "code",
+      "name": "samples/local/code/WeakCrypto.java:6",
+      "facts": {
+        "code.path": "samples/local/code/WeakCrypto.java",
+        "code.line": 6,
+        "code.algorithm": "MD5",
+        "code.snippet": "MessageDigest.getInstance(\"MD5\");",
+        "code.weak_today": true,
+        "code.quantum_vulnerable": false,
+        "code.hardcoded_algorithm": true,
+        "code.pinned_cert": false
+      },
+      "evidence": {},
+      "error": null
+    },
+    {
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "kind": "code",
+      "name": "samples/local/code/WeakCrypto.java:7",
+      "facts": {
+        "code.path": "samples/local/code/WeakCrypto.java",
+        "code.line": 7,
+        "code.algorithm": "SHA-1",
+        "code.snippet": "MessageDigest.getInstance(\"SHA-1\");",
+        "code.weak_today": true,
+        "code.quantum_vulnerable": false,
+        "code.hardcoded_algorithm": true,
+        "code.pinned_cert": false
+      },
+      "evidence": {},
+      "error": null
+    },
+    {
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "kind": "code",
+      "name": "samples/local/code/WeakCrypto.java:8",
+      "facts": {
+        "code.path": "samples/local/code/WeakCrypto.java",
+        "code.line": 8,
+        "code.algorithm": "RSA",
+        "code.snippet": "KeyPairGenerator.getInstance(\"RSA\");",
+        "code.weak_today": false,
+        "code.quantum_vulnerable": true,
+        "code.hardcoded_algorithm": true,
+        "code.pinned_cert": false
+      },
+      "evidence": {},
+      "error": null
+    },
+    {
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "kind": "file",
+      "name": "samples/local/certs/rsa1024.crt",
+      "facts": {
+        "file.path": "samples/local/certs/rsa1024.crt",
+        "file.mode": "0o644",
+        "file.world_readable": true,
+        "cert.subject": "CN=rsa1024.sample",
+        "cert.issuer": "CN=rsa1024.sample",
+        "cert.not_before": "2026-12-20T15:34:59+00:00",
+        "cert.not_after": "2028-01-24T15:34:59+00:00",
+        "cert.days_remaining": 399,
+        "cert.validity_days": 400,
+        "cert.expired": false,
+        "cert.not_yet_valid": false,
+        "cert.key_type": "RSA",
+        "cert.key_bits": 1024,
+        "cert.curve": null,
+        "cert.sig_alg": "sha256WithRSAEncryption",
+        "cert.sig_hash": "sha256",
+        "cert.self_signed": true,
+        "cert.sans": [],
+        "cert.serial": "43490fef86a54d030d6b2cd54f27cbc43bb2563f",
+        "cert.is_ca": true,
+        "cert.p256": false,
+        "file.encrypted": false,
+        "file.kind": "certificate"
+      },
+      "evidence": {
+        "kind": "certificate"
+      },
+      "error": null
+    },
+    {
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "kind": "file",
+      "name": "samples/local/certs/rsa1024.key",
+      "facts": {
+        "file.path": "samples/local/certs/rsa1024.key",
+        "file.mode": "0o644",
+        "file.world_readable": true,
+        "file.encrypted": false,
+        "file.unencrypted_private_key": true,
+        "cert.key_type": "RSA",
+        "cert.key_bits": 1024,
+        "cert.curve": null,
+        "cert.p256": false,
+        "file.kind": "private_key"
+      },
+      "evidence": {
+        "kind": "private_key"
+      },
+      "error": null
+    },
+    {
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "kind": "file",
+      "name": "samples/local/certs/rsa2048.crt",
+      "facts": {
+        "file.path": "samples/local/certs/rsa2048.crt",
+        "file.mode": "0o644",
+        "file.world_readable": true,
+        "cert.subject": "CN=rsa2048.sample",
+        "cert.issuer": "CN=rsa2048.sample",
+        "cert.not_before": "2026-12-20T15:34:59+00:00",
+        "cert.not_after": "2028-01-24T15:34:59+00:00",
+        "cert.days_remaining": 399,
+        "cert.validity_days": 400,
+        "cert.expired": false,
+        "cert.not_yet_valid": false,
+        "cert.key_type": "RSA",
+        "cert.key_bits": 2048,
+        "cert.curve": null,
+        "cert.sig_alg": "sha256WithRSAEncryption",
+        "cert.sig_hash": "sha256",
+        "cert.self_signed": true,
+        "cert.sans": [],
+        "cert.serial": "32b1cfbc06ab3f14441110ff5f0fd1e6eb072874",
+        "cert.is_ca": true,
+        "cert.p256": false,
+        "file.encrypted": false,
+        "file.kind": "certificate"
+      },
+      "evidence": {
+        "kind": "certificate"
+      },
+      "error": null
+    },
+    {
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "kind": "file",
+      "name": "samples/local/certs/rsa2048.key",
+      "facts": {
+        "file.path": "samples/local/certs/rsa2048.key",
+        "file.mode": "0o644",
+        "file.world_readable": true,
+        "file.encrypted": false,
+        "file.unencrypted_private_key": true,
+        "cert.key_type": "RSA",
+        "cert.key_bits": 2048,
+        "cert.curve": null,
+        "cert.p256": false,
+        "file.kind": "private_key"
+      },
+      "evidence": {
+        "kind": "private_key"
+      },
+      "error": null
+    },
+    {
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "kind": "file",
+      "name": "samples/local/certs/sha1.crt",
+      "facts": {
+        "file.path": "samples/local/certs/sha1.crt",
+        "file.mode": "0o644",
+        "file.world_readable": true,
+        "cert.subject": "CN=sha1.sample",
+        "cert.issuer": "CN=sha1.sample",
+        "cert.not_before": "2026-12-20T15:34:59+00:00",
+        "cert.not_after": "2028-01-24T15:34:59+00:00",
+        "cert.days_remaining": 399,
+        "cert.validity_days": 400,
+        "cert.expired": false,
+        "cert.not_yet_valid": false,
+        "cert.key_type": "RSA",
+        "cert.key_bits": 2048,
+        "cert.curve": null,
+        "cert.sig_alg": "sha1WithRSAEncryption",
+        "cert.sig_hash": "sha1",
+        "cert.self_signed": true,
+        "cert.sans": [],
+        "cert.serial": "77e22cdbf9d886e05dec304c2eb6567bac46bb02",
+        "cert.is_ca": true,
+        "cert.p256": false,
+        "file.encrypted": false,
+        "file.kind": "certificate"
+      },
+      "evidence": {
+        "kind": "certificate"
+      },
+      "error": null
+    },
+    {
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "kind": "file",
+      "name": "samples/local/certs/sha1.key",
+      "facts": {
+        "file.path": "samples/local/certs/sha1.key",
+        "file.mode": "0o644",
+        "file.world_readable": true,
+        "file.encrypted": false,
+        "file.unencrypted_private_key": true,
+        "cert.key_type": "RSA",
+        "cert.key_bits": 2048,
+        "cert.curve": null,
+        "cert.p256": false,
+        "file.kind": "private_key"
+      },
+      "evidence": {
+        "kind": "private_key"
+      },
+      "error": null
+    },
+    {
+      "asset_id": "inventory:scan",
+      "kind": "inventory",
+      "name": "scan inventory",
+      "facts": {
+        "inventory.cbom": true,
+        "history.enabled": true
+      },
+      "evidence": {},
+      "error": null
+    }
+  ],
+  "results": [
+    {
+      "check_id": "KQ-CODE-001",
+      "title": "Source does not hardcode a broken algorithm",
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "asset_name": "samples/local/code/JavaWeak.java:1",
+      "status": "failed",
+      "severity": "high",
+      "category": "weak-today",
+      "reason": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS. Observed: code.weak_today=True",
+      "remediation": "Replace the algorithm and confirm the call is not used for security.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "Disallowed algorithms",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-001|code:samples/local/code/JavaWeak.java:1:DES"
+    },
+    {
+      "check_id": "KQ-CODE-002",
+      "title": "Source crypto usage is inventoried for quantum migration",
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "asset_name": "samples/local/code/JavaWeak.java:1",
+      "status": "verified",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "Control verified. code.quantum_vulnerable=False",
+      "remediation": "Record this call in the cryptographic inventory and plan migration to ML-DSA or SLH-DSA where signatures are required.",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 204"
+      ],
+      "plain": "Source or config uses RSA or ECDSA, which will need a post-quantum migration plan.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 3 (living CBOM; discovery incl. source code)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "CERT-In",
+          "source": "certin_bom",
+          "clause": "Sec 8.4.1.3-8.4.1.4 (CBOM incl. algorithms, protocols)",
+          "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+          "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory incl. application code, libraries)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-002|code:samples/local/code/JavaWeak.java:1:DES"
+    },
+    {
+      "check_id": "KQ-AGI-001",
+      "title": "Source does not hardcode a cryptographic algorithm",
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "asset_name": "samples/local/code/JavaWeak.java:1",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change. Observed: code.hardcoded_algorithm=True",
+      "remediation": "Move algorithm choice into configuration or a crypto provider that can be updated without rewriting callers.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory of algorithms fixed in application code)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5 (crypto-agility)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-001|code:samples/local/code/JavaWeak.java:1:DES"
+    },
+    {
+      "check_id": "KQ-AGI-002",
+      "title": "Source does not pin a certificate or public key",
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "asset_name": "samples/local/code/JavaWeak.java:1",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Prefer normal trust validation, or keep pins in configuration with a documented rotation path.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config pins a certificate or public key, so a replacement certificate may be rejected until the pin changes.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Crypto agility; pinned trust material is harder to replace",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-002|code:samples/local/code/JavaWeak.java:1:DES"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "asset_name": "samples/local/code/JavaWeak.java:1",
+      "status": "verified",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|code:samples/local/code/JavaWeak.java:1:DES"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+      "asset_name": "samples/local/code/JavaWeak.java:1",
+      "status": "verified",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|code:samples/local/code/JavaWeak.java:1:DES"
+    },
+    {
+      "check_id": "KQ-CODE-001",
+      "title": "Source does not hardcode a broken algorithm",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "asset_name": "samples/local/code/WeakCrypto.java:6",
+      "status": "failed",
+      "severity": "high",
+      "category": "weak-today",
+      "reason": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS. Observed: code.weak_today=True",
+      "remediation": "Replace the algorithm and confirm the call is not used for security.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "Disallowed algorithms",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-001|code:samples/local/code/WeakCrypto.java:6:MD5"
+    },
+    {
+      "check_id": "KQ-CODE-002",
+      "title": "Source crypto usage is inventoried for quantum migration",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "asset_name": "samples/local/code/WeakCrypto.java:6",
+      "status": "verified",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "Control verified. code.quantum_vulnerable=False",
+      "remediation": "Record this call in the cryptographic inventory and plan migration to ML-DSA or SLH-DSA where signatures are required.",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 204"
+      ],
+      "plain": "Source or config uses RSA or ECDSA, which will need a post-quantum migration plan.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 3 (living CBOM; discovery incl. source code)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "CERT-In",
+          "source": "certin_bom",
+          "clause": "Sec 8.4.1.3-8.4.1.4 (CBOM incl. algorithms, protocols)",
+          "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+          "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory incl. application code, libraries)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-002|code:samples/local/code/WeakCrypto.java:6:MD5"
+    },
+    {
+      "check_id": "KQ-AGI-001",
+      "title": "Source does not hardcode a cryptographic algorithm",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "asset_name": "samples/local/code/WeakCrypto.java:6",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change. Observed: code.hardcoded_algorithm=True",
+      "remediation": "Move algorithm choice into configuration or a crypto provider that can be updated without rewriting callers.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory of algorithms fixed in application code)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5 (crypto-agility)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-001|code:samples/local/code/WeakCrypto.java:6:MD5"
+    },
+    {
+      "check_id": "KQ-AGI-002",
+      "title": "Source does not pin a certificate or public key",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "asset_name": "samples/local/code/WeakCrypto.java:6",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Prefer normal trust validation, or keep pins in configuration with a documented rotation path.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config pins a certificate or public key, so a replacement certificate may be rejected until the pin changes.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Crypto agility; pinned trust material is harder to replace",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-002|code:samples/local/code/WeakCrypto.java:6:MD5"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "asset_name": "samples/local/code/WeakCrypto.java:6",
+      "status": "verified",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|code:samples/local/code/WeakCrypto.java:6:MD5"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+      "asset_name": "samples/local/code/WeakCrypto.java:6",
+      "status": "verified",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|code:samples/local/code/WeakCrypto.java:6:MD5"
+    },
+    {
+      "check_id": "KQ-CODE-001",
+      "title": "Source does not hardcode a broken algorithm",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "asset_name": "samples/local/code/WeakCrypto.java:7",
+      "status": "failed",
+      "severity": "high",
+      "category": "weak-today",
+      "reason": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS. Observed: code.weak_today=True",
+      "remediation": "Replace the algorithm and confirm the call is not used for security.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "Disallowed algorithms",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-001|code:samples/local/code/WeakCrypto.java:7:SHA-1"
+    },
+    {
+      "check_id": "KQ-CODE-002",
+      "title": "Source crypto usage is inventoried for quantum migration",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "asset_name": "samples/local/code/WeakCrypto.java:7",
+      "status": "verified",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "Control verified. code.quantum_vulnerable=False",
+      "remediation": "Record this call in the cryptographic inventory and plan migration to ML-DSA or SLH-DSA where signatures are required.",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 204"
+      ],
+      "plain": "Source or config uses RSA or ECDSA, which will need a post-quantum migration plan.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 3 (living CBOM; discovery incl. source code)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "CERT-In",
+          "source": "certin_bom",
+          "clause": "Sec 8.4.1.3-8.4.1.4 (CBOM incl. algorithms, protocols)",
+          "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+          "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory incl. application code, libraries)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-002|code:samples/local/code/WeakCrypto.java:7:SHA-1"
+    },
+    {
+      "check_id": "KQ-AGI-001",
+      "title": "Source does not hardcode a cryptographic algorithm",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "asset_name": "samples/local/code/WeakCrypto.java:7",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change. Observed: code.hardcoded_algorithm=True",
+      "remediation": "Move algorithm choice into configuration or a crypto provider that can be updated without rewriting callers.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory of algorithms fixed in application code)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5 (crypto-agility)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-001|code:samples/local/code/WeakCrypto.java:7:SHA-1"
+    },
+    {
+      "check_id": "KQ-AGI-002",
+      "title": "Source does not pin a certificate or public key",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "asset_name": "samples/local/code/WeakCrypto.java:7",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Prefer normal trust validation, or keep pins in configuration with a documented rotation path.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config pins a certificate or public key, so a replacement certificate may be rejected until the pin changes.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Crypto agility; pinned trust material is harder to replace",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-002|code:samples/local/code/WeakCrypto.java:7:SHA-1"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "asset_name": "samples/local/code/WeakCrypto.java:7",
+      "status": "verified",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|code:samples/local/code/WeakCrypto.java:7:SHA-1"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+      "asset_name": "samples/local/code/WeakCrypto.java:7",
+      "status": "verified",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|code:samples/local/code/WeakCrypto.java:7:SHA-1"
+    },
+    {
+      "check_id": "KQ-CODE-001",
+      "title": "Source does not hardcode a broken algorithm",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "asset_name": "samples/local/code/WeakCrypto.java:8",
+      "status": "verified",
+      "severity": "high",
+      "category": "weak-today",
+      "reason": "Control verified. code.weak_today=False",
+      "remediation": "Replace the algorithm and confirm the call is not used for security.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "Source or config mentions a broken algorithm such as MD5, SHA-1, RC4, or legacy TLS.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "Disallowed algorithms",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-001|code:samples/local/code/WeakCrypto.java:8:RSA"
+    },
+    {
+      "check_id": "KQ-CODE-002",
+      "title": "Source crypto usage is inventoried for quantum migration",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "asset_name": "samples/local/code/WeakCrypto.java:8",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "Source or config uses RSA or ECDSA, which will need a post-quantum migration plan. Observed: code.quantum_vulnerable=True",
+      "remediation": "Record this call in the cryptographic inventory and plan migration to ML-DSA or SLH-DSA where signatures are required.",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 204"
+      ],
+      "plain": "Source or config uses RSA or ECDSA, which will need a post-quantum migration plan.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 3 (living CBOM; discovery incl. source code)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "CERT-In",
+          "source": "certin_bom",
+          "clause": "Sec 8.4.1.3-8.4.1.4 (CBOM incl. algorithms, protocols)",
+          "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+          "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory incl. application code, libraries)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-CODE-002|code:samples/local/code/WeakCrypto.java:8:RSA"
+    },
+    {
+      "check_id": "KQ-AGI-001",
+      "title": "Source does not hardcode a cryptographic algorithm",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "asset_name": "samples/local/code/WeakCrypto.java:8",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change. Observed: code.hardcoded_algorithm=True",
+      "remediation": "Move algorithm choice into configuration or a crypto provider that can be updated without rewriting callers.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config names a cryptographic algorithm directly, so changing it later needs a code change.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 (inventory of algorithms fixed in application code)",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5 (crypto-agility)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-001|code:samples/local/code/WeakCrypto.java:8:RSA"
+    },
+    {
+      "check_id": "KQ-AGI-002",
+      "title": "Source does not pin a certificate or public key",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "asset_name": "samples/local/code/WeakCrypto.java:8",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Prefer normal trust validation, or keep pins in configuration with a documented rotation path.",
+      "standards": [
+        "NIST CSWP 39",
+        "RBI Q-SAFE Rec 5"
+      ],
+      "plain": "Source or config pins a certificate or public key, so a replacement certificate may be rejected until the pin changes.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Crypto agility; pinned trust material is harder to replace",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-002|code:samples/local/code/WeakCrypto.java:8:RSA"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "asset_name": "samples/local/code/WeakCrypto.java:8",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|code:samples/local/code/WeakCrypto.java:8:RSA"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+      "asset_name": "samples/local/code/WeakCrypto.java:8",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|code:samples/local/code/WeakCrypto.java:8:RSA"
+    },
+    {
+      "check_id": "KQ-TLS-010",
+      "title": "Certificate signature is not SHA-1 or MD5",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.sig_hash='sha256'",
+      "remediation": "Reissue the certificate with a SHA-256 or stronger signature.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The certificate is signed with SHA-1 or MD5, which are broken for signatures.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-010|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-TLS-011",
+      "title": "RSA certificate key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "The RSA key is shorter than 2048 bits and can be attacked with current computers. Observed: cert.key_bits=1024",
+      "remediation": "Replace RSA keys shorter than 2048 bits immediately.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The RSA key is shorter than 2048 bits and can be attacked with current computers.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-011|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-TLS-014",
+      "title": "Certificate public key is quantum-vulnerable",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'",
+      "remediation": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem.",
+      "standards": [
+        "NIST FIPS 204",
+        "NIST FIPS 205",
+        "NIST IR 8547"
+      ],
+      "plain": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-014|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-FILE-001",
+      "title": "Private key file is encrypted or not world-readable",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "skipped",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Required evidence was not available.",
+      "remediation": "Encrypt the key, restrict file permissions, and move it into a managed key store.",
+      "standards": [
+        "Internal control"
+      ],
+      "plain": "A private key is stored unencrypted and can be read by other users on the machine.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (key and certificate lifecycle management)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-001|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-FILE-002",
+      "title": "Stored RSA key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "A stored RSA key is shorter than 2048 bits. Observed: cert.key_bits=1024",
+      "remediation": "Replace short RSA keys and revoke certificates that use them.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "A stored RSA key is shorter than 2048 bits.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-002|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-AGI-007",
+      "title": "Certificate lifetime is one year or less",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement. Observed: cert.validity_days=400",
+      "remediation": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.",
+      "standards": [
+        "CCA Office Order 8 December 2026",
+        "NIST CSWP 39"
+      ],
+      "plain": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.5 fresh DSCs max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Shorter lifetimes make algorithm replacement practical",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-007|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-DL-in-cca-dsc-2027",
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "verified",
+      "severity": "high",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096 or P-384 where the Indian DSC rules apply, and track expiry of certificates issued before the cutoff.",
+      "standards": [
+        "CCA Office Order 8 December 2026"
+      ],
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "deadline_date": "2027-01-01",
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-in-cca-dsc-2027|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "file:samples/local/certs/rsa1024.crt",
+      "asset_name": "samples/local/certs/rsa1024.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|file:samples/local/certs/rsa1024.crt"
+    },
+    {
+      "check_id": "KQ-TLS-010",
+      "title": "Certificate signature is not SHA-1 or MD5",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "skipped",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Required evidence was not available.",
+      "remediation": "Reissue the certificate with a SHA-256 or stronger signature.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The certificate is signed with SHA-1 or MD5, which are broken for signatures.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-010|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-TLS-011",
+      "title": "RSA certificate key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "The RSA key is shorter than 2048 bits and can be attacked with current computers. Observed: cert.key_bits=1024",
+      "remediation": "Replace RSA keys shorter than 2048 bits immediately.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The RSA key is shorter than 2048 bits and can be attacked with current computers.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-011|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-TLS-014",
+      "title": "Certificate public key is quantum-vulnerable",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'",
+      "remediation": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem.",
+      "standards": [
+        "NIST FIPS 204",
+        "NIST FIPS 205",
+        "NIST IR 8547"
+      ],
+      "plain": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-014|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-FILE-001",
+      "title": "Private key file is encrypted or not world-readable",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "A private key is stored unencrypted and can be read by other users on the machine. Observed: See the check condition and the asset facts.",
+      "remediation": "Encrypt the key, restrict file permissions, and move it into a managed key store.",
+      "standards": [
+        "Internal control"
+      ],
+      "plain": "A private key is stored unencrypted and can be read by other users on the machine.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (key and certificate lifecycle management)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-001|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-FILE-002",
+      "title": "Stored RSA key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "A stored RSA key is shorter than 2048 bits. Observed: cert.key_bits=1024",
+      "remediation": "Replace short RSA keys and revoke certificates that use them.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "A stored RSA key is shorter than 2048 bits.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-002|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-AGI-007",
+      "title": "Certificate lifetime is one year or less",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.",
+      "standards": [
+        "CCA Office Order 8 December 2026",
+        "NIST CSWP 39"
+      ],
+      "plain": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.5 fresh DSCs max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Shorter lifetimes make algorithm replacement practical",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-007|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-DL-in-cca-dsc-2027",
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "verified",
+      "severity": "high",
+      "category": "deadline",
+      "reason": "Control verified. See the check condition and the asset facts.",
+      "remediation": "Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096 or P-384 where the Indian DSC rules apply, and track expiry of certificates issued before the cutoff.",
+      "standards": [
+        "CCA Office Order 8 December 2026"
+      ],
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "deadline_date": "2027-01-01",
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-in-cca-dsc-2027|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "file:samples/local/certs/rsa1024.key",
+      "asset_name": "samples/local/certs/rsa1024.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|file:samples/local/certs/rsa1024.key"
+    },
+    {
+      "check_id": "KQ-TLS-010",
+      "title": "Certificate signature is not SHA-1 or MD5",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.sig_hash='sha256'",
+      "remediation": "Reissue the certificate with a SHA-256 or stronger signature.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The certificate is signed with SHA-1 or MD5, which are broken for signatures.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-010|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-TLS-011",
+      "title": "RSA certificate key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace RSA keys shorter than 2048 bits immediately.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The RSA key is shorter than 2048 bits and can be attacked with current computers.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-011|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-TLS-014",
+      "title": "Certificate public key is quantum-vulnerable",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'",
+      "remediation": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem.",
+      "standards": [
+        "NIST FIPS 204",
+        "NIST FIPS 205",
+        "NIST IR 8547"
+      ],
+      "plain": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-014|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-FILE-001",
+      "title": "Private key file is encrypted or not world-readable",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "skipped",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Required evidence was not available.",
+      "remediation": "Encrypt the key, restrict file permissions, and move it into a managed key store.",
+      "standards": [
+        "Internal control"
+      ],
+      "plain": "A private key is stored unencrypted and can be read by other users on the machine.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (key and certificate lifecycle management)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-001|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-FILE-002",
+      "title": "Stored RSA key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace short RSA keys and revoke certificates that use them.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "A stored RSA key is shorter than 2048 bits.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-002|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-AGI-007",
+      "title": "Certificate lifetime is one year or less",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement. Observed: cert.validity_days=400",
+      "remediation": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.",
+      "standards": [
+        "CCA Office Order 8 December 2026",
+        "NIST CSWP 39"
+      ],
+      "plain": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.5 fresh DSCs max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Shorter lifetimes make algorithm replacement practical",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-007|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-DL-in-cca-dsc-2027",
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "failed",
+      "severity": "high",
+      "category": "deadline",
+      "reason": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry. Observed: See the check condition and the asset facts.",
+      "remediation": "Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096 or P-384 where the Indian DSC rules apply, and track expiry of certificates issued before the cutoff.",
+      "standards": [
+        "CCA Office Order 8 December 2026"
+      ],
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "deadline_date": "2027-01-01",
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-in-cca-dsc-2027|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "file:samples/local/certs/rsa2048.crt",
+      "asset_name": "samples/local/certs/rsa2048.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|file:samples/local/certs/rsa2048.crt"
+    },
+    {
+      "check_id": "KQ-TLS-010",
+      "title": "Certificate signature is not SHA-1 or MD5",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "skipped",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Required evidence was not available.",
+      "remediation": "Reissue the certificate with a SHA-256 or stronger signature.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The certificate is signed with SHA-1 or MD5, which are broken for signatures.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-010|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-TLS-011",
+      "title": "RSA certificate key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace RSA keys shorter than 2048 bits immediately.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The RSA key is shorter than 2048 bits and can be attacked with current computers.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-011|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-TLS-014",
+      "title": "Certificate public key is quantum-vulnerable",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'",
+      "remediation": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem.",
+      "standards": [
+        "NIST FIPS 204",
+        "NIST FIPS 205",
+        "NIST IR 8547"
+      ],
+      "plain": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-014|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-FILE-001",
+      "title": "Private key file is encrypted or not world-readable",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "A private key is stored unencrypted and can be read by other users on the machine. Observed: See the check condition and the asset facts.",
+      "remediation": "Encrypt the key, restrict file permissions, and move it into a managed key store.",
+      "standards": [
+        "Internal control"
+      ],
+      "plain": "A private key is stored unencrypted and can be read by other users on the machine.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (key and certificate lifecycle management)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-001|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-FILE-002",
+      "title": "Stored RSA key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace short RSA keys and revoke certificates that use them.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "A stored RSA key is shorter than 2048 bits.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-002|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-AGI-007",
+      "title": "Certificate lifetime is one year or less",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.",
+      "standards": [
+        "CCA Office Order 8 December 2026",
+        "NIST CSWP 39"
+      ],
+      "plain": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.5 fresh DSCs max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Shorter lifetimes make algorithm replacement practical",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-007|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-DL-in-cca-dsc-2027",
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "failed",
+      "severity": "high",
+      "category": "deadline",
+      "reason": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry. Observed: See the check condition and the asset facts.",
+      "remediation": "Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096 or P-384 where the Indian DSC rules apply, and track expiry of certificates issued before the cutoff.",
+      "standards": [
+        "CCA Office Order 8 December 2026"
+      ],
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "deadline_date": "2027-01-01",
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-in-cca-dsc-2027|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "file:samples/local/certs/rsa2048.key",
+      "asset_name": "samples/local/certs/rsa2048.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|file:samples/local/certs/rsa2048.key"
+    },
+    {
+      "check_id": "KQ-TLS-010",
+      "title": "Certificate signature is not SHA-1 or MD5",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "The certificate is signed with SHA-1 or MD5, which are broken for signatures. Observed: cert.sig_hash='sha1'",
+      "remediation": "Reissue the certificate with a SHA-256 or stronger signature.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The certificate is signed with SHA-1 or MD5, which are broken for signatures.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-010|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-TLS-011",
+      "title": "RSA certificate key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace RSA keys shorter than 2048 bits immediately.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The RSA key is shorter than 2048 bits and can be attacked with current computers.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-011|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-TLS-014",
+      "title": "Certificate public key is quantum-vulnerable",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'",
+      "remediation": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem.",
+      "standards": [
+        "NIST FIPS 204",
+        "NIST FIPS 205",
+        "NIST IR 8547"
+      ],
+      "plain": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-014|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-FILE-001",
+      "title": "Private key file is encrypted or not world-readable",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "skipped",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Required evidence was not available.",
+      "remediation": "Encrypt the key, restrict file permissions, and move it into a managed key store.",
+      "standards": [
+        "Internal control"
+      ],
+      "plain": "A private key is stored unencrypted and can be read by other users on the machine.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (key and certificate lifecycle management)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-001|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-FILE-002",
+      "title": "Stored RSA key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace short RSA keys and revoke certificates that use them.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "A stored RSA key is shorter than 2048 bits.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-002|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-AGI-007",
+      "title": "Certificate lifetime is one year or less",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement. Observed: cert.validity_days=400",
+      "remediation": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.",
+      "standards": [
+        "CCA Office Order 8 December 2026",
+        "NIST CSWP 39"
+      ],
+      "plain": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.5 fresh DSCs max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Shorter lifetimes make algorithm replacement practical",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-007|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-DL-in-cca-dsc-2027",
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "failed",
+      "severity": "high",
+      "category": "deadline",
+      "reason": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry. Observed: See the check condition and the asset facts.",
+      "remediation": "Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096 or P-384 where the Indian DSC rules apply, and track expiry of certificates issued before the cutoff.",
+      "standards": [
+        "CCA Office Order 8 December 2026"
+      ],
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "deadline_date": "2027-01-01",
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-in-cca-dsc-2027|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "file:samples/local/certs/sha1.crt",
+      "asset_name": "samples/local/certs/sha1.crt",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|file:samples/local/certs/sha1.crt"
+    },
+    {
+      "check_id": "KQ-TLS-010",
+      "title": "Certificate signature is not SHA-1 or MD5",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "skipped",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Required evidence was not available.",
+      "remediation": "Reissue the certificate with a SHA-256 or stronger signature.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The certificate is signed with SHA-1 or MD5, which are broken for signatures.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-010|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-TLS-011",
+      "title": "RSA certificate key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace RSA keys shorter than 2048 bits immediately.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "The RSA key is shorter than 2048 bits and can be attacked with current computers.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Para 24",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-011|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-TLS-014",
+      "title": "Certificate public key is quantum-vulnerable",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "quantum-risk",
+      "reason": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break. Observed: cert.key_type='RSA'",
+      "remediation": "Track this certificate for signature migration. Hybrid key exchange reduces harvest-now risk first; certificate signatures move later with the CA ecosystem.",
+      "standards": [
+        "NIST FIPS 204",
+        "NIST FIPS 205",
+        "NIST IR 8547"
+      ],
+      "plain": "The certificate uses RSA or elliptic-curve cryptography, which a future quantum computer can break.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-TLS-014|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-FILE-001",
+      "title": "Private key file is encrypted or not world-readable",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "failed",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "A private key is stored unencrypted and can be read by other users on the machine. Observed: See the check condition and the asset facts.",
+      "remediation": "Encrypt the key, restrict file permissions, and move it into a managed key store.",
+      "standards": [
+        "Internal control"
+      ],
+      "plain": "A private key is stored unencrypted and can be read by other users on the machine.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_dpsc_2026",
+          "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+          "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (key and certificate lifecycle management)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-001|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-FILE-002",
+      "title": "Stored RSA key is at least 2048 bits",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "verified",
+      "severity": "critical",
+      "category": "weak-today",
+      "reason": "Control verified. cert.key_bits=2048",
+      "remediation": "Replace short RSA keys and revoke certificates that use them.",
+      "standards": [
+        "NIST SP 800-131A"
+      ],
+      "plain": "A stored RSA key is shorter than 2048 bits.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_sp_800_131a_r2",
+          "clause": "RSA modulus >= 2048 bits",
+          "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+          "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_cb_cyber_2026",
+          "clause": "Para 140",
+          "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+          "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-FILE-002|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-AGI-007",
+      "title": "Certificate lifetime is one year or less",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "skipped",
+      "severity": "medium",
+      "category": "agility",
+      "reason": "Required evidence was not available.",
+      "remediation": "Issue shorter-lived certificates so a future algorithm change can ride the normal renewal cycle.",
+      "standards": [
+        "CCA Office Order 8 December 2026",
+        "NIST CSWP 39"
+      ],
+      "plain": "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.5 fresh DSCs max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Shorter lifetimes make algorithm replacement practical",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-AGI-007|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-DL-in-cca-dsc-2027",
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "failed",
+      "severity": "high",
+      "category": "deadline",
+      "reason": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry. Observed: See the check condition and the asset facts.",
+      "remediation": "Inventory RSA-2048 and P-256 signature certificates. Plan reissue on RSA-4096 or P-384 where the Indian DSC rules apply, and track expiry of certificates issued before the cutoff.",
+      "standards": [
+        "CCA Office Order 8 December 2026"
+      ],
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "deadline_date": "2027-01-01",
+      "references": [
+        {
+          "framework": "CCA",
+          "source": "cca_order",
+          "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+          "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+          "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+          "status": "binding",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-in-cca-dsc-2027|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-deprecate",
+      "title": "NIST IR 8547 deprecates quantum-vulnerable public-key cryptography after 2030",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030. Observed: See the check condition and the asset facts.",
+      "remediation": "Build the migration plan now. Prefer hybrid ML-KEM key exchange (FIPS 203) for traffic that must stay confidential, and track signature migration to ML-DSA or SLH-DSA (FIPS 204 and FIPS 205).",
+      "standards": [
+        "NIST IR 8547",
+        "NIST FIPS 203",
+        "NIST FIPS 204",
+        "NIST FIPS 205"
+      ],
+      "plain": "NIST's final schedule deprecates RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2030.",
+      "deadline_date": "2031-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, deprecated after 2030",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        },
+        {
+          "framework": "DST",
+          "source": "dst_roadmap",
+          "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+          "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+          "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-deprecate|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "KQ-DL-nist-ir8547-disallow",
+      "title": "NIST IR 8547 disallows quantum-vulnerable public-key cryptography after 2035",
+      "asset_id": "file:samples/local/certs/sha1.key",
+      "asset_name": "samples/local/certs/sha1.key",
+      "status": "failed",
+      "severity": "medium",
+      "category": "deadline",
+      "reason": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035. Observed: See the check condition and the asset facts.",
+      "remediation": "Finish replacement of quantum-vulnerable public-key algorithms before the disallowance date in the deadlines file.",
+      "standards": [
+        "NIST IR 8547"
+      ],
+      "plain": "NIST's final schedule disallows RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV after 2035.",
+      "deadline_date": "2036-01-01",
+      "references": [
+        {
+          "framework": "NIST",
+          "source": "nist_ir_8547",
+          "clause": "Tables 2 and 4, disallowed after 2035",
+          "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "status": "planning",
+          "strength": "direct"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "KQ-DL-nist-ir8547-disallow|file:samples/local/certs/sha1.key"
+    },
+    {
+      "check_id": "CBOM-OUTPUT",
+      "title": "Cryptographic inventory was produced",
+      "asset_id": "inventory:scan",
+      "asset_name": "scan inventory",
+      "status": "verified",
+      "severity": "info",
+      "category": "inventory",
+      "reason": "Control verified. inventory.cbom=True",
+      "remediation": "Re-run the scan and keep cbom.json and cbom-certin.csv with the report.",
+      "standards": [
+        "RBI Q-SAFE Rec 3",
+        "CERT-In CBOM guidelines"
+      ],
+      "plain": "The scan did not produce a cryptographic inventory.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 3; Annex III CBOM template Domains A-E",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "CERT-In",
+          "source": "certin_bom",
+          "clause": "Table 9 minimum cryptographic asset elements; 8.4.1.5 SPDX/CycloneDX",
+          "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+          "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+          "status": "advisory",
+          "strength": "direct"
+        },
+        {
+          "framework": "NIST",
+          "source": "nist_cswp_39",
+          "clause": "Sec 5 inventory incl. algorithms and key lengths",
+          "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+          "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "CBOM-OUTPUT|inventory:scan"
+    },
+    {
+      "check_id": "HISTORY-DIFF",
+      "title": "Run history is available for baseline comparison",
+      "asset_id": "inventory:scan",
+      "asset_name": "scan inventory",
+      "status": "verified",
+      "severity": "info",
+      "category": "inventory",
+      "reason": "Control verified. history.enabled=True",
+      "remediation": "Keep the local history database and re-run with --baseline latest.",
+      "standards": [
+        "RBI Q-SAFE Rec 3",
+        "RBI Q-SAFE Rec 16"
+      ],
+      "plain": "Local run history was not recorded, so this scan cannot be compared with a baseline.",
+      "deadline_date": null,
+      "references": [
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 3 (continuously updated inventory); Rec 16 (readiness index, periodic self-assessment)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "CERT-In",
+          "source": "certin_bom",
+          "clause": "8.4.1.10 periodic audits; 8.4.1.13 updates on change",
+          "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+          "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+          "status": "advisory",
+          "strength": "supporting"
+        },
+        {
+          "framework": "RBI",
+          "source": "rbi_qsafe",
+          "clause": "Rec 5 (crypto-agility; automation)",
+          "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+          "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+          "status": "advisory",
+          "strength": "supporting"
+        }
+      ],
+      "mapping_note": "",
+      "fingerprint": "HISTORY-DIFF|inventory:scan"
+    }
+  ],
+  "deadlines_soon": [
+    {
+      "id": "in-cca-dsc-2027",
+      "date": "2027-01-01",
+      "days_remaining": 12,
+      "title": "Indian CAs stop issuing new RSA-2048 and P-256 digital signature certificates",
+      "plain": "From 1 January 2027, licensed Indian certifying authorities stop issuing new digital signature certificates that use RSA-2048 or P-256 keys. New certificates move to RSA-4096 or P-384, and a fresh certificate is valid for at most one year. Certificates already issued keep working until expiry.",
+      "severity": "high",
+      "source": "CCA Office Order, 8 December 2026, File No. E-3186222/1366/2026-27",
+      "assets": [
+        "samples/local/certs/rsa2048.crt",
+        "samples/local/certs/rsa2048.key",
+        "samples/local/certs/sha1.crt",
+        "samples/local/certs/sha1.key"
+      ],
+      "asset_count": 4
+    },
+    {
+      "id": "apple-p256-ca-sign-2027",
+      "date": "2027-01-15",
+      "days_remaining": 26,
+      "title": "Apple program CAs must stop signing subscriber certificates with P-256",
+      "plain": "From 15 January 2027, certificate authorities trusted by Apple must stop signing new website certificates with a P-256 CA key.",
+      "severity": "high",
+      "source": "Apple Root Program Policy version 2.1, effective 10 December 2026, section 1.7.1",
+      "assets": [],
+      "asset_count": 0
+    },
+    {
+      "id": "windows-p256-root-2027",
+      "date": "2027-02-23",
+      "days_remaining": 65,
+      "title": "Windows removes trust in ECDSA P-256 root certificates",
+      "plain": "On 23 February 2027, Windows stops trusting root certificates that use a P-256 key. A site whose chain ends at such a root can fail on Windows.",
+      "severity": "critical",
+      "source": "Microsoft Trusted Root Program announcement, 4 December 2026",
+      "assets": [],
+      "asset_count": 0
+    },
+    {
+      "id": "browsers-p256-ca-2027",
+      "date": "2027-03-15",
+      "days_remaining": 85,
+      "title": "Chrome, Edge, Apple, and Firefox stop trusting P-256 CA keys",
+      "plain": "On 15 March 2027, Chrome, Edge, Safari, and Firefox stop trusting public certificate chains when the issuing authority or root uses a P-256 key. Visitors can see a full-page warning even if the website certificate is otherwise valid.",
+      "severity": "critical",
+      "source": "Chrome Root Program update of 3 December 2026; Microsoft Edge 15 March 2027; Apple Root Program Policy 2.1; Mozilla dev-security-policy, 10 December 2026\n",
+      "assets": [],
+      "asset_count": 0
+    }
+  ],
+  "planning_milestones": [
+    {
+      "id": "dst-foundations-2027",
+      "date": "2027-12-31",
+      "milestone": true,
+      "title": "DST roadmap, foundations for banking and other critical sectors",
+      "severity": "medium",
+      "category": "deadline",
+      "status": "advisory",
+      "source": "DST, Report on Quantum-Safe Ecosystem in India, May 2026",
+      "source_url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+      "scope": "Advisory milestone for Critical Information Infrastructure, including banking. Foundations: governance, cryptographic inventory, and early pilots by 31 December 2027.\n",
+      "plain": "The national roadmap asks banks and other critical sectors to finish the foundations of quantum readiness, including an inventory, by the end of 2027.\n",
+      "applies_to": [],
+      "match": {
+        "fact": "inventory.cbom",
+        "equals": true
+      },
+      "standards": [
+        "DST quantum-safe roadmap"
+      ],
+      "remediation": "Complete governance, inventory, and pilot planning.",
+      "days_remaining": 376
+    },
+    {
+      "id": "rbi-qsafe-inventory-2027",
+      "date": "2027-12-31",
+      "milestone": true,
+      "title": "RBI Q-SAFE Recommendation 3, baseline inventory of critical systems",
+      "severity": "medium",
+      "category": "deadline",
+      "status": "advisory",
+      "source": "RBI Q-SAFE Committee Report, 9 December 2026, under consultation",
+      "source_url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+      "scope": "Advisory. The committee report recommends a baseline cryptographic inventory of critical systems by 31 December 2027. The report is under consultation and is not itself a binding direction.\n",
+      "plain": "The RBI committee report recommends that banks finish a baseline inventory of critical systems by 31 December 2027. This is a recommendation under consultation.\n",
+      "applies_to": [],
+      "match": {
+        "fact": "inventory.cbom",
+        "equals": true
+      },
+      "standards": [
+        "RBI Q-SAFE Rec 3"
+      ],
+      "remediation": "Build and maintain the cryptographic inventory for critical systems.",
+      "days_remaining": 376
+    },
+    {
+      "id": "dst-high-priority-2028",
+      "date": "2028-12-31",
+      "milestone": true,
+      "title": "DST roadmap, high-priority migration for banking and other critical sectors",
+      "severity": "medium",
+      "category": "deadline",
+      "status": "advisory",
+      "source": "DST, Report on Quantum-Safe Ecosystem in India, May 2026",
+      "source_url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+      "scope": "Advisory. High-priority systems in critical sectors migrate by 31 December 2028.",
+      "plain": "The national roadmap asks banks and other critical sectors to migrate high-priority systems by the end of 2028.\n",
+      "applies_to": [],
+      "match": {
+        "fact": "inventory.cbom",
+        "equals": true
+      },
+      "standards": [
+        "DST quantum-safe roadmap"
+      ],
+      "remediation": "Migrate high-priority systems and stop new classical-only deployments.",
+      "days_remaining": 742
+    },
+    {
+      "id": "dst-full-adoption-2029",
+      "date": "2029-12-31",
+      "milestone": true,
+      "title": "DST roadmap, full adoption for banking and other critical sectors",
+      "severity": "medium",
+      "category": "deadline",
+      "status": "advisory",
+      "source": "DST, Report on Quantum-Safe Ecosystem in India, May 2026",
+      "source_url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+      "scope": "Advisory. Full post-quantum adoption for critical sectors by 31 December 2029.",
+      "plain": "The national roadmap asks banks and other critical sectors to complete quantum-safe adoption by the end of 2029.\n",
+      "applies_to": [],
+      "match": {
+        "fact": "inventory.cbom",
+        "equals": true
+      },
+      "standards": [
+        "DST quantum-safe roadmap"
+      ],
+      "remediation": "Finish migration of remaining systems and keep the inventory current.",
+      "days_remaining": 1107
+    }
+  ],
+  "deadline_notes": [
+    {
+      "id": "nist-ir8547-final",
+      "text": "NIST IR 8547 is final (October 2026). RSA, ECDSA, EdDSA, finite-field and elliptic-curve DH, and MQV are deprecated after 2030 and disallowed after 2035. On 3 December 2026 NIST said a revised timeline may follow. Until a replacement is published, the dates in this file are the final IR 8547 dates.\n"
+    },
+    {
+      "id": "rbi-qsafe-consultation",
+      "text": "The RBI Q-SAFE committee report of 9 December 2026 is under public consultation. Feedback closes 22 December 2026. Its recommendations are advisory until RBI issues a binding direction.\n"
+    }
+  ],
+  "deadline_verified_on": "2026-12-20",
+  "regulatory_coverage": {
+    "NIST": [
+      {
+        "clause": "Disallowed algorithms",
+        "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+        "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+        "status": "planning",
+        "failed": 3,
+        "verified": 1,
+        "checks": [
+          "KQ-CODE-001"
+        ]
+      },
+      {
+        "clause": "RSA modulus >= 2048 bits",
+        "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+        "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+        "status": "planning",
+        "failed": 2,
+        "verified": 4,
+        "checks": [
+          "KQ-FILE-002"
+        ]
+      },
+      {
+        "clause": "RSA modulus >= 2048 bits for >= 112-bit strength",
+        "title": "SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths",
+        "url": "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final",
+        "status": "planning",
+        "failed": 2,
+        "verified": 4,
+        "checks": [
+          "KQ-TLS-011"
+        ]
+      },
+      {
+        "clause": "Sec 5 (inventory incl. application code, libraries)",
+        "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+        "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+        "status": "advisory",
+        "failed": 1,
+        "verified": 3,
+        "checks": [
+          "KQ-CODE-002"
+        ]
+      },
+      {
+        "clause": "Sec 5 (inventory of algorithms fixed in application code)",
+        "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+        "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+        "status": "advisory",
+        "failed": 4,
+        "verified": 0,
+        "checks": [
+          "KQ-AGI-001"
+        ]
+      },
+      {
+        "clause": "Sec 5 inventory incl. algorithms and key lengths",
+        "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+        "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+        "status": "advisory",
+        "failed": 0,
+        "verified": 1,
+        "checks": [
+          "CBOM-OUTPUT"
+        ]
+      },
+      {
+        "clause": "Shorter lifetimes make algorithm replacement practical",
+        "title": "CSWP 39upd1, Considerations for Achieving Crypto Agility",
+        "url": "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final",
+        "status": "advisory",
+        "failed": 3,
+        "verified": 0,
+        "checks": [
+          "KQ-AGI-007"
+        ]
+      },
+      {
+        "clause": "Table 2 (RSA/ECDSA/EdDSA deprecated after 2030, disallowed after 2035)",
+        "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+        "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+        "status": "planning",
+        "failed": 6,
+        "verified": 0,
+        "checks": [
+          "KQ-TLS-014"
+        ]
+      },
+      {
+        "clause": "Table 8 note 4 (SHA-1 deprecated; disallowed for FIPS-validated modules after 2030)",
+        "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+        "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+        "status": "planning",
+        "failed": 1,
+        "verified": 2,
+        "checks": [
+          "KQ-TLS-010"
+        ]
+      },
+      {
+        "clause": "Tables 2 and 4, deprecated after 2030",
+        "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+        "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+        "status": "planning",
+        "failed": 7,
+        "verified": 3,
+        "checks": [
+          "KQ-DL-nist-ir8547-deprecate"
+        ]
+      },
+      {
+        "clause": "Tables 2 and 4, disallowed after 2035",
+        "title": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final)",
+        "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+        "status": "planning",
+        "failed": 7,
+        "verified": 3,
+        "checks": [
+          "KQ-DL-nist-ir8547-disallow"
+        ]
+      }
+    ],
+    "RBI": [
+      {
+        "clause": "Annex III Domain D (Quantum Vulnerability Status)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 6,
+        "verified": 0,
+        "checks": [
+          "KQ-TLS-014"
+        ]
+      },
+      {
+        "clause": "Card/HSM key-management clauses (secure key management for HSMs incl. LMKs)",
+        "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+        "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+        "status": "binding",
+        "failed": 3,
+        "verified": 0,
+        "checks": [
+          "KQ-FILE-001"
+        ]
+      },
+      {
+        "clause": "Para 140",
+        "title": "RBI (Commercial Banks - Cybersecurity, Technology: Risk, Resilience and Assurance Framework) Directions, 2026",
+        "url": "https://rbi.org.in/SCRIPts/BS_ViewMasDirections.aspx?id=13643",
+        "status": "binding",
+        "failed": 8,
+        "verified": 11,
+        "checks": [
+          "KQ-CODE-001",
+          "KQ-FILE-002",
+          "KQ-TLS-010",
+          "KQ-TLS-011"
+        ]
+      },
+      {
+        "clause": "Para 24",
+        "title": "RBI (Commercial Banks - Digital Payment Security Controls) Directions, 2026",
+        "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+        "status": "binding",
+        "failed": 6,
+        "verified": 7,
+        "checks": [
+          "KQ-CODE-001",
+          "KQ-TLS-010",
+          "KQ-TLS-011"
+        ]
+      },
+      {
+        "clause": "Rec 3 (continuously updated inventory); Rec 16 (readiness index, periodic self-assessment)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 0,
+        "verified": 1,
+        "checks": [
+          "HISTORY-DIFF"
+        ]
+      },
+      {
+        "clause": "Rec 3 (living CBOM; discovery incl. source code)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 1,
+        "verified": 3,
+        "checks": [
+          "KQ-CODE-002"
+        ]
+      },
+      {
+        "clause": "Rec 3; Annex III CBOM template Domains A-E",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 0,
+        "verified": 1,
+        "checks": [
+          "CBOM-OUTPUT"
+        ]
+      },
+      {
+        "clause": "Rec 5 (crypto-agility)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 4,
+        "verified": 0,
+        "checks": [
+          "KQ-AGI-001"
+        ]
+      },
+      {
+        "clause": "Rec 5 (crypto-agility; automation)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 0,
+        "verified": 1,
+        "checks": [
+          "HISTORY-DIFF"
+        ]
+      },
+      {
+        "clause": "Rec 6 (certificate lifecycle; long-lived certificates slow replacement)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 3,
+        "verified": 0,
+        "checks": [
+          "KQ-AGI-007"
+        ]
+      },
+      {
+        "clause": "Rec 6 (key and certificate lifecycle management)",
+        "title": "RBI Q-SAFE Committee Report - Framework for a Quantum Secure and Adaptive Financial Ecosystem (SETU)",
+        "url": "https://www.rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1330",
+        "status": "advisory",
+        "failed": 3,
+        "verified": 0,
+        "checks": [
+          "KQ-FILE-001"
+        ]
+      }
+    ],
+    "CERT-In": [
+      {
+        "clause": "8.4.1.10 periodic audits; 8.4.1.13 updates on change",
+        "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+        "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+        "status": "advisory",
+        "failed": 0,
+        "verified": 1,
+        "checks": [
+          "HISTORY-DIFF"
+        ]
+      },
+      {
+        "clause": "Sec 8.4.1.3-8.4.1.4 (CBOM incl. algorithms, protocols)",
+        "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+        "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+        "status": "advisory",
+        "failed": 1,
+        "verified": 3,
+        "checks": [
+          "KQ-CODE-002"
+        ]
+      },
+      {
+        "clause": "Table 9 minimum cryptographic asset elements; 8.4.1.5 SPDX/CycloneDX",
+        "title": "CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM, Version 2.0",
+        "url": "https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf",
+        "status": "advisory",
+        "failed": 0,
+        "verified": 1,
+        "checks": [
+          "CBOM-OUTPUT"
+        ]
+      }
+    ],
+    "DST": [
+      {
+        "clause": "CII full adoption by 2029, ahead of the NIST 2030 deprecation",
+        "title": "DST, Report on Quantum-Safe Ecosystem in India: Roadmap to Quantum Resiliency",
+        "url": "https://www.dst.gov.in/static/uploads/2026/07/dba5f97fa8f4c8db5ef668306548a470.pdf",
+        "status": "advisory",
+        "failed": 7,
+        "verified": 3,
+        "checks": [
+          "KQ-DL-nist-ir8547-deprecate"
+        ]
+      }
+    ],
+    "CCA": [
+      {
+        "clause": "3.2 fresh DSCs; 3.5 max 1-year validity",
+        "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+        "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+        "status": "binding",
+        "failed": 4,
+        "verified": 2,
+        "checks": [
+          "KQ-DL-in-cca-dsc-2027"
+        ]
+      },
+      {
+        "clause": "3.5 fresh DSCs max 1-year validity",
+        "title": "CCA Office Order, Strengthening of Cryptographic Security Parameters for Certifying Authorities and DSCs",
+        "url": "https://www.cca.gov.in/sites/files/pdf/news/CCA_%20Key_Strength.pdf",
+        "status": "binding",
+        "failed": 3,
+        "verified": 0,
+        "checks": [
+          "KQ-AGI-007"
+        ]
+      }
+    ]
+  },
+  "agility": {
+    "notice": "On 2 December 2026, NSA, CISA, and the Office of the National Cyber Director said AI laboratories had disclosed findings that affect some cryptography in use. They assessed that those advances do not present an immediate and widespread threat. This section scores how quickly each asset could change algorithm. It does not claim that any specific algorithm is broken.",
+    "assets": [
+      {
+        "asset_id": "file:samples/local/certs/rsa1024.crt",
+        "asset_name": "samples/local/certs/rsa1024.crt",
+        "kind": "file",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement."
+        ]
+      },
+      {
+        "asset_id": "file:samples/local/certs/rsa2048.crt",
+        "asset_name": "samples/local/certs/rsa2048.crt",
+        "kind": "file",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement."
+        ]
+      },
+      {
+        "asset_id": "file:samples/local/certs/sha1.crt",
+        "asset_name": "samples/local/certs/sha1.crt",
+        "kind": "file",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "The certificate is valid for more than one year, so an algorithm change waits longer for natural replacement."
+        ]
+      },
+      {
+        "asset_id": "code:samples/local/code/JavaWeak.java:1:DES",
+        "asset_name": "samples/local/code/JavaWeak.java:1",
+        "kind": "code",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "Source or config names a cryptographic algorithm directly, so changing it later needs a code change."
+        ]
+      },
+      {
+        "asset_id": "code:samples/local/code/WeakCrypto.java:6:MD5",
+        "asset_name": "samples/local/code/WeakCrypto.java:6",
+        "kind": "code",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "Source or config names a cryptographic algorithm directly, so changing it later needs a code change."
+        ]
+      },
+      {
+        "asset_id": "code:samples/local/code/WeakCrypto.java:7:SHA-1",
+        "asset_name": "samples/local/code/WeakCrypto.java:7",
+        "kind": "code",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "Source or config names a cryptographic algorithm directly, so changing it later needs a code change."
+        ]
+      },
+      {
+        "asset_id": "code:samples/local/code/WeakCrypto.java:8:RSA",
+        "asset_name": "samples/local/code/WeakCrypto.java:8",
+        "kind": "code",
+        "score": 85,
+        "failed": 1,
+        "reasons": [
+          "Source or config names a cryptographic algorithm directly, so changing it later needs a code change."
+        ]
+      },
+      {
+        "asset_id": "file:samples/local/certs/rsa1024.key",
+        "asset_name": "samples/local/certs/rsa1024.key",
+        "kind": "file",
+        "score": 100,
+        "failed": 0,
+        "reasons": []
+      },
+      {
+        "asset_id": "file:samples/local/certs/rsa2048.key",
+        "asset_name": "samples/local/certs/rsa2048.key",
+        "kind": "file",
+        "score": 100,
+        "failed": 0,
+        "reasons": []
+      },
+      {
+        "asset_id": "file:samples/local/certs/sha1.key",
+        "asset_name": "samples/local/certs/sha1.key",
+        "kind": "file",
+        "score": 100,
+        "failed": 0,
+        "reasons": []
+      }
+    ],
+    "average": 90,
+    "slow_assets": 0
+  },
+  "executive": {
+    "readiness": 42,
+    "systems_scanned": 10,
+    "quantum_vulnerable_systems": 7,
+    "certificates_expiring_soon": 0,
+    "direction_breaches": 8,
+    "actions": [
+      "Replace weak or outdated protection on 8 checked items that do not meet the bank directions for strong, current protection.",
+      "List 7 system(s) that still rely on older protection a future quantum computer could break, and start with customer-facing and payment systems.",
+      "By 2027-01-01, 4 system(s) need attention. Indian authorities stop issuing new signature certificates with the older key sizes. Plan replacements at the new required sizes, valid for at most one year.",
+      "Keep the inventory of protection in use current and repeat this review. A baseline inventory of critical systems is recommended by 31 December 2027."
+    ],
+    "quantum_names": [
+      "samples/local/code/WeakCrypto.java:8",
+      "samples/local/certs/rsa1024.crt",
+      "samples/local/certs/rsa1024.key",
+      "samples/local/certs/rsa2048.crt",
+      "samples/local/certs/rsa2048.key",
+      "samples/local/certs/sha1.crt",
+      "samples/local/certs/sha1.key"
+    ],
+    "expiring_names": []
+  },
+  "diff": {
+    "baseline_run_id": null,
+    "new_failures": [],
+    "resolved": [],
+    "new_criticals": []
+  },
+  "run_id": "48414538c25b",
+  "trend": [
+    {
+      "run_id": "0065db146a40",
+      "started_at": "2026-12-20T15:36:41.992166+00:00",
+      "readiness": 42,
+      "weak_today": 52,
+      "quantum_risk": 30,
+      "failed": 43
+    },
+    {
+      "run_id": "48414538c25b",
+      "started_at": "2026-12-20T15:36:54.106252+00:00",
+      "readiness": 42,
+      "weak_today": 52,
+      "quantum_risk": 30,
+      "failed": 43
+    }
+  ]
+}
