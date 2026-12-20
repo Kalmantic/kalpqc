@@ -26,6 +26,8 @@ pub struct ScanOptions {
     pub today: Option<time::Date>,
     /// Original path spellings, parallel to `paths`. Empty means use `paths` as written.
     pub path_spellings: Vec<String>,
+    /// Sandbox container-to-host path pairs. Empty outside a mapped inner scan.
+    pub path_map: Vec<(String, String)>,
 }
 
 /// Collectors chosen for one target port. A declared protocol is never overridden by the port number.
@@ -102,13 +104,16 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
     }
     for (index, path) in paths.iter().enumerate() {
         let spelling = options.path_spellings.get(index).map(String::as_str).unwrap_or(path);
+        // Inside the sandbox the open path is a mount. Identity and site matching use the host path.
+        let host_spelling = crate::identity::apply_map(std::path::Path::new(spelling), &options.path_map);
+        let host_spelling = host_spelling.to_string_lossy().into_owned();
         if collectors.iter().any(|item| item == "files") {
-            let (found, warnings) = crate::files::collect_files_as(path, spelling)?;
+            let (found, warnings) = crate::files::collect_files_mapped(path, &host_spelling, &options.path_map)?;
             assets.extend(found);
             scan_errors.extend(warnings);
         }
         if collectors.iter().any(|item| item == "code") {
-            let (found, warnings) = crate::code::collect_code_as(path, spelling)?;
+            let (found, warnings) = crate::code::collect_code_mapped(path, &host_spelling, &options.path_map)?;
             assets.extend(found);
             scan_errors.extend(warnings);
         }
@@ -144,6 +149,7 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         "tool": "kalpqc",
         "tool_version": crate::VERSION,
         "generated_at": OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default(),
+        "scan_cwd": std::env::current_dir().map(|cwd| cwd.to_string_lossy().into_owned()).unwrap_or_default(),
         "profile": options.profile,
         "profile_title": profile.get("title").and_then(Value::as_str).unwrap_or(&options.profile),
         "scores": scores,
@@ -396,6 +402,13 @@ fn executive(assets: &[Asset], results: &[ControlResult], scores: &Value) -> Val
 
 /// Require the report fields that later commands print or draft from.
 pub fn validate_report(report: &Value) -> Result<(), String> {
+    // A baseline may omit schema_version. A present version must be one this release can read.
+    if let Some(version) = report.get("schema_version") {
+        let version = version.as_str().ok_or("report schema_version must be a string")?;
+        if !matches!(version, "1" | "1.0" | "1.0.0") {
+            return Err(format!("unsupported report schema version {version}"));
+        }
+    }
     let scores = report.get("scores").ok_or("report is missing scores")?;
     if scores.get("verified").and_then(Value::as_u64).is_none() || scores.get("failed").and_then(Value::as_u64).is_none() {
         return Err("report scores are missing verified or failed counts".into());
@@ -457,7 +470,7 @@ mod tests {
             geoip: None,
             history_recorded: false,
             today: None,
-            path_spellings: Vec::new(),
+            path_spellings: Vec::new(), path_map: Vec::new(),
         });
         assert!(missing.unwrap_err().contains("does not exist"));
         let dir = tempfile::tempdir().unwrap();
@@ -470,7 +483,7 @@ mod tests {
             geoip: None,
             history_recorded: false,
             today: None,
-            path_spellings: Vec::new(),
+            path_spellings: Vec::new(), path_map: Vec::new(),
         }).unwrap();
         assert_eq!(empty["scores"]["empty"], true);
         assert!(empty["scores"]["readiness"].is_null());
@@ -489,7 +502,7 @@ mod tests {
             geoip: None,
             history_recorded: true,
             today: None,
-            path_spellings: Vec::new(),
+            path_spellings: Vec::new(), path_map: Vec::new(),
         }).unwrap();
         let assets = report["assets"].as_array().unwrap();
         let files: Vec<_> = assets.iter().filter(|asset| asset["kind"] == "file").collect();

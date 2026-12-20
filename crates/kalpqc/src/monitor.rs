@@ -125,7 +125,7 @@ pub fn seconds_until_due(last_run: Option<&str>, interval_hours: u32, now: Offse
 /// Save the run. Diff export is a separate step so a later write failure does not rewrite history status.
 pub fn record_run(history_db: &Path, out: &Path, report: &Value, previous: Option<&Value>, webhook: Option<&str>) -> Result<(), String> {
     persist_run(history_db, report)?;
-    export_diff(out, report, previous, webhook)
+    export_diff(out, report, previous, webhook).map(|_| ())
 }
 
 /// Persist the report. HISTORY-DIFF stays verified after this succeeds.
@@ -149,26 +149,34 @@ pub fn persist_run(history_db: &Path, report: &Value) -> Result<String, String> 
 }
 
 /// Write the comparison files for this run, or clear leftovers when there is no previous report.
-pub fn export_diff(out: &Path, report: &Value, previous: Option<&Value>, webhook: Option<&str>) -> Result<(), String> {
+/// Returns the webhook result so the caller can store a terminal alert status.
+pub fn export_diff(out: &Path, report: &Value, previous: Option<&Value>, webhook: Option<&str>) -> Result<crate::alerts::WebhookResult, String> {
     if let Some(previous) = previous {
-        let mut delta = diff_reports(previous, report);
+        let mut previous = previous.clone();
+        // Relative ids from an older release are matched to this scan before the diff.
+        crate::identity::align_to_current(&mut previous, report)?;
+        let mut delta = diff_reports(&previous, report);
         if let Some(run_id) = report.get("run_id").cloned() {
             delta["run_id"] = run_id;
         }
-        write_diff(out, &delta, webhook)?;
+        write_diff(out, &delta, webhook)
     } else {
         clear_diff(out);
+        Ok(crate::alerts::WebhookResult::Skipped)
     }
-    Ok(())
 }
 
 /// Write diff.json and diff.md together, then send local alerts.
-pub fn write_diff(out: &Path, delta: &Value, webhook: Option<&str>) -> Result<(), String> {
+pub fn write_diff(out: &Path, delta: &Value, webhook: Option<&str>) -> Result<crate::alerts::WebhookResult, String> {
     std::fs::create_dir_all(out).map_err(|err| err.to_string())?;
     std::fs::write(out.join("diff.json"), serde_json::to_string_pretty(delta).unwrap_or_default() + "\n").map_err(|err| err.to_string())?;
     std::fs::write(out.join("diff.md"), markdown(delta)).map_err(|err| err.to_string())?;
-    crate::alerts::deliver(out, delta, webhook)?;
-    Ok(())
+    crate::alerts::deliver(out, delta, webhook)
+}
+
+/// Store terminal export and alert statuses. A missing status stays pending only until this call.
+pub fn finalize_status(history_db: &Path, run_id: &str, export_status: &str, alert_status: &str) -> Result<(), String> {
+    history::Store::open_write(history_db)?.record_export_status(run_id, export_status, alert_status)
 }
 
 /// Remove leftover comparison files when this run did not compare.
@@ -222,7 +230,7 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
     let entries = decode_path_entries(&schedule.paths);
     let paths: Vec<String> = entries.iter().map(|entry| entry.open.clone()).collect();
     let spellings: Vec<String> = entries.iter().map(|entry| entry.spelling.clone()).collect();
-    let previous = history::read_latest_run(history_db)?;
+    let mut previous = history::read_latest_run(history_db)?;
     let run_id = crate::new_run_id();
     let out = Path::new(&schedule.out_dir);
     // Drop the previous proof and capture before this rescan can fail.
@@ -237,6 +245,7 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         history_recorded: true,
         today: None,
         path_spellings: spellings,
+        path_map: Vec::new(),
     });
     let mut report = match scan {
         Ok(report) => report,
@@ -246,6 +255,12 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         }
     };
     report["run_id"] = serde_json::json!(run_id);
+    if let Some(previous) = previous.as_mut() {
+        if let Err(error) = crate::identity::align_to_current(previous, &report) {
+            let _ = crate::egress::write_with(out, &targets, schedule.dns, false, None, &[], Some(&run_id));
+            return Err(error);
+        }
+    }
     // Commit first. Exports are written only after the run and schedule are both stored.
     if let Err(error) = persist_run(history_db, &report) {
         crate::engine::mark_history_unrecorded(&mut report);
@@ -253,16 +268,34 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         let _ = crate::egress::write_with(out, &targets, schedule.dns, false, None, &[], Some(&run_id));
         return Err(error);
     }
-    write_outputs(&report, out).map_err(|err| err.to_string())?;
-    if let Err(error) = export_diff(out, &report, previous.as_ref(), webhook) {
-        // The run is already committed. Export failure must not rewrite history status.
-        return Err(format!("export: {error}"));
-    }
-    // Egress proof is written after alerts so a local webhook connection is included.
+    // Write the proof before exports so a later export failure still leaves this run's evidence.
     let extra = webhook.and_then(crate::alerts::webhook_host).into_iter().collect::<Vec<_>>();
     let pcap_note = crate::pcap::missing_note(!targets.is_empty());
-    crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)).map_err(|err| err.to_string())?;
-    Ok(())
+    if let Err(error) = crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)) {
+        let _ = finalize_status(history_db, &run_id, "skipped", "skipped");
+        return Err(format!("egress proof: {error}"));
+    }
+    if let Err(error) = write_outputs(&report, out) {
+        let _ = finalize_status(history_db, &run_id, &format!("failed: {error}"), "skipped");
+        return Err(error.to_string());
+    }
+    match export_diff(out, &report, previous.as_ref(), webhook) {
+        Ok(alert) => {
+            // Rewrite the proof after the webhook so a local webhook connection is included.
+            if let Err(error) = crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)) {
+                let _ = finalize_status(history_db, &run_id, "ok", &alert.status());
+                return Err(format!("egress proof: {error}"));
+            }
+            finalize_status(history_db, &run_id, "ok", &alert.status())?;
+            Ok(())
+        }
+        Err(error) => {
+            // The run is already committed. Export failure must not rewrite history commit status.
+            let alert = if webhook.filter(|item| !item.is_empty()).is_some() { "failed: export did not finish" } else { "skipped" };
+            let _ = finalize_status(history_db, &run_id, &format!("failed: {error}"), alert);
+            Err(format!("export: {error}"))
+        }
+    }
 }
 
 /// Remove the previous run's egress proof and packet captures so they cannot stand in for this run.

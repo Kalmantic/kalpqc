@@ -170,6 +170,12 @@ fn spell_like_legacy(report: &mut Value, spelling: &str) {
             }
         }
     }
+    // 0.4.0 and 0.4.1 reports did not store the scan directory.
+    if let Some(object) = report.as_object_mut() {
+        object.remove("scan_cwd");
+        object.remove("cwd");
+        object.remove("scan_root");
+    }
     if let Some(results) = report.get_mut("results").and_then(Value::as_array_mut) {
         for row in results {
             let old = row["asset_id"].as_str().unwrap_or("").to_string();
@@ -184,26 +190,65 @@ fn spell_like_legacy(report: &mut Value, spelling: &str) {
 
 fn assert_upgrade_has_no_false_changes(version: &str) {
     let dir = tempfile::tempdir().unwrap();
-    std::fs::copy(sample_cert(), dir.path().join("item.crt")).unwrap();
-    let seed_history = dir.path().join("seed.db");
-    let seed = Command::new(bin()).current_dir(dir.path()).args([
-        "scan", "--path", "item.crt", "--no-dns", "--out", "seed", "--history", seed_history.to_str().unwrap(),
+    let origin = dir.path().join("origin");
+    let other = dir.path().join("other");
+    std::fs::create_dir_all(&origin).unwrap();
+    std::fs::create_dir_all(&other).unwrap();
+    std::fs::copy(sample_cert(), origin.join("item.crt")).unwrap();
+    std::fs::write(origin.join("sites.yaml"), "sites:\n  - id: hq\n    name: HQ\nassets:\n  - asset: item.crt\n    site: hq\n").unwrap();
+    let seed_history = origin.join("seed.db");
+    let seed = Command::new(bin()).current_dir(&origin).args([
+        "scan", "--path", "item.crt", "--sites", "sites.yaml", "--no-dns", "--out", "seed", "--history", seed_history.to_str().unwrap(),
     ]).output().unwrap();
     assert!(seed.status.success(), "{}", String::from_utf8_lossy(&seed.stderr));
-    let mut report = read_json(&dir.path().join("seed/report.json"));
+    let mut report = read_json(&origin.join("seed/report.json"));
     spell_like_legacy(&mut report, "item.crt");
-    let history = dir.path().join("history.db");
+    let history = origin.join("history.db");
     write_legacy_history(&history, version, &report);
 
-    let rescan = Command::new(bin()).current_dir(dir.path()).args([
-        "scan", "--path", "item.crt", "--no-dns", "--out", "out", "--history", history.to_str().unwrap(),
+    // Same directory, relative spelling. This was the only 0.4.3 check.
+    let rescan = Command::new(bin()).current_dir(&origin).args([
+        "scan", "--path", "item.crt", "--sites", "sites.yaml", "--no-dns", "--out", "out", "--history", history.to_str().unwrap(),
     ]).output().unwrap();
     assert!(rescan.status.success(), "{}", String::from_utf8_lossy(&rescan.stderr));
-    let diff = read_json(&dir.path().join("out/diff.json"));
+    assert_empty_diff(&origin.join("out/diff.json"), version);
+    assert_site_kept(&origin.join("out/report.json"), version);
+
+    // Another working directory, relative path back to the original files.
+    let history_b = origin.join("history-b.db");
+    write_legacy_history(&history_b, version, &report);
+    let relative = Command::new(bin()).current_dir(&other).args([
+        "scan", "--path", "../origin/item.crt", "--sites", origin.join("sites.yaml").to_str().unwrap(),
+        "--no-dns", "--out", "rel", "--history", history_b.to_str().unwrap(),
+    ]).output().unwrap();
+    assert!(relative.status.success(), "{}", String::from_utf8_lossy(&relative.stderr));
+    assert_empty_diff(&other.join("rel/diff.json"), version);
+    assert_site_kept(&other.join("rel/report.json"), version);
+
+    // Another working directory, absolute path to the same unchanged file.
+    let history_c = origin.join("history-c.db");
+    write_legacy_history(&history_c, version, &report);
+    let absolute = Command::new(bin()).current_dir(&other).args([
+        "scan", "--path", origin.join("item.crt").to_str().unwrap(), "--sites", origin.join("sites.yaml").to_str().unwrap(),
+        "--no-dns", "--out", "abs", "--history", history_c.to_str().unwrap(),
+    ]).output().unwrap();
+    assert!(absolute.status.success(), "{}", String::from_utf8_lossy(&absolute.stderr));
+    assert_empty_diff(&other.join("abs/diff.json"), version);
+    assert_site_kept(&other.join("abs/report.json"), version);
+}
+
+fn assert_empty_diff(path: &Path, version: &str) {
+    let diff = read_json(path);
     for key in ["new_weak_crypto", "fixed", "missing", "skipped"] {
         let rows = diff[key].as_array().cloned().unwrap_or_default();
         assert!(rows.is_empty(), "{version} {key}: {rows:?}");
     }
+}
+
+fn assert_site_kept(path: &Path, version: &str) {
+    let report = read_json(path);
+    let sites = report["sites"].as_array().cloned().unwrap_or_default();
+    assert!(sites.iter().any(|site| site["id"] == "hq"), "{version} sites: {sites:?}");
 }
 
 #[test]

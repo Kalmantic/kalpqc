@@ -404,6 +404,7 @@ fn review_31_permission_findings_are_separate_from_umask() {
         history_recorded: true,
         today: None,
         path_spellings: Vec::new(),
+        path_map: Vec::new(),
     }).unwrap();
     #[cfg(unix)]
     {

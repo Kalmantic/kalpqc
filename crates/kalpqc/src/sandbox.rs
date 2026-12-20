@@ -27,12 +27,17 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
     cmd.args(["-v", &format!("{}:/kalpqc:ro", binary.display())]);
     cmd.args(["-v", &format!("{}:/out", out.display())]);
     let mut inner_paths = Vec::new();
+    let mut path_map = Vec::new();
     for (index, path) in paths.iter().enumerate() {
         let host = absolutize(Path::new(path))?;
         let mount = format!("/scan/{index}");
         cmd.args(["-v", &format!("{}:{mount}:ro", host.display())]);
+        // The inner scan opens the mount, then maps it back to this host path.
+        path_map.push(serde_json::json!({"container": mount, "host": host.to_string_lossy()}));
         inner_paths.push(mount);
     }
+    let map_path = out.join(".kalpqc-path-map.json");
+    std::fs::write(&map_path, serde_json::to_string_pretty(&path_map).unwrap_or_default() + "\n").map_err(|err| err.to_string())?;
     // Stage the catalogue and every file it names before Docker starts.
     let staged = if let Some(sites) = sites {
         let staging = out.join(".kalpqc-catalogue");
@@ -63,6 +68,7 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
         cmd.args(["--geoip", "/catalogue/geoip.mmdb"]);
     }
     let status = cmd.status().map_err(|err| format!("sandbox needs Docker: {err}"))?;
+    let _ = std::fs::remove_file(&map_path);
     if status.success() {
         Ok(())
     } else {
@@ -81,6 +87,7 @@ pub fn inner_scan_tail(profile: &str, timeout: f64, run_id: &str) -> Vec<String>
         "--timeout".into(), timeout.to_string(),
         "--history".into(), "/tmp/kalpqc-history.db".into(),
         "--run-id".into(), run_id.into(),
+        "--path-map".into(), "/out/.kalpqc-path-map.json".into(),
     ]
 }
 
@@ -221,6 +228,8 @@ mod tests {
         let args = inner_scan_tail("bank-baseline", 8.0, "outer-run-id");
         let pos = args.iter().position(|arg| arg == "--run-id").expect("run id flag");
         assert_eq!(args[pos + 1], "outer-run-id");
+        let map = args.iter().position(|arg| arg == "--path-map").expect("path map flag");
+        assert_eq!(args[map + 1], "/out/.kalpqc-path-map.json");
     }
 
     #[cfg(not(target_os = "linux"))]

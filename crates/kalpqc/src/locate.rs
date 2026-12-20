@@ -41,7 +41,7 @@ pub fn apply(report: &mut Value, sites_path: Option<&Path>, geoip_path: Option<&
 /// Locate one asset. RFC1918 addresses without a register or subnet stay unknown unless a higher name or certificate source matches.
 pub fn locate_asset(asset: &Value, catalogue: &Catalogue, prefixes: &[cloud::Prefix], reader: Option<&maxminddb::Reader<Vec<u8>>>) -> Placement {
     let name = asset_keys(asset);
-    if let Some(site_id) = catalogue.assets.iter().find(|(key, _)| name.iter().any(|item| item == key || crate::identity::same_file(item, key))).map(|(_, site)| site.clone()) {
+    if let Some(site_id) = catalogue.assets.iter().find(|(key, _)| name.iter().any(|item| catalogue_key_matches(item, key))).map(|(_, site)| site.clone()) {
         return confirmed(catalogue, &site_id, "asset-register");
     }
     let ip = asset_ip(asset);
@@ -108,6 +108,20 @@ fn inferred(catalogue: &Catalogue, site_id: &str, source: &str) -> Placement {
 
 fn bare(id: &str) -> Site {
     Site { id: id.into(), name: id.into(), city: String::new(), state: String::new(), country: String::new(), lat: None, lon: None, kind: "site".into() }
+}
+
+/// Match a catalogue key to an asset name or path.
+/// Relative keys still match after a scan records the absolute host path.
+fn catalogue_key_matches(asset_key: &str, catalogue_key: &str) -> bool {
+    if asset_key == catalogue_key || crate::identity::same_file(asset_key, catalogue_key) {
+        return true;
+    }
+    if Path::new(catalogue_key).is_absolute() {
+        return false;
+    }
+    let key = catalogue_key.trim_start_matches("./");
+    let path = asset_key.trim_end_matches('/');
+    path == key || path.ends_with(&format!("/{key}"))
 }
 
 fn asset_keys(asset: &Value) -> Vec<String> {

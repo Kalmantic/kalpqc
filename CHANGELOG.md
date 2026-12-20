@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.4
+
+- A 0.4.0 or 0.4.1 history with relative asset ids compares cleanly when the next scan runs from another directory or with absolute paths. Relative ids are resolved against the original scan directory when that directory was stored. Otherwise they are matched to the current assets by path suffix. An ambiguous match is an error.
+- Every monitored run, including a scheduled rescan, stores a terminal export status and alert status: `ok`, `skipped`, or `failed` with a reason.
+- The egress proof is written even when a later export fails. A proof write failure is reported.
+- A local webhook records `failed` when the connection fails, times out, or returns a non-2xx status. A 2xx reply records `ok`. The webhook stays local-only.
+- A sandbox scan maps container mount paths back to the host paths before identity, site matching, and reporting.
+- An explicit `--baseline` file is parsed and checked before history is opened or migrated. An invalid baseline leaves the database bytes unchanged and creates no backup.
+
 ## 0.4.3
 
 - History storage uses ordered schema migrations, a backup taken before migrate, and one transaction for the run and the schedule.

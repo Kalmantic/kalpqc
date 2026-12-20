@@ -58,6 +58,16 @@ fn monitored_rescan_writes_diff_cbom_and_egress_proof() {
     assert_eq!(proof["telemetry"], false);
     assert_eq!(proof["unexpected"], 0);
     assert!(out.join("cbom.json").exists());
+    // Export and alert status must be terminal after the rescan, not left pending.
+    let conn = rusqlite::Connection::open(&history).unwrap();
+    let (export_status, alert_status): (String, String) = conn.query_row(
+        "SELECT export_status, alert_status FROM runs ORDER BY started_at DESC LIMIT 1",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    ).unwrap();
+    assert_ne!(export_status, "pending");
+    assert_ne!(alert_status, "pending");
+    assert_eq!(export_status, "ok");
 }
 
 #[test]

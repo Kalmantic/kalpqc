@@ -18,13 +18,18 @@ pub fn collect_files(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
 
 /// Scan `open` and keep `spelling` as the display and catalogue name.
 pub fn collect_files_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
+    collect_files_mapped(open, spelling, &[])
+}
+
+/// Scan `open` and record the host spelling after a sandbox path map is applied.
+pub fn collect_files_mapped(open: &str, spelling: &str, map: &[(String, String)]) -> Result<(Vec<Asset>, Vec<String>), String> {
     let path = Path::new(open);
     if !path.exists() {
         return Err(format!("scan root does not exist: {spelling}"));
     }
     if path.is_file() {
         // An explicit file that cannot be read is a failed scan, not an empty inventory.
-        return match inspect_file(path, spelling) {
+        return match inspect_file(path, spelling, map) {
             Ok(asset) => Ok((asset.into_iter().collect(), Vec::new())),
             Err(error) => Err(error),
         };
@@ -38,7 +43,8 @@ pub fn collect_files_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<S
         match entry {
             Ok(entry) if entry.file_type().is_file() => {
                 let display = crate::identity::display_path(entry.path(), path, spelling);
-                match inspect_file(entry.path(), &display) {
+                let display = crate::identity::apply_map(Path::new(&display), map).to_string_lossy().into_owned();
+                match inspect_file(entry.path(), &display, map) {
                     Ok(Some(asset)) => assets.push(asset),
                     Ok(None) => {}
                     Err(error) => errors.push(error),
@@ -55,7 +61,7 @@ pub fn collect_files_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<S
     Ok((assets, errors))
 }
 
-fn inspect_file(path: &Path, spelling: &str) -> Result<Option<Asset>, String> {
+fn inspect_file(path: &Path, spelling: &str, map: &[(String, String)]) -> Result<Option<Asset>, String> {
     let meta = path.metadata().map_err(|err| format!("cannot read {spelling}: {err}"))?;
     if meta.len() > 2_000_000 {
         return Ok(None);
@@ -80,10 +86,11 @@ fn inspect_file(path: &Path, spelling: &str) -> Result<Option<Asset>, String> {
     if !interesting {
         return Ok(None);
     }
-    // Identity is the canonical absolute path. Display and catalogue matching keep the original spelling.
-    let mut asset = Asset::new(crate::identity::file_id(path), "file", spelling.to_string());
+    // Identity is the canonical host path. The container still opens the mounted file.
+    let host = crate::identity::apply_map(path, map);
+    let mut asset = Asset::new(crate::identity::file_id(&host), "file", spelling.to_string());
     asset.set("file.path", spelling.to_string());
-    asset.set("file.canonical", crate::identity::canonical(path));
+    asset.set("file.canonical", crate::identity::canonical(&host));
     asset.set("file.world_readable", world_readable(path, &meta));
     let Some(kind) = classify(path, &data, &mut asset) else { return Ok(None) };
     asset.set("file.kind", kind);

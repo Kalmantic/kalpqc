@@ -7,19 +7,45 @@ use std::net::{IpAddr, TcpStream, ToSocketAddrs};
 use std::path::Path;
 use std::time::Duration;
 
+/// Result of the optional local webhook. Local file alerts are separate.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WebhookResult {
+    Skipped,
+    Ok,
+    Failed(String),
+}
+
+impl WebhookResult {
+    /// Terminal status stored on the run row.
+    pub fn status(&self) -> String {
+        match self {
+            Self::Skipped => "skipped".into(),
+            Self::Ok => "ok".into(),
+            Self::Failed(reason) => format!("failed: {reason}"),
+        }
+    }
+}
+
 /// Print the diff, append a local alert file, and post to a local webhook if one is set.
-pub fn deliver(out: &Path, diff: &Value, webhook_url: Option<&str>) -> Result<(), String> {
+/// The webhook result comes from the HTTP outcome. A failed webhook does not undo the local alert file.
+pub fn deliver(out: &Path, diff: &Value, webhook_url: Option<&str>) -> Result<WebhookResult, String> {
     let line = summary(diff);
     // Console alert. This stays on the operator's terminal.
     println!("{line}");
     write_file(out, &line).map_err(|err| err.to_string())?;
-    if let Some(url) = webhook_url.filter(|item| !item.is_empty()) {
-        match post_local(url, diff) {
-            Ok(()) => println!("local webhook notified"),
-            Err(error) => eprintln!("webhook not sent: {error}"),
+    let Some(url) = webhook_url.filter(|item| !item.is_empty()) else {
+        return Ok(WebhookResult::Skipped);
+    };
+    match post_local(url, diff) {
+        Ok(()) => {
+            println!("local webhook notified");
+            Ok(WebhookResult::Ok)
+        }
+        Err(error) => {
+            eprintln!("webhook not sent: {error}");
+            Ok(WebhookResult::Failed(error))
         }
     }
-    Ok(())
 }
 
 /// One line an operator can read on the console.

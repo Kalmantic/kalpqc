@@ -111,7 +111,9 @@ Outputs in the `--out` directory:
 
 Monitoring is on by default. A scan records local history under `.kalpqc/history.db` and a rescan schedule. The default interval is 24 hours. Turn monitoring off with `--no-monitor`, `monitoring.enabled: false` in the config file, or `KALPQC_MONITOR=0`.
 
-History from 0.4.0, 0.4.1, and 0.4.2 is upgraded the next time a monitored scan or `kalpqc monitor` opens the database for writing. Before that upgrade, KalPQC copies the database to `history.db.bak-<old-version>-<timestamp>` beside the original, with mode 0600. If the upgrade fails, the original file is restored and the error names the backup. A previous release can reopen that backup. `--baseline latest` opens an existing database read-only and does not migrate it. If the database still needs an upgrade, that read-only lookup says so.
+An explicit `--baseline` report file is parsed and validated before history is opened. An invalid baseline exits non-zero and does not migrate or rewrite `history.db`.
+
+History from 0.4.0, 0.4.1, and 0.4.2 is upgraded the next time a monitored scan or `kalpqc monitor` opens the database for writing. A 0.4.0 or 0.4.1 report that stored relative path spellings is compared with the current scan even when the rescan runs from another directory. Before that upgrade, KalPQC copies the database to `history.db.bak-<old-version>-<timestamp>` beside the original, with mode 0600. If the upgrade fails, the original file is restored and the error names the backup. A previous release can reopen that backup. `--baseline latest` opens an existing database read-only and does not migrate it. If the database still needs an upgrade, that read-only lookup says so.
 
 ```yaml
 monitoring:
@@ -128,7 +130,9 @@ kalpqc monitor --force
 kalpqc monitor --watch
 ```
 
-A due rescan is read-only. It rewrites the living CBOM, writes `diff.json` and `diff.md`, and writes `egress-proof.json`. The diff lists new weak crypto, fixed items, certificates nearing expiry, and assets newly hit by a date in `deadlines.yaml`. Alerts go to the console and to `alerts.jsonl`. A webhook is used only when the bank sets `webhook_url`, and only for a local address. Nothing is sent by default. `kalpqc monitor --watch` repeats the rescan on the saved interval.
+A due rescan is read-only. It rewrites the living CBOM, writes `diff.json` and `diff.md`, and writes `egress-proof.json`. The proof is written even if a later export fails. Each run stores a terminal export status and alert status: `ok`, `skipped`, or `failed` with a reason. The diff lists new weak crypto, fixed items, certificates nearing expiry, and assets newly hit by a date in `deadlines.yaml`. Alerts go to the console and to `alerts.jsonl`. A webhook is used only when the bank sets `webhook_url`, and only for a local address. A connection error, timeout, or non-2xx reply is stored as a failed alert. Nothing is sent by default. `kalpqc monitor --watch` repeats the rescan on the saved interval.
+
+`--sandbox` mounts each named path inside the container and maps that mount back to the host path, so the report keeps the host filename and the `sites.yaml` assignment.
 
 ## Physical location
 

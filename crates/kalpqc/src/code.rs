@@ -25,6 +25,11 @@ pub fn collect_code(root: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
 
 /// Scan `open` and keep `spelling` as the display and catalogue name.
 pub fn collect_code_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<String>), String> {
+    collect_code_mapped(open, spelling, &[])
+}
+
+/// Scan `open` and record the host spelling after a sandbox path map is applied.
+pub fn collect_code_mapped(open: &str, spelling: &str, map: &[(String, String)]) -> Result<(Vec<Asset>, Vec<String>), String> {
     let path = Path::new(open);
     if !path.exists() {
         return Err(format!("scan root does not exist: {spelling}"));
@@ -43,7 +48,9 @@ pub fn collect_code_as(open: &str, spelling: &str) -> Result<(Vec<Asset>, Vec<St
         } else {
             crate::identity::display_path(&file, path, spelling)
         };
-        match scan_file(&file, &display, &patterns, &pins) {
+        let display = crate::identity::apply_map(Path::new(&display), map).to_string_lossy().into_owned();
+        let host = crate::identity::apply_map(&file, map);
+        match scan_file(&file, &host, &display, &patterns, &pins) {
             Ok(found) => assets.extend(found),
             Err(error) => {
                 // An explicit unreadable source file fails the scan. A walk records the error.
@@ -104,7 +111,7 @@ fn walk(root: &Path) -> Result<(Vec<PathBuf>, Vec<String>), String> {
     Ok((found, errors))
 }
 
-fn scan_file(path: &Path, spelling: &str, patterns: &[Pattern], pins: &[Regex]) -> Result<Vec<Asset>, String> {
+fn scan_file(path: &Path, host: &Path, spelling: &str, patterns: &[Pattern], pins: &[Regex]) -> Result<Vec<Asset>, String> {
     let meta = path.metadata().map_err(|err| format!("cannot read {spelling}: {err}"))?;
     if meta.len() > 1_000_000 {
         return Ok(Vec::new());
@@ -125,7 +132,7 @@ fn scan_file(path: &Path, spelling: &str, patterns: &[Pattern], pins: &[Regex]) 
         let mut matched = false;
         for pattern in patterns {
             if pattern.regex.is_match(line) {
-                assets.push(code_asset(path, spelling, line_no, pattern.label, stripped, false));
+                assets.push(code_asset(host, spelling, line_no, pattern.label, stripped, false));
                 matched = true;
                 break;
             }
@@ -134,7 +141,7 @@ fn scan_file(path: &Path, spelling: &str, patterns: &[Pattern], pins: &[Regex]) 
             continue;
         }
         if pins.iter().any(|pin| pin.is_match(line)) {
-            assets.push(code_asset(path, spelling, line_no, "certificate-pin", stripped, true));
+            assets.push(code_asset(host, spelling, line_no, "certificate-pin", stripped, true));
         }
     }
     Ok(assets)
