@@ -12,11 +12,25 @@ use x509_parser::prelude::FromDer;
 
 /// Connections opened by this process during the current scan.
 static CONNECTS: Mutex<Vec<(String, u16)>> = Mutex::new(Vec::new());
+/// Host to IP pairs already resolved by a scan connection. Locate reuses these and does no new lookup.
+static RESOLVED: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
 pub fn note_connect(ip: &str, port: u16) {
     if let Ok(mut rows) = CONNECTS.lock() {
         rows.push((ip.to_string(), port));
     }
+}
+
+/// Remember an address the scan already resolved. This does not open a socket.
+pub fn note_resolved(host: &str, ip: &str) {
+    if let Ok(mut rows) = RESOLVED.lock() {
+        rows.push((host.to_string(), ip.to_string()));
+    }
+}
+
+/// IP recorded for a host during this scan, if the scan already resolved it.
+pub fn resolved_ip(host: &str) -> Option<String> {
+    RESOLVED.lock().ok()?.iter().rev().find(|(name, _)| name == host).map(|(_, ip)| ip.clone())
 }
 
 pub fn take_connects() -> Vec<(String, u16)> {
@@ -352,6 +366,7 @@ fn read_hsts(host: &str, port: u16, timeout: Duration, sni: Option<&str>) -> Opt
 
 fn connect(host: &str, port: u16, timeout: Duration) -> Option<TcpStream> {
     let addr = (host, port).to_socket_addrs().ok()?.next()?;
+    note_resolved(host, &addr.ip().to_string());
     note_connect(&addr.ip().to_string(), port);
     let stream = TcpStream::connect_timeout(&addr, timeout).ok()?;
     stream.set_read_timeout(Some(timeout)).ok();

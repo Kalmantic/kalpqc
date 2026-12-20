@@ -60,6 +60,7 @@ struct Kex {
 
 fn read_kexinit(host: &str, port: u16, timeout: Duration) -> Result<(String, Kex), String> {
     let addr = (host, port).to_socket_addrs().map_err(|err| err.to_string())?.next().ok_or("no address")?;
+    crate::tls::note_resolved(host, &addr.ip().to_string());
     crate::tls::note_connect(&addr.ip().to_string(), port);
     let mut stream = TcpStream::connect_timeout(&addr, timeout).map_err(|err| err.to_string())?;
     stream.set_read_timeout(Some(timeout)).ok();

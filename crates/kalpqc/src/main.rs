@@ -44,6 +44,27 @@ enum Command {
         /// Compare with the previous local report. Use `latest` for the history database.
         #[arg(long)]
         baseline: Option<String>,
+        /// Bank site catalogue. Locate stays offline.
+        #[arg(long)]
+        sites: Option<PathBuf>,
+        /// Optional offline GeoIP database for public IPs.
+        #[arg(long)]
+        geoip: Option<PathBuf>,
+    },
+    /// Write an example sites.yaml.
+    Sites {
+        /// Write sites.yaml in the current directory.
+        #[arg(long)]
+        init: bool,
+    },
+    /// Emit report blocks. `--format pdf-data` writes the JSON a bank PDF renderer needs.
+    Report {
+        #[arg(long, default_value = "pdf-data")]
+        format: String,
+        #[arg(long, default_value = "kalpqc-out/report.json")]
+        report: PathBuf,
+        #[arg(long, default_value = "kalpqc-out")]
+        out: PathBuf,
     },
     /// List checks.
     Checks,
@@ -81,9 +102,11 @@ enum Command {
 fn main() {
     let cli = Cli::parse();
     let code = match cli.command {
-        Command::Scan { targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline } => {
-            scan(targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline)
+        Command::Scan { targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip } => {
+            scan(targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip)
         }
+        Command::Sites { init } => sites_cmd(init),
+        Command::Report { format, report, out } => report_cmd(&format, &report, &out),
         Command::Checks => {
             for check in kalpqc::catalog::load_checks(None) {
                 println!("{}\t{}\t{}\t{}", check.id, check.severity, check.category, check.title);
@@ -142,6 +165,8 @@ fn scan(
     config: Option<PathBuf>,
     sandbox: bool,
     baseline: Option<String>,
+    sites: Option<PathBuf>,
+    geoip: Option<PathBuf>,
 ) -> i32 {
     eprintln!("{}", kalpqc::NOTICE);
     if sandbox {
@@ -196,7 +221,14 @@ fn scan(
         None
     };
     let pcap = kalpqc::pcap::start(&out, !targets.is_empty());
-    let options = ScanOptions { profile: profile.clone(), paths: paths.clone(), timeout, dns: !no_dns };
+    let options = ScanOptions {
+        profile: profile.clone(),
+        paths: paths.clone(),
+        timeout,
+        dns: !no_dns,
+        sites: sites.as_ref().map(|path| path.to_string_lossy().into_owned()),
+        geoip: geoip.as_ref().map(|path| path.to_string_lossy().into_owned()),
+    };
     let report = match run_scan(&targets, &options) {
         Ok(report) => report,
         Err(error) => {
@@ -275,6 +307,43 @@ fn failed_critical(report: &serde_json::Value) -> std::collections::BTreeSet<Str
     report["results"].as_array().into_iter().flatten().filter(|row| row["status"] == "failed" && row["severity"] == "critical").map(|row| {
         format!("{}|{}", row["check_id"].as_str().unwrap_or(""), row["asset_id"].as_str().unwrap_or(""))
     }).collect()
+}
+
+fn sites_cmd(init: bool) -> i32 {
+    if !init {
+        eprintln!("use kalpqc sites --init to write an example sites.yaml");
+        return 1;
+    }
+    match kalpqc::sites::write_example(PathBuf::from("sites.yaml").as_path()) {
+        Ok(()) => {
+            println!("wrote sites.yaml");
+            0
+        }
+        Err(error) => {
+            eprintln!("{error}");
+            1
+        }
+    }
+}
+
+fn report_cmd(format: &str, report_path: &PathBuf, out: &PathBuf) -> i32 {
+    if format != "pdf-data" {
+        eprintln!("only --format pdf-data is supported");
+        return 1;
+    }
+    let report: serde_json::Value = match std::fs::read_to_string(report_path).ok().and_then(|text| serde_json::from_str(&text).ok()) {
+        Some(value) => value,
+        None => {
+            eprintln!("cannot read {}", report_path.display());
+            return 1;
+        }
+    };
+    if let Err(error) = kalpqc::pdfdata::write(&report, out) {
+        eprintln!("{error}");
+        return 1;
+    }
+    println!("wrote {}", out.join("pdf-data.json").display());
+    0
 }
 
 fn draft(regulator: &str, report_path: &PathBuf, out: &PathBuf) -> i32 {

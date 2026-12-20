@@ -56,6 +56,7 @@ pub fn collect_http(host: &str, port: u16, timeout: Duration, use_tls: bool) -> 
 
 fn get(host: &str, port: u16, path: &str, timeout: Duration, use_tls: bool) -> Option<(u16, Vec<String>, String)> {
     let addr = (host, port).to_socket_addrs().ok()?.next()?;
+    crate::tls::note_resolved(host, &addr.ip().to_string());
     note_connect(&addr.ip().to_string(), port);
     let mut stream = TcpStream::connect_timeout(&addr, timeout).ok()?;
     stream.set_read_timeout(Some(timeout)).ok();

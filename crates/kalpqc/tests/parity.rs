@@ -19,6 +19,8 @@ fn sample_failures_match_golden() {
         paths: vec![sample.to_string_lossy().into_owned()],
         timeout: 4.0,
         dns: false,
+        sites: None,
+        geoip: None,
     }).expect("scan");
     let golden: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/golden-report.json")).unwrap()).unwrap();
     let rust = failed_set(&report, &root);

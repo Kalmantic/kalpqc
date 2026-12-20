@@ -70,6 +70,9 @@ kalpqc scan --path ./certs --path ./src --no-dns --no-monitor
 kalpqc checks
 kalpqc profiles
 kalpqc regulator-draft --regulator rbi-qsafe --report kalpqc-out/report.json --out kalpqc-out
+kalpqc scan --path ./certs --sites sites.yaml --out kalpqc-out
+kalpqc sites --init
+kalpqc report --format pdf-data --report kalpqc-out/report.json --out kalpqc-out
 ```
 
 Profiles:
@@ -109,6 +112,23 @@ kalpqc monitor --watch
 ```
 
 A due rescan is read-only. It rewrites the living CBOM, writes `diff.json` and `diff.md`, and writes `egress-proof.json`. The diff lists new weak crypto, fixed items, certificates nearing expiry, and assets newly hit by a date in `deadlines.yaml`. Alerts go to the console and to `alerts.jsonl`. A webhook is used only when the bank sets `webhook_url`, and only for a local address. Nothing is sent by default. `kalpqc monitor --watch` repeats the rescan on the saved interval.
+
+## Physical location
+
+Each asset gets a `site` `{id, name, city, state, country, lat, lon, type}`, a `location_source`, and a `confidence` of `confirmed`, `inferred`, or `unknown`. Locate is read-only and offline. It adds no DNS lookups, traceroute, latency checks, or online geolocation calls.
+
+Highest priority wins:
+
+1. Bank asset register or CMDB export in `--sites sites.yaml`, confirmed.
+2. Bank subnet-to-site map in the same file, confirmed.
+3. Hostname patterns in `sites.yaml`, using names the scan already has, inferred.
+4. Certificate subject `L`, `ST`, and `C` fields already collected, inferred.
+5. Published AWS, Azure, and GCP IP-range files shipped in `data/cloud/`, or a bank-supplied offline copy, inferred.
+6. An optional bank-supplied MaxMind or DB-IP `.mmdb` file, public IPs only, city-level, inferred. No GeoIP database is bundled.
+
+RFC1918 addresses without a subnet map are `unknown`. They are never guessed from cloud ranges or GeoIP.
+
+`kalpqc sites --init` writes an example `sites.yaml`. Findings schema `1.1.0` includes `sites` and per-finding site fields. The CBOM carries the same site properties. `kalpqc report --format pdf-data` writes `pdf-data.json` with summary, detail, map severity counts, and a logical topology of zones and links.
 
 ## Regulatory mappings
 

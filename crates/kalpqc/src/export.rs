@@ -88,6 +88,14 @@ pub fn cbom(report: &Value) -> Value {
             }));
         }
     }
+    // Site fields are inventory properties. They do not change the cryptographic identity of a component.
+    for component in &mut components {
+        let bom_ref = component.get("bom-ref").and_then(Value::as_str).unwrap_or("");
+        let asset_id = bom_ref.split_once(':').map(|(_, id)| id).unwrap_or("");
+        if let Some(asset) = report.get("assets").and_then(Value::as_array).into_iter().flatten().find(|asset| asset.get("asset_id").and_then(Value::as_str) == Some(asset_id)) {
+            component["properties"] = site_properties(asset);
+        }
+    }
     json!({
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
@@ -208,6 +216,7 @@ pub fn findings(report: &Value) -> Value {
         if status != "failed" && status != "error" {
             continue;
         }
+        let asset = report.get("assets").and_then(Value::as_array).into_iter().flatten().find(|asset| asset.get("asset_id") == row.get("asset_id"));
         findings.push(json!({
             "check_id": row.get("check_id"),
             "title": row.get("title"),
@@ -218,13 +227,28 @@ pub fn findings(report: &Value) -> Value {
             "reason": row.get("reason"),
             "fix_hint": row.get("remediation"),
             "references": row.get("references"),
+            "site": asset.and_then(|item| item.get("site")).cloned().unwrap_or(Value::Null),
+            "location_source": asset.and_then(|item| item.get("location_source")).cloned().unwrap_or(json!("none")),
+            "confidence": asset.and_then(|item| item.get("confidence")).cloned().unwrap_or(json!("unknown")),
         }));
     }
     json!({
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "tool": "kalpqc",
         "tool_version": VERSION,
         "profile": report.get("profile"),
+        "sites": report.get("sites").cloned().unwrap_or(json!([])),
         "findings": findings,
     })
+}
+
+fn site_properties(asset: &Value) -> Value {
+    let site = asset.get("site").cloned().unwrap_or(Value::Null);
+    json!([
+        {"name": "kalpqc:site_id", "value": site.get("id").and_then(Value::as_str).unwrap_or("")},
+        {"name": "kalpqc:site_city", "value": site.get("city").and_then(Value::as_str).unwrap_or("")},
+        {"name": "kalpqc:site_country", "value": site.get("country").and_then(Value::as_str).unwrap_or("")},
+        {"name": "kalpqc:location_source", "value": asset.get("location_source").and_then(Value::as_str).unwrap_or("none")},
+        {"name": "kalpqc:confidence", "value": asset.get("confidence").and_then(Value::as_str).unwrap_or("unknown")}
+    ])
 }

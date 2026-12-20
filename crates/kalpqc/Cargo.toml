@@ -37,6 +37,8 @@ pkcs8 = "0.10"
 rand = "0.8"
 thiserror = "2"
 walkdir = "2"
+# Offline MaxMind/DB-IP reader. The bank supplies the .mmdb file. None is bundled.
+maxminddb = "0.27"
 
 [dev-dependencies]
 tempfile = "3"

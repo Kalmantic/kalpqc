@@ -6,10 +6,14 @@
   "type": "object",
   "required": ["schema_version", "tool", "tool_version", "findings"],
   "properties": {
-    "schema_version": { "type": "string", "const": "1.0.0" },
+    "schema_version": { "type": "string", "const": "1.1.0" },
     "tool": { "type": "string", "const": "kalpqc" },
     "tool_version": { "type": "string" },
     "profile": { "type": ["string", "null"] },
+    "sites": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/site" }
+    },
     "findings": {
       "type": "array",
       "items": { "$ref": "#/$defs/finding" }
@@ -36,7 +40,23 @@
           "minLength": 1,
           "description": "Short remediation an engineer or coding agent can apply."
         },
-        "references": { "type": "array" }
+        "references": { "type": "array" },
+        "site": { "$ref": "#/$defs/site" },
+        "location_source": { "type": "string" },
+        "confidence": { "enum": ["confirmed", "inferred", "unknown"] }
+      }
+    },
+    "site": {
+      "type": ["object", "null"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "country": { "type": "string" },
+        "lat": { "type": ["number", "null"] },
+        "lon": { "type": ["number", "null"] },
+        "type": { "type": "string" }
       }
     }
   }

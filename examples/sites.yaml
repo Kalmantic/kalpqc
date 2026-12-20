@@ -1,0 +1,34 @@
+# Bank site catalogue for KalPQC. Confirmed locations come from this file.
+sites:
+  - id: mum-dc1
+    name: Mumbai DC1
+    city: Mumbai
+    state: Maharashtra
+    country: IN
+    lat: 19.0760
+    lon: 72.8777
+    type: datacenter
+  - id: chn-dc1
+    name: Chennai DC1
+    city: Chennai
+    state: Tamil Nadu
+    country: IN
+    lat: 13.0827
+    lon: 80.2707
+    type: datacenter
+
+assets:
+  - asset: payments.bank.example
+    site: mum-dc1
+
+subnets:
+  - cidr: 10.10.0.0/16
+    site: mum-dc1
+  - cidr: 10.20.0.0/16
+    site: chn-dc1
+
+patterns:
+  - regex: '^(?P<site>mum|chn|blr)-'
+    map:
+      mum: mum-dc1
+      chn: chn-dc1

@@ -16,6 +16,8 @@ fn file_scan_opens_no_socket() {
             "bank-baseline",
             "--no-dns",
             "--no-monitor",
+            "--sites",
+            root.join("examples/sites.yaml").to_str().unwrap(),
             "--out",
             out.to_str().unwrap(),
             "--history",

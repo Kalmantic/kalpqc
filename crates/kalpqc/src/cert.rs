@@ -48,6 +48,16 @@ pub fn cert_facts(cert: &X509Certificate<'_>) -> Map<String, Value> {
     let mut facts = Map::new();
     facts.insert("cert.subject".into(), json!(cert.subject().to_string()));
     facts.insert("cert.issuer".into(), json!(cert.issuer().to_string()));
+    // Subject locality fields are already on the certificate. Locate reads them offline.
+    if let Some(value) = cert.subject().iter_locality().next().and_then(|item| item.as_str().ok()) {
+        facts.insert("cert.locality".into(), json!(value));
+    }
+    if let Some(value) = cert.subject().iter_state_or_province().next().and_then(|item| item.as_str().ok()) {
+        facts.insert("cert.state".into(), json!(value));
+    }
+    if let Some(value) = cert.subject().iter_country().next().and_then(|item| item.as_str().ok()) {
+        facts.insert("cert.country".into(), json!(value));
+    }
     facts.insert("cert.not_before".into(), json!(rfc3339(not_before)));
     facts.insert("cert.not_after".into(), json!(rfc3339(not_after)));
     facts.insert("cert.days_remaining".into(), json!((not_after - now).whole_days()));

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Add offline physical-location inference. Each asset gets a site, a location source, and a confidence of confirmed, inferred, or unknown.
+- Location sources, highest first: asset register, subnet map, hostname pattern, certificate subject, shipped cloud IP ranges, and an optional bank-supplied GeoIP database.
+- RFC1918 addresses without a subnet map stay unknown. Locate adds no network traffic.
+- Findings schema 1.1.0 and the CBOM carry site fields. `kalpqc sites --init` writes an example catalogue. `kalpqc report --format pdf-data` writes the JSON blocks for a bank PDF renderer.
+
 ## 0.3.0
 
 - Continuous monitoring is on by default. History lives under `.kalpqc/`. The rescan interval is configurable. A due rescan writes a diff of new weak crypto, fixed items, certificates nearing expiry, and newly hit deadlines, updates the living CBOM, and writes the egress proof.

@@ -52,7 +52,7 @@ fn call(name: &str, args: Value) -> Result<String, String> {
     match name {
         "scan_code" | "scan_files" => {
             let path = args.get("path").and_then(Value::as_str).ok_or("path is required")?;
-            let report = run_scan(&[], &ScanOptions { profile: "bank-baseline".into(), paths: vec![path.into()], timeout: 4.0, dns: false })?;
+            let report = run_scan(&[], &ScanOptions { profile: "bank-baseline".into(), paths: vec![path.into()], timeout: 4.0, dns: false, sites: None, geoip: None })?;
             Ok(findings(&report).to_string())
         }
         "read_report" => {
@@ -77,7 +77,7 @@ fn call(name: &str, args: Value) -> Result<String, String> {
                 return Err("network scans are refused unless an allowlist is passed".into());
             }
             let targets: Vec<_> = allow.iter().filter_map(Value::as_str).map(parse_token).collect();
-            let report = run_scan(&targets, &ScanOptions { profile: "bank-baseline".into(), paths: Vec::new(), timeout: 4.0, dns: false })?;
+            let report = run_scan(&targets, &ScanOptions { profile: "bank-baseline".into(), paths: Vec::new(), timeout: 4.0, dns: false, sites: None, geoip: None })?;
             Ok(findings(&report).to_string())
         }
         _ => Err(format!("unknown tool {name}")),

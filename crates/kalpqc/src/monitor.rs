@@ -118,6 +118,8 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         paths,
         timeout: schedule.timeout,
         dns: schedule.dns,
+        sites: None,
+        geoip: None,
     })?;
     let out = Path::new(&schedule.out_dir);
     write_outputs(&report, out).map_err(|err| err.to_string())?;

@@ -11,13 +11,18 @@ pub mod egress;
 pub mod engine;
 pub mod export;
 pub mod files;
+pub mod cloud;
+pub mod geoip;
 pub mod history;
 pub mod http;
+pub mod locate;
 pub mod matcher;
 pub mod mcp;
 pub mod model;
 pub mod monitor;
 pub mod pcap;
+pub mod pdfdata;
+pub mod sites;
 pub mod regulator;
 pub mod report;
 pub mod sandbox;
@@ -25,6 +30,6 @@ pub mod ssh;
 pub mod targets;
 pub mod tls;
 
-pub const VERSION: &str = "0.3.0";
+pub const VERSION: &str = "0.4.0";
 
 pub const NOTICE: &str = "KalPQC is a read-only defensive scanner.\nScan only systems you are authorized to test.\nIt does not exploit, brute-force, or submit credentials.\nIt makes no telemetry or update calls.\n";

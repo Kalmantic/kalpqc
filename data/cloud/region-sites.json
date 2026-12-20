@@ -1,0 +1,261 @@
+{
+  "af-south-1": {
+    "city": "Cape Town",
+    "state": "Western Cape",
+    "country": "ZA",
+    "lat": -33.9249,
+    "lon": 18.4241
+  },
+  "ap-east-1": {
+    "city": "Hong Kong",
+    "state": "Hong Kong",
+    "country": "HK",
+    "lat": 22.3193,
+    "lon": 114.1694
+  },
+  "ap-south-1": {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "country": "IN",
+    "lat": 19.076,
+    "lon": 72.8777
+  },
+  "ap-south-2": {
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "IN",
+    "lat": 17.385,
+    "lon": 78.4867
+  },
+  "ap-southeast-1": {
+    "city": "Singapore",
+    "state": "Singapore",
+    "country": "SG",
+    "lat": 1.3521,
+    "lon": 103.8198
+  },
+  "ap-southeast-2": {
+    "city": "Sydney",
+    "state": "New South Wales",
+    "country": "AU",
+    "lat": -33.8688,
+    "lon": 151.2093
+  },
+  "ap-southeast-3": {
+    "city": "Jakarta",
+    "state": "Jakarta",
+    "country": "ID",
+    "lat": -6.2088,
+    "lon": 106.8456
+  },
+  "ap-northeast-1": {
+    "city": "Tokyo",
+    "state": "Tokyo",
+    "country": "JP",
+    "lat": 35.6762,
+    "lon": 139.6503
+  },
+  "ap-northeast-2": {
+    "city": "Seoul",
+    "state": "Seoul",
+    "country": "KR",
+    "lat": 37.5665,
+    "lon": 126.978
+  },
+  "ap-northeast-3": {
+    "city": "Osaka",
+    "state": "Osaka",
+    "country": "JP",
+    "lat": 34.6937,
+    "lon": 135.5023
+  },
+  "ca-central-1": {
+    "city": "Montreal",
+    "state": "Quebec",
+    "country": "CA",
+    "lat": 45.5017,
+    "lon": -73.5673
+  },
+  "eu-central-1": {
+    "city": "Frankfurt",
+    "state": "Hesse",
+    "country": "DE",
+    "lat": 50.1109,
+    "lon": 8.6821
+  },
+  "eu-west-1": {
+    "city": "Dublin",
+    "state": "Leinster",
+    "country": "IE",
+    "lat": 53.3498,
+    "lon": -6.2603
+  },
+  "eu-west-2": {
+    "city": "London",
+    "state": "England",
+    "country": "GB",
+    "lat": 51.5074,
+    "lon": -0.1278
+  },
+  "eu-west-3": {
+    "city": "Paris",
+    "state": "Ile-de-France",
+    "country": "FR",
+    "lat": 48.8566,
+    "lon": 2.3522
+  },
+  "eu-north-1": {
+    "city": "Stockholm",
+    "state": "Stockholm",
+    "country": "SE",
+    "lat": 59.3293,
+    "lon": 18.0686
+  },
+  "eu-south-1": {
+    "city": "Milan",
+    "state": "Lombardy",
+    "country": "IT",
+    "lat": 45.4642,
+    "lon": 9.19
+  },
+  "me-south-1": {
+    "city": "Manama",
+    "state": "Capital",
+    "country": "BH",
+    "lat": 26.2285,
+    "lon": 50.586
+  },
+  "sa-east-1": {
+    "city": "Sao Paulo",
+    "state": "Sao Paulo",
+    "country": "BR",
+    "lat": -23.5558,
+    "lon": -46.6396
+  },
+  "us-east-1": {
+    "city": "Ashburn",
+    "state": "Virginia",
+    "country": "US",
+    "lat": 39.0438,
+    "lon": -77.4874
+  },
+  "us-east-2": {
+    "city": "Columbus",
+    "state": "Ohio",
+    "country": "US",
+    "lat": 39.9612,
+    "lon": -82.9988
+  },
+  "us-west-1": {
+    "city": "San Jose",
+    "state": "California",
+    "country": "US",
+    "lat": 37.3382,
+    "lon": -121.8863
+  },
+  "us-west-2": {
+    "city": "Boardman",
+    "state": "Oregon",
+    "country": "US",
+    "lat": 45.8399,
+    "lon": -119.7006
+  },
+  "asia-south1": {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "country": "IN",
+    "lat": 19.076,
+    "lon": 72.8777
+  },
+  "asia-south2": {
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "IN",
+    "lat": 28.6139,
+    "lon": 77.209
+  },
+  "asia-southeast1": {
+    "city": "Singapore",
+    "state": "Singapore",
+    "country": "SG",
+    "lat": 1.3521,
+    "lon": 103.8198
+  },
+  "europe-west1": {
+    "city": "St Ghislain",
+    "state": "Hainaut",
+    "country": "BE",
+    "lat": 50.4482,
+    "lon": 3.8186
+  },
+  "us-central1": {
+    "city": "Council Bluffs",
+    "state": "Iowa",
+    "country": "US",
+    "lat": 41.2619,
+    "lon": -95.8608
+  },
+  "centralindia": {
+    "city": "Pune",
+    "state": "Maharashtra",
+    "country": "IN",
+    "lat": 18.5204,
+    "lon": 73.8567
+  },
+  "southindia": {
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "country": "IN",
+    "lat": 13.0827,
+    "lon": 80.2707
+  },
+  "westindia": {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "country": "IN",
+    "lat": 19.076,
+    "lon": 72.8777
+  },
+  "jioindiawest": {
+    "city": "Jamnagar",
+    "state": "Gujarat",
+    "country": "IN",
+    "lat": 22.4707,
+    "lon": 70.0577
+  },
+  "southeastasia": {
+    "city": "Singapore",
+    "state": "Singapore",
+    "country": "SG",
+    "lat": 1.3521,
+    "lon": 103.8198
+  },
+  "eastus": {
+    "city": "Boydton",
+    "state": "Virginia",
+    "country": "US",
+    "lat": 36.6676,
+    "lon": -78.3875
+  },
+  "westeurope": {
+    "city": "Amsterdam",
+    "state": "North Holland",
+    "country": "NL",
+    "lat": 52.3676,
+    "lon": 4.9041
+  },
+  "northeurope": {
+    "city": "Dublin",
+    "state": "Leinster",
+    "country": "IE",
+    "lat": 53.3498,
+    "lon": -6.2603
+  },
+  "uksouth": {
+    "city": "London",
+    "state": "England",
+    "country": "GB",
+    "lat": 51.5074,
+    "lon": -0.1278
+  }
+}

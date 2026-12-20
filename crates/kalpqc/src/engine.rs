@@ -18,6 +18,10 @@ pub struct ScanOptions {
     pub paths: Vec<String>,
     pub timeout: f64,
     pub dns: bool,
+    /// Bank site catalogue. Locate stays offline.
+    pub sites: Option<String>,
+    /// Optional offline GeoIP database. Public IPs only.
+    pub geoip: Option<String>,
 }
 
 /// Run one scan and return the report document.
@@ -73,6 +77,17 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
             assets.extend(collect_code(path));
         }
     }
+    // Reuse addresses the scan already resolved. Locate does not look anything up again.
+    for asset in &mut assets {
+        let host = ["tls.host", "ssh.host", "http.host"].iter().find_map(|key| asset.facts.get(*key).and_then(Value::as_str).map(str::to_string));
+        if let Some(host) = host {
+            if let Ok(ip) = host.parse::<std::net::IpAddr>() {
+                asset.set("net.ip", ip.to_string());
+            } else if let Some(ip) = crate::tls::resolved_ip(&host) {
+                asset.set("net.ip", ip);
+            }
+        }
+    }
     assets.sort_by(|a, b| a.asset_id.cmp(&b.asset_id));
     let mut inventory = Asset::new("inventory:scan", "inventory", "scan inventory");
     inventory.set("inventory.cbom", true);
@@ -82,7 +97,7 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
     let results = evaluate_checks(&assets, &checks);
     let scores = score(&results);
     let deadline_data = catalog::deadlines();
-    Ok(json!({
+    let mut report = json!({
         "tool": "kalpqc",
         "tool_version": crate::VERSION,
         "generated_at": OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default(),
@@ -98,7 +113,9 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         "regulatory_coverage": coverage(&results),
         "agility": agility(&results),
         "executive": executive(&assets, &results, &scores),
-    }))
+    });
+    crate::locate::apply(&mut report, options.sites.as_deref().map(std::path::Path::new), options.geoip.as_deref())?;
+    Ok(report)
 }
 
 fn evaluate_checks(assets: &[Asset], checks: &[Check]) -> Vec<ControlResult> {
