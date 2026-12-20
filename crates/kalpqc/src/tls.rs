@@ -40,6 +40,18 @@ pub fn take_connects() -> Vec<(String, u16)> {
     CONNECTS.lock().map(|mut rows| std::mem::take(&mut *rows)).unwrap_or_default()
 }
 
+/// Copy the connections recorded so far. A later proof rewrite must still see them.
+pub fn snapshot_connects() -> Vec<(String, u16)> {
+    CONNECTS.lock().map(|rows| rows.clone()).unwrap_or_default()
+}
+
+/// Drop connection records from an earlier scan in this process.
+pub fn clear_connects() {
+    if let Ok(mut rows) = CONNECTS.lock() {
+        rows.clear();
+    }
+}
+
 pub fn collect_tls(host: &str, port: u16, timeout: Duration) -> Asset {
     let mut asset = Asset::new(format!("tls:{host}:{port}"), "tls", format!("{host}:{port}"));
     asset.set("tls.host", host);

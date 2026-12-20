@@ -16,11 +16,12 @@ pub const CSV_COLUMNS: &[&str] = &[
 
 pub fn write_outputs(report: &Value, out: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(out)?;
-    std::fs::write(out.join("report.json"), serde_json::to_string_pretty(report).unwrap_or_default() + "\n")?;
-    std::fs::write(out.join("cbom.json"), serde_json::to_string_pretty(&cbom(report)).unwrap_or_default() + "\n")?;
-    std::fs::write(out.join("cbom-certin.csv"), csv(report))?;
-    std::fs::write(out.join("findings.json"), serde_json::to_string_pretty(&findings(report)).unwrap_or_default() + "\n")?;
-    std::fs::write(out.join("report.html"), crate::report::render(report))?;
+    // Rename into place so a crash cannot leave a half-written report as the current evidence.
+    crate::egress::write_atomic(&out.join("report.json"), &(serde_json::to_string_pretty(report).unwrap_or_default() + "\n"))?;
+    crate::egress::write_atomic(&out.join("cbom.json"), &(serde_json::to_string_pretty(&cbom(report)).unwrap_or_default() + "\n"))?;
+    crate::egress::write_atomic(&out.join("cbom-certin.csv"), &csv(report))?;
+    crate::egress::write_atomic(&out.join("findings.json"), &(serde_json::to_string_pretty(&findings(report)).unwrap_or_default() + "\n"))?;
+    crate::egress::write_atomic(&out.join("report.html"), &crate::report::render(report))?;
     Ok(())
 }
 

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// Current schema version stored in PRAGMA user_version.
-pub const SCHEMA_VERSION: i32 = 2;
+pub const SCHEMA_VERSION: i32 = 3;
 
 const BUSY_MS: u32 = 5_000;
 
@@ -25,6 +25,8 @@ pub struct Schedule {
     pub timeout: f64,
     pub sites: Option<String>,
     pub geoip: Option<String>,
+    /// Directory the scan ran from. Relative schedule paths resolve against this, not the current cwd.
+    pub scan_cwd: Option<String>,
 }
 
 /// Values stored for the next local rescan.
@@ -118,10 +120,25 @@ impl Store {
 
     /// Record export and alert outcomes after a successful commit. Does not change the run row's report.
     pub fn record_export_status(&self, run_id: &str, export_status: &str, alert_status: &str) -> Result<(), String> {
-        self.conn.execute(
+        let changed = self.conn.execute(
             "UPDATE runs SET export_status = ?1, alert_status = ?2 WHERE id = ?3",
             rusqlite::params![export_status, alert_status, run_id],
-        ).map_err(|err| err.to_string())?;
+        ).map_err(|err| format!("export status update failed: {err}"))?;
+        if changed != 1 {
+            return Err(format!("export status update failed: no run row for {run_id}"));
+        }
+        Ok(())
+    }
+
+    /// Record a terminal commit status. Zero updated rows is an error.
+    pub fn record_commit_status(&self, run_id: &str, commit_status: &str) -> Result<(), String> {
+        let changed = self.conn.execute(
+            "UPDATE runs SET commit_status = ?1 WHERE id = ?2",
+            rusqlite::params![commit_status, run_id],
+        ).map_err(|err| format!("commit status update failed: {err}"))?;
+        if changed != 1 {
+            return Err(format!("commit status update failed: no run row for {run_id}"));
+        }
         Ok(())
     }
 }
@@ -162,7 +179,7 @@ fn insert_run(conn: &Connection, report: &Value) -> Result<String, String> {
     let scores = report.get("scores").cloned().unwrap_or(Value::Null);
     // Empty assessments store NULL readiness, not zero.
     let readiness = scores.get("readiness").and_then(Value::as_i64);
-    conn.execute(
+    let changed = conn.execute(
         "INSERT INTO runs (id, started_at, profile, readiness, failed, report_json, commit_status, export_status, alert_status) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         rusqlite::params![
             run_id,
@@ -175,22 +192,41 @@ fn insert_run(conn: &Connection, report: &Value) -> Result<String, String> {
             "pending",
             "pending",
         ],
-    ).map_err(|err| err.to_string())?;
+    ).map_err(|err| format!("commit status update failed: {err}"))?;
+    if changed != 1 {
+        return Err("commit status update failed: run row was not inserted".into());
+    }
     Ok(run_id)
 }
 
 fn write_schedule(conn: &Connection, row: &ScheduleWrite<'_>) -> Result<(), String> {
-    conn.execute("DELETE FROM schedule", []).map_err(|err| err.to_string())?;
-    conn.execute(
-        "INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout, sites, geoip, last_run) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-        rusqlite::params![row.targets, row.paths, row.profile, row.interval_hours as i64, row.out_dir, row.dns as i64, row.timeout, row.sites, row.geoip, row.last_run],
-    ).map_err(|err| err.to_string())?;
+    // Read the original scan directory before the old schedule row is replaced.
+    let existing_cwd: Option<String> = match conn.query_row(
+        "SELECT scan_cwd FROM schedule ORDER BY id DESC LIMIT 1",
+        [],
+        |row| row.get(0),
+    ) {
+        Ok(value) => value,
+        Err(rusqlite::Error::QueryReturnedNoRows) => None,
+        Err(error) => return Err(format!("schedule update failed: {error}")),
+    };
+    conn.execute("DELETE FROM schedule", []).map_err(|err| format!("schedule update failed: {err}"))?;
+    let scan_cwd = existing_cwd.filter(|value| !value.is_empty()).unwrap_or_else(|| {
+        std::env::current_dir().map(|cwd| cwd.to_string_lossy().into_owned()).unwrap_or_default()
+    });
+    let changed = conn.execute(
+        "INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout, sites, geoip, last_run, scan_cwd) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+        rusqlite::params![row.targets, row.paths, row.profile, row.interval_hours as i64, row.out_dir, row.dns as i64, row.timeout, row.sites, row.geoip, row.last_run, scan_cwd],
+    ).map_err(|err| format!("schedule update failed: {err}"))?;
+    if changed != 1 {
+        return Err("schedule update failed: schedule row was not inserted".into());
+    }
     Ok(())
 }
 
 fn read_schedule(conn: &Connection) -> Result<Option<Schedule>, String> {
     let row = conn.query_row(
-        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, sites, geoip FROM schedule ORDER BY id DESC LIMIT 1",
+        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, sites, geoip, scan_cwd FROM schedule ORDER BY id DESC LIMIT 1",
         [],
         |row| Ok(Schedule {
             targets: row.get(0)?,
@@ -203,6 +239,7 @@ fn read_schedule(conn: &Connection) -> Result<Option<Schedule>, String> {
             timeout: row.get(7)?,
             sites: row.get(8)?,
             geoip: row.get(9)?,
+            scan_cwd: row.get(10)?,
         }),
     );
     match row {
@@ -372,6 +409,11 @@ const MIGRATIONS: &[Migration] = &[
               ALTER TABLE runs ADD COLUMN export_status TEXT;
               ALTER TABLE runs ADD COLUMN alert_status TEXT;",
     },
+    // Version 3 stores the original scan directory so relative schedule paths stay anchored.
+    Migration {
+        version: 3,
+        sql: "",
+    },
 ];
 
 fn apply_fresh_schema(conn: &Connection) -> Result<(), String> {
@@ -398,7 +440,8 @@ fn apply_fresh_schema(conn: &Connection) -> Result<(), String> {
             dns INTEGER NOT NULL DEFAULT 1,
             timeout REAL NOT NULL DEFAULT 8,
             sites TEXT,
-            geoip TEXT
+            geoip TEXT,
+            scan_cwd TEXT
         );",
     ).map_err(|err| err.to_string())?;
     conn.pragma_update(None, "user_version", SCHEMA_VERSION).map_err(|err| err.to_string())?;
@@ -419,6 +462,9 @@ fn apply_migrations(path: &Path, from: i32) -> Result<(), String> {
             add_column_if_missing(&tx, "schedule", "timeout", "REAL NOT NULL DEFAULT 8")?;
             add_column_if_missing(&tx, "schedule", "sites", "TEXT")?;
             add_column_if_missing(&tx, "schedule", "geoip", "TEXT")?;
+        } else if migration.version == 3 {
+            add_column_if_missing(&tx, "schedule", "scan_cwd", "TEXT")?;
+            anchor_legacy_schedule(&tx)?;
         } else if !migration.sql.is_empty() {
             // A column may already exist if a previous interrupted attempt restored and retried.
             if !column_exists(&tx, "runs", "commit_status")? {
@@ -428,6 +474,47 @@ fn apply_migrations(path: &Path, from: i32) -> Result<(), String> {
         fail_hook(migration.version)?;
         tx.pragma_update(None, "user_version", migration.version).map_err(|err| err.to_string())?;
         tx.commit().map_err(|err| err.to_string())?;
+    }
+    Ok(())
+}
+
+/// Copy scan_cwd from the latest report when the schedule lacks it, then rewrite relative paths.
+fn anchor_legacy_schedule(conn: &Connection) -> Result<(), String> {
+    if !table_exists(conn, "schedule")? {
+        return Ok(());
+    }
+    let schedule = read_schedule(conn)?;
+    let Some(schedule) = schedule else { return Ok(()) };
+    let mut cwd = schedule.scan_cwd.clone().filter(|value| !value.is_empty());
+    if cwd.is_none() {
+        if let Ok(text) = conn.query_row("SELECT report_json FROM runs ORDER BY started_at DESC LIMIT 1", [], |row| row.get::<_, String>(0)) {
+            if let Ok(report) = serde_json::from_str::<Value>(&text) {
+                cwd = ["scan_cwd", "cwd", "scan_root"].iter().find_map(|key| {
+                    report.get(*key).and_then(Value::as_str).filter(|value| !value.is_empty()).map(str::to_string)
+                });
+            }
+        }
+    }
+    let Some(cwd) = cwd else { return Ok(()) };
+    let entries = crate::targets::decode_path_entries(&schedule.paths);
+    let mut anchored = Vec::new();
+    for entry in entries {
+        let open = if Path::new(&entry.open).is_absolute() {
+            entry.open.clone()
+        } else {
+            // Join the stored scan directory. Do not use the process cwd.
+            let joined = Path::new(&cwd).join(&entry.open);
+            std::fs::canonicalize(&joined).unwrap_or(joined).to_string_lossy().into_owned()
+        };
+        anchored.push(crate::targets::PathEntry { open, spelling: entry.spelling });
+    }
+    let paths = crate::targets::encode_path_entries(&anchored);
+    let changed = conn.execute(
+        "UPDATE schedule SET paths = ?1, scan_cwd = ?2 WHERE id = (SELECT id FROM schedule ORDER BY id DESC LIMIT 1)",
+        rusqlite::params![paths, cwd],
+    ).map_err(|err| format!("schedule update failed: {err}"))?;
+    if changed != 1 {
+        return Err("schedule update failed: legacy schedule row was not updated".into());
     }
     Ok(())
 }
@@ -519,6 +606,7 @@ fn read_schedule_legacy(conn: &Connection) -> Result<Option<Schedule>, String> {
         timeout: row.get(7)?,
         sites: row.get(8)?,
         geoip: row.get(9)?,
+        scan_cwd: None,
     }));
     match row {
         Ok(schedule) => Ok(Some(schedule)),
@@ -565,6 +653,22 @@ pub fn quick_check(path: &Path) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_status_row_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("history.db");
+        let report = serde_json::json!({"run_id":"aaa111","generated_at":"2026-12-20T00:00:00Z","profile":"bank-baseline","scores":{"readiness":10,"failed":1}});
+        commit_run_with_schedule(&path, &report, &ScheduleWrite {
+            targets: "[]", paths: "[]", profile: "bank-baseline", out_dir: "out",
+            interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None,
+        }).unwrap();
+        let store = Store::open_write(&path).unwrap();
+        let error = store.record_export_status("missing", "ok", "skipped").unwrap_err();
+        assert!(error.contains("export status"), "{error}");
+        let commit = store.record_commit_status("missing", "recorded").unwrap_err();
+        assert!(commit.contains("commit status"), "{commit}");
+    }
 
     #[test]
     fn review_14_latest_does_not_create_a_database() {

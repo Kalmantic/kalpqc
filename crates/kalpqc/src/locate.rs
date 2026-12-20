@@ -14,6 +14,8 @@ pub struct Placement {
     pub site: Option<Site>,
     pub source: String,
     pub confidence: String,
+    /// Set when two catalogue entries tie and the location stays unknown.
+    pub note: Option<String>,
 }
 
 /// Apply location to every asset in a finished report.
@@ -39,37 +41,144 @@ pub fn apply(report: &mut Value, sites_path: Option<&Path>, geoip_path: Option<&
 }
 
 /// Locate one asset. RFC1918 addresses without a register or subnet stay unknown unless a higher name or certificate source matches.
+/// Catalogue order is exact host, path, or IP, then longest CIDR, then longest path prefix, then hostname pattern.
 pub fn locate_asset(asset: &Value, catalogue: &Catalogue, prefixes: &[cloud::Prefix], reader: Option<&maxminddb::Reader<Vec<u8>>>) -> Placement {
-    let name = asset_keys(asset);
-    if let Some(site_id) = catalogue.assets.iter().find(|(key, _)| name.iter().any(|item| catalogue_key_matches(item, key))).map(|(_, site)| site.clone()) {
-        return confirmed(catalogue, &site_id, "asset-register");
+    match catalogue_site(asset, catalogue) {
+        CatalogueHit::Site(site_id, source) => return confirmed(catalogue, &site_id, source),
+        CatalogueHit::Ambiguous(note) => {
+            return Placement { site: None, source: "ambiguous".into(), confidence: "unknown".into(), note: Some(note) };
+        }
+        CatalogueHit::None => {}
     }
     let ip = asset_ip(asset);
-    if let Some(ip) = ip {
-        if let Some((_, site_id)) = catalogue.subnets.iter().find(|(cidr, _)| cidr_contains(cidr, ip)) {
-            return confirmed(catalogue, site_id, "subnet-map");
+    match pattern_site(asset, catalogue) {
+        CatalogueHit::Site(site_id, _) => return inferred(catalogue, &site_id, "hostname-pattern"),
+        CatalogueHit::Ambiguous(note) => {
+            return Placement { site: None, source: "ambiguous".into(), confidence: "unknown".into(), note: Some(note) };
         }
-    }
-    if let Some(site_id) = pattern_site(asset, catalogue) {
-        return inferred(catalogue, &site_id, "hostname-pattern");
+        CatalogueHit::None => {}
     }
     if let Some(site) = cert_site(asset) {
-        return Placement { site: Some(site), source: "certificate-subject".into(), confidence: "inferred".into() };
+        return Placement { site: Some(site), source: "certificate-subject".into(), confidence: "inferred".into(), note: None };
     }
     // Private addresses are never guessed from cloud ranges or GeoIP.
     if let Some(ip) = ip {
         if !is_private(ip) {
             if let Some(site) = cloud::lookup(ip, prefixes) {
-                return Placement { site: Some(site), source: "cloud-range".into(), confidence: "inferred".into() };
+                return Placement { site: Some(site), source: "cloud-range".into(), confidence: "inferred".into(), note: None };
             }
             if let Some(reader) = reader {
                 if let Some(site) = geoip::lookup(reader, ip) {
-                    return Placement { site: Some(site), source: "geoip".into(), confidence: "inferred".into() };
+                    return Placement { site: Some(site), source: "geoip".into(), confidence: "inferred".into(), note: None };
                 }
             }
         }
     }
-    Placement { site: None, source: "none".into(), confidence: "unknown".into() }
+    Placement { site: None, source: "none".into(), confidence: "unknown".into(), note: None }
+}
+
+enum CatalogueHit {
+    Site(String, &'static str),
+    Ambiguous(String),
+    None,
+}
+
+/// Exact catalogue keys win. Then the longest CIDR. Then the longest path prefix on a component boundary.
+fn catalogue_site(asset: &Value, catalogue: &Catalogue) -> CatalogueHit {
+    let keys = asset_keys(asset);
+    let mut exact = Vec::new();
+    for (key, site) in &catalogue.assets {
+        if keys.iter().any(|item| item == key || ip_equal(item, key) || crate::identity::same_file(item, key)) {
+            exact.push(site.clone());
+        }
+    }
+    if let Some(hit) = unique_site(exact, "exact catalogue match") {
+        return hit;
+    }
+    if let Some(ip) = asset_ip(asset) {
+        let mut best_bits = None;
+        let mut sites = Vec::new();
+        for (cidr, site) in &catalogue.subnets {
+            if !cidr_contains(cidr, ip) {
+                continue;
+            }
+            let bits = cidr.split_once('/').and_then(|(_, bits)| bits.parse::<u32>().ok()).unwrap_or(0);
+            match best_bits {
+                Some(best) if bits < best => {}
+                Some(best) if bits == best => sites.push(site.clone()),
+                _ => {
+                    best_bits = Some(bits);
+                    sites.clear();
+                    sites.push(site.clone());
+                }
+            }
+        }
+        if let Some(hit) = unique_site(sites, "CIDR prefix") {
+            return hit;
+        }
+    }
+    let mut best_len = 0usize;
+    let mut prefix_sites = Vec::new();
+    for (key, site) in &catalogue.assets {
+        if !keys.iter().any(|item| path_prefix_match(item, key)) {
+            continue;
+        }
+        let len = key.trim_end_matches('/').len();
+        if len < best_len {
+            continue;
+        }
+        if len > best_len {
+            best_len = len;
+            prefix_sites.clear();
+        }
+        prefix_sites.push(site.clone());
+    }
+    if let Some(hit) = unique_site(prefix_sites, "path prefix") {
+        return hit;
+    }
+    // A filename key matches only the final path component, never a longer name that merely starts with it.
+    let mut base_sites = Vec::new();
+    for (key, site) in &catalogue.assets {
+        if key.contains('/') || key.contains('\\') {
+            continue;
+        }
+        if keys.iter().any(|item| Path::new(item).file_name().and_then(|name| name.to_str()) == Some(key.as_str())) {
+            base_sites.push(site.clone());
+        }
+    }
+    unique_site(base_sites, "file name").unwrap_or(CatalogueHit::None)
+}
+
+fn unique_site(mut sites: Vec<String>, label: &str) -> Option<CatalogueHit> {
+    sites.sort();
+    sites.dedup();
+    match sites.len() {
+        0 => None,
+        1 => Some(CatalogueHit::Site(sites.remove(0), source_for(label))),
+        _ => Some(CatalogueHit::Ambiguous(format!("ambiguous {label}: {}", sites.join(", ")))),
+    }
+}
+
+fn source_for(label: &str) -> &'static str {
+    if label.starts_with("CIDR") { "subnet-map" } else { "asset-register" }
+}
+
+fn ip_equal(left: &str, right: &str) -> bool {
+    match (left.parse::<IpAddr>(), right.parse::<IpAddr>()) {
+        (Ok(left), Ok(right)) => left == right,
+        _ => false,
+    }
+}
+
+/// True when `key` is the asset path or a directory prefix of it, on a component boundary.
+/// `/data/app` matches `/data/app/cert.pem` and does not match `/data/application`.
+fn path_prefix_match(asset_path: &str, key: &str) -> bool {
+    let key = key.trim_end_matches('/');
+    if key.is_empty() || key == "." {
+        return false;
+    }
+    let path = asset_path.trim_end_matches('/');
+    path == key || path.starts_with(&format!("{key}/"))
 }
 
 /// True when `ip` sits inside `cidr`.
@@ -99,29 +208,15 @@ pub fn is_private(ip: IpAddr) -> bool {
 }
 
 fn confirmed(catalogue: &Catalogue, site_id: &str, source: &str) -> Placement {
-    Placement { site: catalogue.sites.get(site_id).cloned().or_else(|| Some(bare(site_id))), source: source.into(), confidence: "confirmed".into() }
+    Placement { site: catalogue.sites.get(site_id).cloned().or_else(|| Some(bare(site_id))), source: source.into(), confidence: "confirmed".into(), note: None }
 }
 
 fn inferred(catalogue: &Catalogue, site_id: &str, source: &str) -> Placement {
-    Placement { site: catalogue.sites.get(site_id).cloned().or_else(|| Some(bare(site_id))), source: source.into(), confidence: "inferred".into() }
+    Placement { site: catalogue.sites.get(site_id).cloned().or_else(|| Some(bare(site_id))), source: source.into(), confidence: "inferred".into(), note: None }
 }
 
 fn bare(id: &str) -> Site {
     Site { id: id.into(), name: id.into(), city: String::new(), state: String::new(), country: String::new(), lat: None, lon: None, kind: "site".into() }
-}
-
-/// Match a catalogue key to an asset name or path.
-/// Relative keys still match after a scan records the absolute host path.
-fn catalogue_key_matches(asset_key: &str, catalogue_key: &str) -> bool {
-    if asset_key == catalogue_key || crate::identity::same_file(asset_key, catalogue_key) {
-        return true;
-    }
-    if Path::new(catalogue_key).is_absolute() {
-        return false;
-    }
-    let key = catalogue_key.trim_start_matches("./");
-    let path = asset_key.trim_end_matches('/');
-    path == key || path.ends_with(&format!("/{key}"))
 }
 
 fn asset_keys(asset: &Value) -> Vec<String> {
@@ -131,7 +226,7 @@ fn asset_keys(asset: &Value) -> Vec<String> {
             keys.push(value.to_string());
         }
     }
-    for key in ["tls.host", "ssh.host", "http.host", "file.path"] {
+    for key in ["tls.host", "ssh.host", "http.host", "file.path", "file.canonical", "net.ip"] {
         if let Some(value) = asset.get("facts").and_then(|facts| facts.get(key)).and_then(Value::as_str) {
             keys.push(value.to_string());
         }
@@ -150,23 +245,25 @@ fn asset_ip(asset: &Value) -> Option<IpAddr> {
     crate::tls::resolved_ip(host)?.parse().ok()
 }
 
-fn pattern_site(asset: &Value, catalogue: &Catalogue) -> Option<String> {
+fn pattern_site(asset: &Value, catalogue: &Catalogue) -> CatalogueHit {
     // Prefer the bare hostname the scan already used. Asset names often add a port.
-    let host = ["tls.host", "ssh.host", "http.host"].iter().find_map(|key| {
+    let Some(host) = ["tls.host", "ssh.host", "http.host"].iter().find_map(|key| {
         asset.get("facts").and_then(|facts| facts.get(*key)).and_then(Value::as_str).map(str::to_string)
-    }).or_else(|| asset.get("name").and_then(Value::as_str).map(|name| name.split(':').next().unwrap_or(name).to_string()))?;
+    }).or_else(|| asset.get("name").and_then(Value::as_str).map(|name| name.split(':').next().unwrap_or(name).to_string())) else {
+        return CatalogueHit::None;
+    };
+    let mut sites = Vec::new();
     for (regex, map) in &catalogue.patterns {
         if let Some(caps) = regex.captures(&host) {
             let token = caps.name("site").map(|item| item.as_str()).unwrap_or("");
             if let Some(site) = map.get(token) {
-                return Some(site.clone());
-            }
-            if !token.is_empty() {
-                return Some(token.to_string());
+                sites.push(site.clone());
+            } else if !token.is_empty() {
+                sites.push(token.to_string());
             }
         }
     }
-    None
+    unique_site(sites, "hostname pattern").unwrap_or(CatalogueHit::None)
 }
 
 fn cert_site(asset: &Value) -> Option<Site> {
@@ -193,6 +290,9 @@ fn write_asset(asset: &mut Value, placement: &Placement) {
     asset["location_source"] = json!(placement.source);
     asset["confidence"] = json!(placement.confidence);
     asset["site"] = placement.site.as_ref().map(site_json).unwrap_or(Value::Null);
+    if let Some(note) = &placement.note {
+        asset["location_note"] = json!(note);
+    }
 }
 
 pub fn site_json(site: &Site) -> Value {

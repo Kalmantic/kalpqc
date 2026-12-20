@@ -96,6 +96,30 @@ fn cloud_range_matches_a_public_aws_address() {
 }
 
 #[test]
+fn path_prefix_does_not_match_a_longer_sibling_name() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("sites.yaml");
+    std::fs::write(&path, "sites:\n  - id: app\n    name: App\n  - id: application\n    name: Application\nassets:\n  - asset: /data/app\n    site: app\n  - asset: /data/application\n    site: application\n").unwrap();
+    let catalogue = sites::load(Some(&path)).unwrap();
+    let asset = json!({"name": "/data/application/cert.pem", "facts": {"file.path": "/data/application/cert.pem"}});
+    let placement = locate_asset(&asset, &catalogue, &[], None);
+    assert_eq!(placement.site.unwrap().id, "application");
+}
+
+#[test]
+fn tied_catalogue_sites_stay_unknown() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("sites.yaml");
+    std::fs::write(&path, "sites:\n  - id: left\n    name: Left\n  - id: right\n    name: Right\nassets:\n  - asset: item.crt\n    site: left\n  - asset: item.crt\n    site: right\n").unwrap();
+    let catalogue = sites::load(Some(&path)).unwrap();
+    let asset = json!({"name": "item.crt", "facts": {"file.path": "item.crt"}});
+    let placement = locate_asset(&asset, &catalogue, &[], None);
+    assert!(placement.site.is_none());
+    assert_eq!(placement.confidence, "unknown");
+    assert!(placement.note.unwrap_or_default().contains("ambiguous"));
+}
+
+#[test]
 fn sites_init_writes_the_example() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("sites.yaml");

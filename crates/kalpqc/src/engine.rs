@@ -66,6 +66,8 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         .unwrap_or_default();
     let checks = catalog::select_checks(catalog::load_checks(None), profile);
     let timeout = StdDuration::from_secs_f64(options.timeout.max(1.0));
+    // A new scan starts a new connection record. Proof rewrites read this record without clearing it.
+    crate::tls::clear_connects();
     let mut assets = Vec::new();
     let mut scan_errors = Vec::new();
     let mut paths = options.paths.clone();

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.5
+
+- An egress proof rewrite keeps every connection recorded earlier in the same run. The proof is written through a temporary file and renamed into place.
+- A relative schedule path from 0.4.0 or 0.4.1 is resolved against the stored original scan directory. If that directory is unknown, the rescan stops with an error and does not open a same-named file in the current directory.
+- A scheduled rescan recreates a missing output directory. If the directory cannot be created, the run is still saved, the export status is `failed` with the reason, and the egress proof is written next to the history database as `egress-proof-<run-id>.json`.
+- Site catalogue matching prefers an exact host, path, or IP, then the longest CIDR prefix, then the longest path prefix on a component boundary, then a hostname pattern. A tie between different sites leaves the location unknown and records an ambiguity note.
+- A failed export, alert, commit, or schedule status write, including an update that changes no row, exits non-zero and names the status that failed.
+
 ## 0.4.4
 
 - A 0.4.0 or 0.4.1 history with relative asset ids compares cleanly when the next scan runs from another directory or with absolute paths. Relative ids are resolved against the original scan directory when that directory was stored. Otherwise they are matched to the current assets by path suffix. An ambiguous match is an error.

@@ -254,7 +254,7 @@ fn scan(
         return match kalpqc::sandbox::run(&paths, &profile, &out, timeout, sites.as_deref(), geoip.as_deref(), baseline.as_deref(), &run_id) {
             Ok(()) => {
                 let proof = serde_json::json!({"telemetry": false, "sandbox": true, "network": "none", "unexpected": 0, "connections": [], "run_id": run_id});
-                if let Err(error) = std::fs::write(out.join("egress-proof.json"), serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n") {
+                if let Err(error) = kalpqc::egress::write_atomic(&out.join("egress-proof.json"), &(serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n")) {
                     eprintln!("sandbox proof: {error}");
                     return 1;
                 }
@@ -300,7 +300,10 @@ fn scan(
         return 1;
     }
     let run_id = run_id.filter(|value| !value.is_empty()).unwrap_or_else(kalpqc::new_run_id);
-    let _ = std::fs::create_dir_all(&out);
+    if let Err(error) = monitor::ensure_out_dir(&out) {
+        eprintln!("{error}");
+        return 1;
+    }
     // Drop a leftover proof so an earlier run cannot pass as this one.
     kalpqc::egress::clear(&out);
     // Capture stops when this guard drops, including when the scan returns early.
@@ -365,7 +368,9 @@ fn scan(
     if let Err(error) = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id) {
         eprintln!("{error}");
         if let Some(run_id) = committed.as_deref() {
-            let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, "skipped", "skipped"));
+            if let Err(status_error) = record_status(&history, run_id, "skipped", "skipped") {
+                eprintln!("{status_error}");
+            }
         }
         return 1;
     }
@@ -376,7 +381,10 @@ fn scan(
             eprintln!("export: failed");
         }
         if let Some(run_id) = committed.as_deref() {
-            let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, &format!("failed: {error}"), "skipped"));
+            if let Err(status_error) = record_status(&history, run_id, &format!("failed: {error}"), "skipped") {
+                eprintln!("{status_error}");
+                return 1;
+            }
         }
         return 1;
     }
@@ -394,23 +402,30 @@ fn scan(
                     } else {
                         "skipped"
                     };
-                    let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, &format!("failed: {error}"), alert));
+                    if let Err(status_error) = record_status(&history, run_id, &format!("failed: {error}"), alert) {
+                        eprintln!("{status_error}");
+                    }
                 }
                 return 1;
             }
         };
-        // Rewrite the proof after the webhook so a local webhook connection is included.
+        // Rewrite the proof after the webhook. Earlier connection records stay in the proof.
         if let Err(error) = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id) {
             eprintln!("{error}");
             if let Some(run_id) = committed.as_deref() {
-                let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, "ok", &alert.status()));
+                if let Err(status_error) = record_status(&history, run_id, "ok", &alert.status()) {
+                    eprintln!("{status_error}");
+                }
             }
             return 1;
         }
         println!("export: ok");
         println!("alerts: {}", alert.status());
         if let Some(run_id) = committed.as_deref() {
-            let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, "ok", &alert.status()));
+            if let Err(status_error) = record_status(&history, run_id, "ok", &alert.status()) {
+                eprintln!("{status_error}");
+                return 1;
+            }
         }
         println!("monitoring on: local rescan every {} hour(s)", settings.interval_hours);
     } else {
@@ -476,6 +491,10 @@ fn finish_proof(
 
 fn write_failure_proof(out: &Path, targets: &[kalpqc::model::Target], dns: bool, run_id: &str) -> Result<(), String> {
     kalpqc::egress::write_with(out, targets, dns, false, None, &[], Some(run_id)).map(|_| ()).map_err(|err| err.to_string())
+}
+
+fn record_status(history: &Path, run_id: &str, export_status: &str, alert_status: &str) -> Result<(), String> {
+    kalpqc::history::Store::open_write(history)?.record_export_status(run_id, export_status, alert_status)
 }
 
 fn read_proof(out: &Path) -> Result<serde_json::Value, String> {

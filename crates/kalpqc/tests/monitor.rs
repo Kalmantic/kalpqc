@@ -106,6 +106,9 @@ fn local_webhook_is_posted_and_public_webhook_is_refused() {
     let proof: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(out.join("egress-proof.json")).unwrap()).unwrap();
     assert_eq!(proof["telemetry"], false);
     assert_eq!(proof["unexpected"], 0);
+    // The webhook runs after the first proof write. The rewrite must keep that connection.
+    let rows = proof["connections"].as_array().cloned().unwrap_or_default();
+    assert!(rows.iter().any(|row| row["port"] == port), "webhook connection missing after proof rewrite: {rows:?}");
 
     let public = dir.path().join("public.yaml");
     std::fs::write(&public, "monitoring:\n  enabled: true\n  webhook_url: http://8.8.8.8/kalpqc\n").unwrap();

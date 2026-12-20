@@ -113,7 +113,7 @@ Monitoring is on by default. A scan records local history under `.kalpqc/history
 
 An explicit `--baseline` report file is parsed and validated before history is opened. An invalid baseline exits non-zero and does not migrate or rewrite `history.db`.
 
-History from 0.4.0, 0.4.1, and 0.4.2 is upgraded the next time a monitored scan or `kalpqc monitor` opens the database for writing. A 0.4.0 or 0.4.1 report that stored relative path spellings is compared with the current scan even when the rescan runs from another directory. Before that upgrade, KalPQC copies the database to `history.db.bak-<old-version>-<timestamp>` beside the original, with mode 0600. If the upgrade fails, the original file is restored and the error names the backup. A previous release can reopen that backup. `--baseline latest` opens an existing database read-only and does not migrate it. If the database still needs an upgrade, that read-only lookup says so.
+History from 0.4.0, 0.4.1, 0.4.2, and 0.4.4 is upgraded the next time a monitored scan or `kalpqc monitor` opens the database for writing. The upgrade stores the original scan directory when the latest report has one, and it rewrites a relative schedule path to an absolute path only when that directory is known. A 0.4.0 or 0.4.1 report that stored relative path spellings is compared with the current scan even when the rescan runs from another directory. Before that upgrade, KalPQC copies the database to `history.db.bak-<old-version>-<timestamp>` beside the original, with mode 0600. If the upgrade fails, the original file is restored and the error names the backup. A previous release can reopen that backup. `--baseline latest` opens an existing database read-only and does not migrate it. If the database still needs an upgrade, that read-only lookup says so.
 
 ```yaml
 monitoring:
@@ -130,22 +130,21 @@ kalpqc monitor --force
 kalpqc monitor --watch
 ```
 
-A due rescan is read-only. It rewrites the living CBOM, writes `diff.json` and `diff.md`, and writes `egress-proof.json`. The proof is written even if a later export fails. Each run stores a terminal export status and alert status: `ok`, `skipped`, or `failed` with a reason. The diff lists new weak crypto, fixed items, certificates nearing expiry, and assets newly hit by a date in `deadlines.yaml`. Alerts go to the console and to `alerts.jsonl`. A webhook is used only when the bank sets `webhook_url`, and only for a local address. A connection error, timeout, or non-2xx reply is stored as a failed alert. Nothing is sent by default. `kalpqc monitor --watch` repeats the rescan on the saved interval.
+A due rescan is read-only. It rewrites the living CBOM, writes `diff.json` and `diff.md`, and writes `egress-proof.json`. The proof is written even if a later export fails. A later rewrite keeps every connection recorded earlier in the same run. A relative path saved by 0.4.0 or 0.4.1 is resolved against the original scan directory. If that directory was not stored, the rescan stops instead of opening a same-named file in the current directory. If the saved output directory is missing, the rescan recreates it with mode 0700, reduced by the process umask. If it cannot be created, the history run is still saved, the export status is `failed`, reports go to `kalpqc-fallback-<run-id>` beside the history database when that directory can be created, and the egress proof is written beside the history database as `egress-proof-<run-id>.json`. Each run stores a terminal export status and alert status: `ok`, `skipped`, or `failed` with a reason. The diff lists new weak crypto, fixed items, certificates nearing expiry, and assets newly hit by a date in `deadlines.yaml`. Alerts go to the console and to `alerts.jsonl`. A webhook is used only when the bank sets `webhook_url`, and only for a local address. A connection error, timeout, or non-2xx reply is stored as a failed alert. Nothing is sent by default. `kalpqc monitor --watch` repeats the rescan on the saved interval.
 
 `--sandbox` mounts each named path inside the container and maps that mount back to the host path, so the report keeps the host filename and the `sites.yaml` assignment.
 
 ## Physical location
 
-Each asset gets a `site` `{id, name, city, state, country, lat, lon, type}`, a `location_source`, and a `confidence` of `confirmed`, `inferred`, or `unknown`. Locate is read-only and offline. It adds no DNS lookups, traceroute, latency checks, or online geolocation calls.
+Each asset gets a `site` `{id, name, city, state, country, lat, lon, type}`, a `location_source`, and a `confidence` of `confirmed`, `inferred`, or `unknown`. An ambiguous catalogue match leaves `site` empty and writes `location_note`. Locate is read-only and offline. It adds no DNS lookups, traceroute, latency checks, or online geolocation calls.
 
 Highest priority wins:
 
-1. Bank asset register or CMDB export in `--sites sites.yaml`, confirmed.
-2. Bank subnet-to-site map in the same file, confirmed.
-3. Hostname patterns in `sites.yaml`, using names the scan already has, inferred.
-4. Certificate subject `L`, `ST`, and `C` fields already collected, inferred.
-5. Published AWS, Azure, and GCP IP-range files shipped in `data/cloud/`, or a bank-supplied offline copy, inferred.
-6. An optional bank-supplied MaxMind or DB-IP `.mmdb` file, public IPs only, city-level, inferred. No GeoIP database is bundled.
+1. Bank asset register or CMDB export in `--sites sites.yaml`, confirmed. An exact host, path, or IP wins first. Then the longest CIDR prefix. Then the longest path prefix on a directory boundary. `/data/app` does not match `/data/application`. A filename-only catalogue key matches only that final path component. If two catalogue entries tie at the same specificity with different sites, the location stays unknown and the asset records an ambiguity note.
+2. Hostname patterns in `sites.yaml`, using names the scan already has, inferred. A tie between different sites stays unknown.
+3. Certificate subject `L`, `ST`, and `C` fields already collected, inferred.
+4. Published AWS, Azure, and GCP IP-range files shipped in `data/cloud/`, or a bank-supplied offline copy, inferred. The longest matching prefix wins.
+5. An optional bank-supplied MaxMind or DB-IP `.mmdb` file, public IPs only, city-level, inferred. No GeoIP database is bundled.
 
 RFC1918 addresses without a subnet map are `unknown`. They are never guessed from cloud ranges or GeoIP.
 

@@ -33,10 +33,34 @@ pub fn load(extra: &[String]) -> Result<Vec<Prefix>, String> {
     Ok(rows)
 }
 
-/// Find the first prefix that contains this public IP.
+/// Find the longest prefix that contains this public IP.
+/// A shorter covering range must not hide a more specific region.
 pub fn lookup(ip: IpAddr, prefixes: &[Prefix]) -> Option<Site> {
-    let hit = prefixes.iter().find(|row| crate::locate::cidr_contains(&row.cidr, ip))?;
-    Some(region_site(&hit.provider, &hit.region))
+    let mut best: Option<(&Prefix, u32)> = None;
+    let mut tied = false;
+    for row in prefixes {
+        if !crate::locate::cidr_contains(&row.cidr, ip) {
+            continue;
+        }
+        let bits = row.cidr.split_once('/').and_then(|(_, bits)| bits.parse::<u32>().ok()).unwrap_or(0);
+        match best {
+            Some((_, best_bits)) if bits < best_bits => {}
+            Some((current, best_bits)) if bits == best_bits => {
+                // Same prefix length and a different region is ambiguous. Do not pick one silently.
+                if current.region != row.region || current.provider != row.provider {
+                    tied = true;
+                }
+            }
+            _ => {
+                best = Some((row, bits));
+                tied = false;
+            }
+        }
+    }
+    if tied {
+        return None;
+    }
+    best.map(|(row, _)| region_site(&row.provider, &row.region))
 }
 
 fn parse(provider: &str, text: &str) -> Result<Vec<Prefix>, String> {

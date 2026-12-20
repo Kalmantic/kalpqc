@@ -131,17 +131,24 @@ pub fn record_run(history_db: &Path, out: &Path, report: &Value, previous: Optio
 /// Persist the report. HISTORY-DIFF stays verified after this succeeds.
 pub fn persist_run(history_db: &Path, report: &Value) -> Result<String, String> {
     let schedule = history::load_schedule(history_db)?.ok_or("no local schedule yet; run a scan with monitoring on")?;
+    let previous = history::read_latest_run(history_db)?;
+    // Store absolute paths so the next rescan does not depend on the scheduler cwd.
+    let entries = resolve_schedule_paths(&schedule, previous.as_ref())?;
+    let encoded_paths = crate::targets::encode_path_entries(&entries);
+    let out_dir = resolve_stored_path(&schedule.out_dir, &schedule, previous.as_ref())?;
+    let sites = schedule.sites.as_deref().map(|path| resolve_stored_path(path, &schedule, previous.as_ref())).transpose()?;
+    let geoip = schedule.geoip.as_deref().map(|path| resolve_stored_path(path, &schedule, previous.as_ref())).transpose()?;
     let now = OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
     let run_id = history::commit_run_with_schedule(history_db, report, &history::ScheduleWrite {
         targets: &schedule.targets,
-        paths: &schedule.paths,
+        paths: &encoded_paths,
         profile: &schedule.profile,
-        out_dir: &schedule.out_dir,
+        out_dir: &out_dir,
         interval_hours: schedule.interval_hours as u32,
         dns: schedule.dns,
         timeout: schedule.timeout,
-        sites: schedule.sites.as_deref(),
-        geoip: schedule.geoip.as_deref(),
+        sites: sites.as_deref(),
+        geoip: geoip.as_deref(),
         last_run: Some(&now),
     })?;
     println!("living CBOM updated");
@@ -169,14 +176,82 @@ pub fn export_diff(out: &Path, report: &Value, previous: Option<&Value>, webhook
 /// Write diff.json and diff.md together, then send local alerts.
 pub fn write_diff(out: &Path, delta: &Value, webhook: Option<&str>) -> Result<crate::alerts::WebhookResult, String> {
     std::fs::create_dir_all(out).map_err(|err| err.to_string())?;
-    std::fs::write(out.join("diff.json"), serde_json::to_string_pretty(delta).unwrap_or_default() + "\n").map_err(|err| err.to_string())?;
-    std::fs::write(out.join("diff.md"), markdown(delta)).map_err(|err| err.to_string())?;
+    crate::egress::write_atomic(&out.join("diff.json"), &(serde_json::to_string_pretty(delta).unwrap_or_default() + "\n")).map_err(|err| err.to_string())?;
+    crate::egress::write_atomic(&out.join("diff.md"), &markdown(delta)).map_err(|err| err.to_string())?;
     crate::alerts::deliver(out, delta, webhook)
 }
 
-/// Store terminal export and alert statuses. A missing status stays pending only until this call.
+/// Store terminal export and alert statuses. A missing row or a failed write is an error.
 pub fn finalize_status(history_db: &Path, run_id: &str, export_status: &str, alert_status: &str) -> Result<(), String> {
     history::Store::open_write(history_db)?.record_export_status(run_id, export_status, alert_status)
+}
+
+/// Resolve relative schedule paths against the original scan directory.
+/// A relative path with no stored directory is refused. The current cwd is never used as a guess.
+pub fn resolve_schedule_paths(schedule: &Schedule, previous: Option<&Value>) -> Result<Vec<crate::targets::PathEntry>, String> {
+    let cwd = schedule_cwd(schedule, previous);
+    let mut resolved = Vec::new();
+    for entry in decode_path_entries(&schedule.paths) {
+        if Path::new(&entry.open).is_absolute() {
+            resolved.push(entry);
+            continue;
+        }
+        let Some(cwd) = cwd.as_deref() else {
+            return Err(format!(
+                "relative schedule target {} cannot be resolved: the original scan directory is unknown",
+                entry.open
+            ));
+        };
+        // Join the original directory, then canonicalize when the file is still there.
+        let joined = Path::new(cwd).join(&entry.open);
+        let open = std::fs::canonicalize(&joined).unwrap_or(joined).to_string_lossy().into_owned();
+        resolved.push(crate::targets::PathEntry { open, spelling: entry.spelling });
+    }
+    Ok(resolved)
+}
+
+/// Recreate a missing output directory. The requested mode is 0700, reduced by the process umask.
+pub fn ensure_out_dir(out: &Path) -> Result<(), String> {
+    if out.is_dir() {
+        return Ok(());
+    }
+    if out.exists() {
+        return Err(format!("cannot create output directory {}: path exists and is not a directory", out.display()));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        // mkdir applies the process umask to 0700. Do not chmod afterwards, or a stricter umask is ignored.
+        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(out)
+            .map_err(|err| format!("cannot create output directory {}: {err}", out.display()))?;
+    }
+    #[cfg(not(unix))]
+    {
+        std::fs::create_dir_all(out).map_err(|err| format!("cannot create output directory {}: {err}", out.display()))?;
+    }
+    Ok(())
+}
+
+/// Resolve a stored schedule path against the original scan directory.
+/// A relative path with no stored directory is refused.
+pub fn resolve_stored_path(path: &str, schedule: &Schedule, previous: Option<&Value>) -> Result<String, String> {
+    if path.is_empty() || Path::new(path).is_absolute() {
+        return Ok(path.to_string());
+    }
+    let cwd = schedule_cwd(schedule, previous).ok_or_else(|| {
+        format!("relative schedule path {path} cannot be resolved: the original scan directory is unknown")
+    })?;
+    Ok(Path::new(&cwd).join(path).to_string_lossy().into_owned())
+}
+
+fn schedule_cwd(schedule: &Schedule, previous: Option<&Value>) -> Option<String> {
+    schedule.scan_cwd.clone().filter(|value| !value.is_empty()).or_else(|| {
+        previous.and_then(|report| {
+            ["scan_cwd", "cwd", "scan_root"].iter().find_map(|key| {
+                report.get(*key).and_then(Value::as_str).filter(|value| !value.is_empty()).map(str::to_string)
+            })
+        })
+    })
 }
 
 /// Remove leftover comparison files when this run did not compare.
@@ -227,12 +302,25 @@ pub fn watch_with(history_db: &Path, webhook: Option<&str>, force: bool, clock: 
 
 fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Result<(), String> {
     let targets = decode_targets(&schedule.targets);
-    let entries = decode_path_entries(&schedule.paths);
+    let mut previous = history::read_latest_run(history_db)?;
+    let entries = resolve_schedule_paths(schedule, previous.as_ref())?;
     let paths: Vec<String> = entries.iter().map(|entry| entry.open.clone()).collect();
     let spellings: Vec<String> = entries.iter().map(|entry| entry.spelling.clone()).collect();
-    let mut previous = history::read_latest_run(history_db)?;
+    let planned_out = PathBuf::from(resolve_stored_path(&schedule.out_dir, schedule, previous.as_ref())?);
+    let sites = schedule.sites.as_deref().map(|path| resolve_stored_path(path, schedule, previous.as_ref())).transpose()?;
+    let geoip = schedule.geoip.as_deref().map(|path| resolve_stored_path(path, schedule, previous.as_ref())).transpose()?;
     let run_id = crate::new_run_id();
-    let out = Path::new(&schedule.out_dir);
+    // A moved or deleted output directory is recreated. If that fails, evidence goes beside the history database.
+    let (out_buf, out_failed) = match ensure_out_dir(&planned_out) {
+        Ok(()) => (planned_out.clone(), None),
+        Err(error) => {
+            let fallback = fallback_out(history_db, &run_id);
+            // Keep going even if the fallback directory cannot be created. History and the proof still have a home beside the database.
+            let _ = ensure_out_dir(&fallback);
+            (fallback, Some(error))
+        }
+    };
+    let out = out_buf.as_path();
     // Drop the previous proof and capture before this rescan can fail.
     supersede_evidence(out);
     let scan = run_scan(&targets, &ScanOptions {
@@ -240,8 +328,8 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         paths,
         timeout: schedule.timeout,
         dns: schedule.dns,
-        sites: schedule.sites.clone(),
-        geoip: schedule.geoip.clone(),
+        sites: sites.clone(),
+        geoip: geoip.clone(),
         history_recorded: true,
         today: None,
         path_spellings: spellings,
@@ -261,6 +349,21 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
             return Err(error);
         }
     }
+    if let Some(error) = out_failed {
+        // The scan finished, but the stored output directory could not be recreated.
+        // Save the run first so history stays consistent even when exports cannot use the old directory.
+        persist_run(history_db, &report)?;
+        let export_error = write_outputs(&report, out).err().map(|err| err.to_string());
+        let proof_path = history_db.parent().unwrap_or(Path::new(".")).join(format!("egress-proof-{run_id}.json"));
+        crate::egress::write_fallback(&proof_path, &targets, schedule.dns, &run_id)
+            .map_err(|proof_error| format!("egress proof: {proof_error}"))?;
+        let reason = match export_error {
+            Some(export_error) => format!("failed: {error}; {export_error}"),
+            None => format!("failed: {error}"),
+        };
+        finalize_status(history_db, &run_id, &reason, "skipped")?;
+        return Err(format!("{error}; egress proof written to {}", proof_path.display()));
+    }
     // Commit first. Exports are written only after the run and schedule are both stored.
     if let Err(error) = persist_run(history_db, &report) {
         crate::engine::mark_history_unrecorded(&mut report);
@@ -272,18 +375,18 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
     let extra = webhook.and_then(crate::alerts::webhook_host).into_iter().collect::<Vec<_>>();
     let pcap_note = crate::pcap::missing_note(!targets.is_empty());
     if let Err(error) = crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)) {
-        let _ = finalize_status(history_db, &run_id, "skipped", "skipped");
+        finalize_status(history_db, &run_id, "skipped", "skipped")?;
         return Err(format!("egress proof: {error}"));
     }
     if let Err(error) = write_outputs(&report, out) {
-        let _ = finalize_status(history_db, &run_id, &format!("failed: {error}"), "skipped");
+        finalize_status(history_db, &run_id, &format!("failed: {error}"), "skipped")?;
         return Err(error.to_string());
     }
     match export_diff(out, &report, previous.as_ref(), webhook) {
         Ok(alert) => {
-            // Rewrite the proof after the webhook so a local webhook connection is included.
+            // Rewrite the proof after the webhook. Connection rows from earlier in the run stay in the proof.
             if let Err(error) = crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)) {
-                let _ = finalize_status(history_db, &run_id, "ok", &alert.status());
+                finalize_status(history_db, &run_id, "ok", &alert.status())?;
                 return Err(format!("egress proof: {error}"));
             }
             finalize_status(history_db, &run_id, "ok", &alert.status())?;
@@ -292,10 +395,15 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         Err(error) => {
             // The run is already committed. Export failure must not rewrite history commit status.
             let alert = if webhook.filter(|item| !item.is_empty()).is_some() { "failed: export did not finish" } else { "skipped" };
-            let _ = finalize_status(history_db, &run_id, &format!("failed: {error}"), alert);
+            finalize_status(history_db, &run_id, &format!("failed: {error}"), alert)?;
             Err(format!("export: {error}"))
         }
     }
+}
+
+/// Directory used when the scheduled output directory cannot be created.
+fn fallback_out(history_db: &Path, run_id: &str) -> PathBuf {
+    history_db.parent().unwrap_or(Path::new(".")).join(format!("kalpqc-fallback-{run_id}"))
 }
 
 /// Remove the previous run's egress proof and packet captures so they cannot stand in for this run.
