@@ -72,7 +72,11 @@ fn inspect_file(path: &Path, spelling: &str) -> Result<Option<Asset>, String> {
             return Ok(None);
         }
     };
-    let interesting = interesting_suffix || data.starts_with(b"-----BEGIN") || data.starts_with(&[0xfe, 0xed, 0xfe, 0xed]);
+    // Detect certificate and key files by content as well as suffix. DER is binary, not UTF-8.
+    let interesting = interesting_suffix
+        || data.starts_with(b"-----BEGIN")
+        || data.starts_with(&[0xfe, 0xed, 0xfe, 0xed])
+        || data.first() == Some(&0x30);
     if !interesting {
         return Ok(None);
     }
@@ -101,13 +105,28 @@ fn classify(path: &Path, data: &[u8], asset: &mut Asset) -> Option<String> {
     if contains(data, b"PRIVATE KEY") {
         return private_key(data, asset);
     }
-    if contains(data, b"BEGIN CERTIFICATE") || matches!(suffix.as_str(), "crt" | "cer" | "der" | "cert" | "pem") {
+    // PEM and DER certificates are recognised from the bytes, not from a text decode.
+    if contains(data, b"BEGIN CERTIFICATE")
+        || data.first() == Some(&0x30)
+        || matches!(suffix.as_str(), "crt" | "cer" | "der" | "cert" | "pem")
+    {
         if let Some(facts) = cert::facts_from_bytes(data) {
             for (key, value) in facts {
                 asset.facts.insert(key, value);
             }
             asset.set("file.encrypted", false);
             return Some("certificate".into());
+        }
+    }
+    // A DER private key has no PEM banner. Parse the bytes when the suffix says it is a key.
+    if suffix == "key" || suffix == "der" {
+        if let Some((bits, kind)) = der_key_info(data) {
+            asset.set("file.encrypted", false);
+            asset.set("file.unencrypted_private_key", true);
+            asset.set("cert.key_type", kind);
+            asset.set("cert.key_bits", bits as i64);
+            asset.set("cert.p256", false);
+            return Some("private_key".into());
         }
     }
     None
@@ -127,6 +146,16 @@ fn private_key(data: &[u8], asset: &mut Asset) -> Option<String> {
         asset.set("cert.p256", false);
     }
     Some("private_key".into())
+}
+
+fn der_key_info(data: &[u8]) -> Option<(u32, &'static str)> {
+    if let Ok(key) = rsa::RsaPrivateKey::from_pkcs8_der(data) {
+        return Some((key.n().bits() as u32, "RSA"));
+    }
+    if let Ok(key) = rsa::RsaPrivateKey::from_pkcs1_der(data) {
+        return Some((key.n().bits() as u32, "RSA"));
+    }
+    None
 }
 
 fn key_info(data: &[u8]) -> Option<(u32, &'static str)> {

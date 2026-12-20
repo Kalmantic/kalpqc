@@ -129,11 +129,23 @@ pub fn record_run(history_db: &Path, out: &Path, report: &Value, previous: Optio
 }
 
 /// Persist the report. HISTORY-DIFF stays verified after this succeeds.
-pub fn persist_run(history_db: &Path, report: &Value) -> Result<(), String> {
-    history::save_run(history_db, report)?;
-    let _ = report;
+pub fn persist_run(history_db: &Path, report: &Value) -> Result<String, String> {
+    let schedule = history::load_schedule(history_db)?.ok_or("no local schedule yet; run a scan with monitoring on")?;
+    let now = OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
+    let run_id = history::commit_run_with_schedule(history_db, report, &history::ScheduleWrite {
+        targets: &schedule.targets,
+        paths: &schedule.paths,
+        profile: &schedule.profile,
+        out_dir: &schedule.out_dir,
+        interval_hours: schedule.interval_hours as u32,
+        dns: schedule.dns,
+        timeout: schedule.timeout,
+        sites: schedule.sites.as_deref(),
+        geoip: schedule.geoip.as_deref(),
+        last_run: Some(&now),
+    })?;
     println!("living CBOM updated");
-    Ok(())
+    Ok(run_id)
 }
 
 /// Write the comparison files for this run, or clear leftovers when there is no previous report.
@@ -167,6 +179,7 @@ pub fn clear_diff(out: &Path) {
 
 /// Rescan the saved schedule when it is due, or immediately when force is set.
 pub fn run_due(history_db: &Path, force: bool, webhook: Option<&str>) -> Result<i32, String> {
+    history::prepare_write(history_db)?;
     let Some(schedule) = history::load_schedule(history_db)? else {
         return Err("no local schedule yet; run a scan with monitoring on".into());
     };
@@ -209,8 +222,12 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
     let entries = decode_path_entries(&schedule.paths);
     let paths: Vec<String> = entries.iter().map(|entry| entry.open.clone()).collect();
     let spellings: Vec<String> = entries.iter().map(|entry| entry.spelling.clone()).collect();
-    let previous = history::latest(history_db)?;
-    let mut report = run_scan(&targets, &ScanOptions {
+    let previous = history::read_latest_run(history_db)?;
+    let run_id = crate::new_run_id();
+    let out = Path::new(&schedule.out_dir);
+    // Drop the previous proof and capture before this rescan can fail.
+    supersede_evidence(out);
+    let scan = run_scan(&targets, &ScanOptions {
         profile: schedule.profile.clone(),
         paths,
         timeout: schedule.timeout,
@@ -220,20 +237,45 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         history_recorded: true,
         today: None,
         path_spellings: spellings,
-    })?;
-    let run_id = crate::new_run_id();
+    });
+    let mut report = match scan {
+        Ok(report) => report,
+        Err(error) => {
+            let _ = crate::egress::write_with(out, &targets, schedule.dns, false, None, &[], Some(&run_id));
+            return Err(error);
+        }
+    };
     report["run_id"] = serde_json::json!(run_id);
-    let out = Path::new(&schedule.out_dir);
+    // Commit first. Exports are written only after the run and schedule are both stored.
+    if let Err(error) = persist_run(history_db, &report) {
+        crate::engine::mark_history_unrecorded(&mut report);
+        let _ = write_outputs(&report, out);
+        let _ = crate::egress::write_with(out, &targets, schedule.dns, false, None, &[], Some(&run_id));
+        return Err(error);
+    }
     write_outputs(&report, out).map_err(|err| err.to_string())?;
-    persist_run(history_db, &report)?;
-    export_diff(out, &report, previous.as_ref(), webhook)?;
+    if let Err(error) = export_diff(out, &report, previous.as_ref(), webhook) {
+        // The run is already committed. Export failure must not rewrite history status.
+        return Err(format!("export: {error}"));
+    }
     // Egress proof is written after alerts so a local webhook connection is included.
     let extra = webhook.and_then(crate::alerts::webhook_host).into_iter().collect::<Vec<_>>();
     let pcap_note = crate::pcap::missing_note(!targets.is_empty());
     crate::egress::write_with(out, &targets, schedule.dns, false, pcap_note, &extra, Some(&run_id)).map_err(|err| err.to_string())?;
-    let now = OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
-    history::mark_schedule_run(history_db, &now)?;
     Ok(())
+}
+
+/// Remove the previous run's egress proof and packet captures so they cannot stand in for this run.
+fn supersede_evidence(out: &Path) {
+    crate::egress::clear(out);
+    let Ok(entries) = std::fs::read_dir(out) else { return };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name.starts_with("scan-") && name.ends_with(".pcap") {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
 }
 
 fn markdown(diff: &Value) -> String {

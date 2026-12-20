@@ -26,50 +26,57 @@ pub fn write_outputs(report: &Value, out: &Path) -> std::io::Result<()> {
 
 pub fn cbom(report: &Value) -> Value {
     let mut components = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
     for asset in report.get("assets").and_then(Value::as_array).into_iter().flatten() {
         let facts = asset.get("facts").cloned().unwrap_or(json!({}));
         let kind = asset.get("kind").and_then(Value::as_str).unwrap_or("");
         let id = asset.get("asset_id").and_then(Value::as_str).unwrap_or("");
         let name = asset.get("name").and_then(Value::as_str).unwrap_or("");
         if (kind == "tls" || kind == "file") && facts.get("cert.subject").is_some() {
-            components.push(json!({
+            // Certificate fields are omitted when the scan did not observe a string or date.
+            let mut certificate = serde_json::Map::new();
+            insert_text(&mut certificate, "subjectName", facts.get("cert.subject"));
+            insert_text(&mut certificate, "issuerName", facts.get("cert.issuer"));
+            insert_text(&mut certificate, "notValidBefore", facts.get("cert.not_before"));
+            insert_text(&mut certificate, "notValidAfter", facts.get("cert.not_after"));
+            certificate.insert("certificateFormat".into(), json!("X.509"));
+            push_component(&mut components, &mut seen, json!({
                 "type": "cryptographic-asset",
                 "bom-ref": format!("cert:{id}"),
                 "name": facts.get("cert.subject").and_then(Value::as_str).unwrap_or(name),
                 "cryptoProperties": {
                     "assetType": "certificate",
-                    "certificateProperties": {
-                        "subjectName": facts.get("cert.subject"),
-                        "issuerName": facts.get("cert.issuer"),
-                        "notValidBefore": facts.get("cert.not_before"),
-                        "notValidAfter": facts.get("cert.not_after"),
-                        "certificateFormat": "X.509"
-                    }
+                    "certificateProperties": certificate
                 }
             }));
         }
         if kind == "tls" && facts.get("tls.reachable").and_then(Value::as_bool) == Some(true) {
-            components.push(json!({
+            let mut protocol = serde_json::Map::new();
+            protocol.insert("type".into(), json!("tls"));
+            insert_text(&mut protocol, "version", facts.get("tls.negotiated_version"));
+            if let Some(cipher) = facts.get("tls.negotiated_cipher").and_then(Value::as_str) {
+                protocol.insert("cipherSuites".into(), json!([{"name": cipher}]));
+            }
+            push_component(&mut components, &mut seen, json!({
                 "type": "cryptographic-asset",
                 "bom-ref": format!("proto:{id}"),
                 "name": format!("TLS {name}"),
-                "cryptoProperties": {"assetType": "protocol", "protocolProperties": {
-                    "type": "tls",
-                    "version": facts.get("tls.negotiated_version"),
-                    "cipherSuites": [{"name": facts.get("tls.negotiated_cipher")}]
-                }}
+                "cryptoProperties": {"assetType": "protocol", "protocolProperties": protocol}
             }));
         }
         if kind == "ssh" && facts.get("ssh.reachable").and_then(Value::as_bool) == Some(true) {
-            components.push(json!({
+            let mut protocol = serde_json::Map::new();
+            protocol.insert("type".into(), json!("ssh"));
+            insert_text(&mut protocol, "version", facts.get("ssh.banner"));
+            push_component(&mut components, &mut seen, json!({
                 "type": "cryptographic-asset",
                 "bom-ref": format!("proto:{id}"),
                 "name": format!("SSH {name}"),
-                "cryptoProperties": {"assetType": "protocol", "protocolProperties": {"type": "ssh", "version": facts.get("ssh.banner")}}
+                "cryptoProperties": {"assetType": "protocol", "protocolProperties": protocol}
             }));
         }
         if kind == "code" {
-            components.push(json!({
+            push_component(&mut components, &mut seen, json!({
                 "type": "cryptographic-asset",
                 "bom-ref": format!("alg:{id}"),
                 "name": facts.get("code.algorithm").and_then(Value::as_str).unwrap_or(name),
@@ -77,14 +84,17 @@ pub fn cbom(report: &Value) -> Value {
             }));
         }
         if kind == "file" && facts.get("file.kind").and_then(Value::as_str) == Some("private_key") {
-            components.push(json!({
+            let mut material = serde_json::Map::new();
+            material.insert("type".into(), json!("private-key"));
+            // CycloneDX requires size to be an integer number of bits.
+            if let Some(bits) = facts.get("cert.key_bits").and_then(Value::as_i64) {
+                material.insert("size".into(), json!(bits));
+            }
+            push_component(&mut components, &mut seen, json!({
                 "type": "cryptographic-asset",
                 "bom-ref": format!("key:{id}"),
                 "name": name,
-                "cryptoProperties": {"assetType": "related-crypto-material", "relatedCryptoMaterialProperties": {
-                    "type": "private-key",
-                    "size": facts.get("cert.key_bits")
-                }}
+                "cryptoProperties": {"assetType": "related-crypto-material", "relatedCryptoMaterialProperties": material}
             }));
         }
     }
@@ -96,19 +106,35 @@ pub fn cbom(report: &Value) -> Value {
             component["properties"] = site_properties(asset);
         }
     }
+    // serialNumber must be a lowercase RFC 4122 URN. The run id stays on the report, not in metadata.
+    let timestamp = report.get("generated_at").and_then(Value::as_str).unwrap_or("1970-01-01T00:00:00Z");
     json!({
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
         "serialNumber": format!("urn:uuid:{}", uuid::Uuid::new_v4()),
         "version": 1,
         "metadata": {
-            "timestamp": report.get("generated_at"),
+            "timestamp": timestamp,
             "tools": {"components": [{"type": "application", "name": "kalpqc", "version": VERSION}]},
-            "component": {"type": "application", "name": "kalpqc-inventory", "bom-ref": "kalpqc-inventory"},
-            "run_id": report.get("run_id")
+            "component": {"type": "application", "name": "kalpqc-inventory", "bom-ref": "kalpqc-inventory"}
         },
         "components": components
     })
+}
+
+/// Keep the first component for each bom-ref so the CycloneDX uniqueItems rule holds.
+fn push_component(components: &mut Vec<Value>, seen: &mut std::collections::BTreeSet<String>, component: Value) {
+    let bom_ref = component.get("bom-ref").and_then(Value::as_str).unwrap_or("").to_string();
+    if seen.insert(bom_ref) {
+        components.push(component);
+    }
+}
+
+/// Copy a string fact into a CycloneDX object. Null and non-strings are left out.
+fn insert_text(map: &mut serde_json::Map<String, Value>, key: &str, value: Option<&Value>) {
+    if let Some(text) = value.and_then(Value::as_str) {
+        map.insert(key.into(), json!(text));
+    }
 }
 
 pub fn csv(report: &Value) -> String {

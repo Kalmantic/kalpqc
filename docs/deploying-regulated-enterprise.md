@@ -17,7 +17,7 @@ Use `--no-dns` if the jump host must not resolve names. Use `--path` for offline
 2. Give the scan host read access only. Do not give it application credentials.
 3. Feed targets from a CMDB export: a CSV with `host`, `ports`, `kind`, and `label`, or a plain list.
 4. Pass an explicit target list. KalPQC does not expand a CIDR range.
-5. Store `.kalpqc/history.db` and the report directory on that jump host or on an internal share.
+5. Store `.kalpqc/history.db` and the report directory on that jump host or on an internal share. A monitored scan upgrades a 0.4.0, 0.4.1, or 0.4.2 history database in place after writing `history.db.bak-<old-version>-<timestamp>` next to it. Keep that backup until the new release has completed a rescan. To return to the previous release, stop KalPQC and copy the backup over `history.db`. `--baseline latest` does not perform the upgrade.
 
 ## Change approval
 
@@ -30,7 +30,7 @@ kalpqc scan --targets-file cmdb.csv --profile bank-baseline --baseline latest --
 kalpqc monitor --history /var/lib/kalpqc/history.db --force
 ```
 
-`--baseline latest` needs a stored run. With no history it exits non-zero and reports initialisation. Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the configured interval is due, writes the local diff, and rewrites the living CBOM. Alerts stay on the jump host unless the bank sets a local webhook.
+`--baseline latest` needs a stored run. With no history it exits non-zero and reports initialisation. It opens history read-only and does not create or migrate the database. Exit status 2 means a new critical finding appeared since the baseline. Keep `findings.json` for the SIEM and the HTML report for the control owners and the CXO summary. Monitoring is on by default. `kalpqc monitor` rescans when the configured interval is due, writes the local diff, and rewrites the living CBOM. The run and the schedule are saved together. If that save fails, the exported reports say history was not recorded. A failed rescan replaces the previous egress proof so the old proof is not shown as the current run. Alerts stay on the jump host unless the bank sets a local webhook.
 
 ## Air gap
 

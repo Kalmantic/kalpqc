@@ -14,6 +14,7 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
+#[allow(clippy::large_enum_variant)]
 enum Command {
     /// Scan targets and write reports.
     Scan {
@@ -50,6 +51,9 @@ enum Command {
         /// Optional offline GeoIP database for public IPs.
         #[arg(long)]
         geoip: Option<PathBuf>,
+        /// Run id chosen by the outer sandbox scan. Hidden from normal use.
+        #[arg(long, hide = true)]
+        run_id: Option<String>,
     },
     /// Write an example sites.yaml.
     Sites {
@@ -102,8 +106,8 @@ enum Command {
 fn main() {
     let cli = Cli::parse();
     let code = match cli.command {
-        Command::Scan { targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip } => {
-            scan(targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip)
+        Command::Scan { targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip, run_id } => {
+            scan(targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip, run_id)
         }
         Command::Sites { init } => sites_cmd(init),
         Command::Report { format, report, out } => report_cmd(&format, &report, &out),
@@ -181,6 +185,7 @@ fn scan(
     baseline: Option<String>,
     sites: Option<PathBuf>,
     geoip: Option<PathBuf>,
+    run_id: Option<String>,
 ) -> i32 {
     eprintln!("{}", kalpqc::NOTICE);
     // Typed config is loaded before monitoring is decided, so a quoted false cannot enable history.
@@ -203,6 +208,12 @@ fn scan(
         return 1;
     }
     let history = history_db(history, &settings);
+    // `--baseline latest` is read-only and never migrates. A monitored scan without that flag may migrate first.
+    if monitoring && baseline.as_deref() != Some("latest") && history.exists() {
+        if let Err(error) = kalpqc::history::prepare_write(&history) {
+            eprintln!("{error}");
+        }
+    }
     // Explicit baseline files are loaded and validated before history, whatever the monitoring setting.
     let previous_history = match load_baseline(baseline.as_deref(), monitoring, &history) {
         Ok(value) => value,
@@ -222,10 +233,11 @@ fn scan(
             eprintln!("--sandbox is for file and code scans only");
             return 1;
         }
-        let run_id = kalpqc::new_run_id();
+        // One id for the outer proof and the inner container scan.
+        let run_id = run_id.filter(|value| !value.is_empty()).unwrap_or_else(kalpqc::new_run_id);
         let _ = std::fs::create_dir_all(&out);
         kalpqc::egress::clear(&out);
-        return match kalpqc::sandbox::run(&paths, &profile, &out, timeout, sites.as_deref(), geoip.as_deref(), baseline.as_deref()) {
+        return match kalpqc::sandbox::run(&paths, &profile, &out, timeout, sites.as_deref(), geoip.as_deref(), baseline.as_deref(), &run_id) {
             Ok(()) => {
                 let proof = serde_json::json!({"telemetry": false, "sandbox": true, "network": "none", "unexpected": 0, "connections": [], "run_id": run_id});
                 if let Err(error) = std::fs::write(out.join("egress-proof.json"), serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n") {
@@ -273,7 +285,7 @@ fn scan(
         eprintln!("Provide targets, --targets-file, or --path.");
         return 1;
     }
-    let run_id = kalpqc::new_run_id();
+    let run_id = run_id.filter(|value| !value.is_empty()).unwrap_or_else(kalpqc::new_run_id);
     let _ = std::fs::create_dir_all(&out);
     // Drop a leftover proof so an earlier run cannot pass as this one.
     kalpqc::egress::clear(&out);
@@ -301,28 +313,58 @@ fn scan(
     };
     report["run_id"] = serde_json::json!(run_id);
     let outcome = capture.stop();
+    // History is committed before exports, so a failed schedule write cannot leave a recorded report.
+    let committed = if monitoring {
+        match persist_monitor(&history, &out, &mut report, &settings, &targets, &paths, &profile, !no_dns, timeout, sites.as_deref(), geoip.as_deref()) {
+            Ok(committed_id) => {
+                println!("history commit: recorded");
+                Some(committed_id)
+            }
+            Err(error) => {
+                eprintln!("monitoring: {error}");
+                eprintln!("history commit: failed");
+                kalpqc::engine::mark_history_unrecorded(&mut report);
+                let _ = kalpqc::export::write_outputs(&report, &out);
+                let _ = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id);
+                return 1;
+            }
+        }
+    } else {
+        None
+    };
     if let Err(error) = kalpqc::export::write_outputs(&report, &out) {
         eprintln!("{error}");
+        if committed.is_some() {
+            eprintln!("history commit: recorded");
+            eprintln!("export: failed");
+        }
         let _ = write_failure_proof(&out, &targets, !no_dns, &run_id);
         return 1;
     }
     if monitoring {
-        if let Err(error) = persist_monitor(&history, &out, &mut report, &settings, &targets, &paths, &profile, !no_dns, timeout, sites.as_deref(), geoip.as_deref()) {
-            eprintln!("monitoring: {error}");
-            kalpqc::engine::mark_history_unrecorded(&mut report);
-            let _ = kalpqc::export::write_outputs(&report, &out);
-            let _ = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id);
-            return 1;
-        }
         // Diff export is separate from history persistence. A failed write does not rewrite HISTORY-DIFF.
-        if let Err(error) = monitor::export_diff(&out, &report, previous_history.as_ref(), settings.webhook_url.as_deref()) {
-            eprintln!("export: {error}");
-            let _ = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id);
-            return 1;
+        let export_status = match monitor::export_diff(&out, &report, previous_history.as_ref(), settings.webhook_url.as_deref()) {
+            Ok(()) => "ok",
+            Err(error) => {
+                eprintln!("export: {error}");
+                eprintln!("history commit: recorded");
+                eprintln!("export: failed");
+                if let Some(run_id) = committed.as_deref() {
+                    let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, "failed", "failed"));
+                }
+                let _ = finish_proof(&out, &targets, !no_dns, &settings, !targets.is_empty(), &outcome, &run_id);
+                return 1;
+            }
+        };
+        println!("export: {export_status}");
+        println!("alerts: ok");
+        if let Some(run_id) = committed.as_deref() {
+            let _ = kalpqc::history::Store::open_write(&history).and_then(|store| store.record_export_status(run_id, export_status, "ok"));
         }
         println!("monitoring on: local rescan every {} hour(s)", settings.interval_hours);
     } else {
         println!("monitoring off");
+        println!("history commit: skipped");
         // A reused output directory must not keep an earlier comparison.
         if baseline.is_none() {
             monitor::clear_diff(&out);
@@ -398,8 +440,7 @@ fn persist_monitor(
     timeout: f64,
     sites: Option<&Path>,
     geoip: Option<&Path>,
-) -> Result<(), String> {
-    monitor::persist_run(history, report)?;
+) -> Result<String, String> {
     // Open paths are absolute so a rescan can run from another directory.
     // Spellings stay as the operator wrote them, for catalogue matching and display.
     let entries: Vec<kalpqc::targets::PathEntry> = paths.iter().map(|path| {
@@ -411,9 +452,12 @@ fn persist_monitor(
     let abs_out = absolutize(out)?;
     let sites = sites.map(absolutize).transpose()?;
     let geoip = geoip.map(absolutize).transpose()?;
-    kalpqc::history::remember_schedule(history, &kalpqc::history::ScheduleWrite {
-        targets: &encode_targets(targets),
-        paths: &kalpqc::targets::encode_path_entries(&entries),
+    let encoded_targets = encode_targets(targets);
+    let encoded_paths = kalpqc::targets::encode_path_entries(&entries);
+    let now = time::OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
+    let run_id = kalpqc::history::commit_run_with_schedule(history, report, &kalpqc::history::ScheduleWrite {
+        targets: &encoded_targets,
+        paths: &encoded_paths,
         profile,
         out_dir: &abs_out,
         interval_hours: settings.interval_hours,
@@ -421,10 +465,10 @@ fn persist_monitor(
         timeout,
         sites: sites.as_deref(),
         geoip: geoip.as_deref(),
+        last_run: Some(&now),
     })?;
-    let now = time::OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
-    kalpqc::history::mark_schedule_run(history, &now)?;
-    Ok(())
+    println!("living CBOM updated");
+    Ok(run_id)
 }
 
 fn check_baseline(baseline: Option<&str>) -> Result<(), String> {
@@ -440,19 +484,21 @@ fn load_baseline(baseline: Option<&str>, monitoring: bool, history: &Path) -> Re
     // An explicit report file always wins over history, including when monitoring is on.
     if let Some(path) = baseline.filter(|value| *value != "latest") {
         let text = std::fs::read_to_string(path).map_err(|err| err.to_string())?;
-        let report: serde_json::Value = serde_json::from_str(&text).map_err(|err| err.to_string())?;
+        let mut report: serde_json::Value = serde_json::from_str(&text).map_err(|err| err.to_string())?;
         kalpqc::engine::validate_report(&report)?;
+        // A baseline written by an older release still compares on canonical ids.
+        kalpqc::identity::normalize_report(&mut report);
         return Ok(Some(report));
     }
     if baseline == Some("latest") {
-        return match kalpqc::history::latest(history)? {
+        return match kalpqc::history::read_latest_run(history)? {
             Some(report) => Ok(Some(report)),
             // Explicit latest with no history is an initialisation failure, not a silent first scan.
             None => Err("baseline latest: no stored run yet (initialisation)".into()),
         };
     }
     if monitoring {
-        kalpqc::history::latest(history)
+        kalpqc::history::read_latest_run(history)
     } else {
         Ok(None)
     }

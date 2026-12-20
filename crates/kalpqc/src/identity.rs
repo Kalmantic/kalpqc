@@ -63,6 +63,60 @@ pub fn display_path(walked: &Path, open_root: &Path, spelling: &str) -> String {
     walked.display().to_string()
 }
 
+/// Rewrite file and code identities in a stored report to the current canonical form.
+/// Older releases stored the operator spelling. Diffs compare these ids, so a read
+/// of a 0.4.0 or 0.4.1 history must use the same ids a new scan writes.
+pub fn normalize_report(report: &mut serde_json::Value) {
+    let mut remap = std::collections::BTreeMap::new();
+    if let Some(assets) = report.get_mut("assets").and_then(serde_json::Value::as_array_mut) {
+        for asset in assets {
+            let Some(old) = asset.get("asset_id").and_then(serde_json::Value::as_str).map(str::to_string) else { continue };
+            let Some(new) = canonical_asset_id(asset, &old) else { continue };
+            if new != old {
+                remap.insert(old, new.clone());
+                asset["asset_id"] = serde_json::json!(new);
+            }
+        }
+    }
+    if remap.is_empty() {
+        return;
+    }
+    if let Some(results) = report.get_mut("results").and_then(serde_json::Value::as_array_mut) {
+        for row in results {
+            let Some(old) = row.get("asset_id").and_then(serde_json::Value::as_str).map(str::to_string) else { continue };
+            let Some(new) = remap.get(&old) else { continue };
+            row["asset_id"] = serde_json::json!(new);
+            if let Some(check) = row.get("check_id").and_then(serde_json::Value::as_str) {
+                row["fingerprint"] = serde_json::json!(format!("{check}|{new}"));
+            }
+        }
+    }
+}
+
+/// Current id for one stored asset, or None when the kind does not use a path identity.
+fn canonical_asset_id(asset: &serde_json::Value, old: &str) -> Option<String> {
+    match asset.get("kind").and_then(serde_json::Value::as_str) {
+        Some("file") => {
+            let path = asset.pointer("/facts/file.canonical").and_then(serde_json::Value::as_str)
+                .or_else(|| asset.pointer("/facts/file.path").and_then(serde_json::Value::as_str))
+                .or_else(|| asset.get("name").and_then(serde_json::Value::as_str))
+                .or_else(|| old.strip_prefix("file:"))?;
+            Some(file_id(Path::new(path)))
+        }
+        Some("code") => rewrite_code_id(old),
+        _ => None,
+    }
+}
+
+/// Turn `code:{path}:{line}:{label}` into the canonical code id.
+fn rewrite_code_id(old: &str) -> Option<String> {
+    let rest = old.strip_prefix("code:")?;
+    let (head, label) = rest.rsplit_once(':')?;
+    let (path, line) = head.rsplit_once(':')?;
+    let line_no: usize = line.parse().ok()?;
+    Some(code_id(Path::new(path), line_no, label, label == "pin"))
+}
+
 /// True when two catalogue keys name the same existing file.
 pub fn same_file(left: &str, right: &str) -> bool {
     let left_path = Path::new(left);

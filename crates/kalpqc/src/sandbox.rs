@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Re-run this scan inside Docker with `--network none`.
-pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Option<&Path>, geoip: Option<&Path>, baseline: Option<&str>) -> Result<(), String> {
+#[allow(clippy::too_many_arguments)]
+pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Option<&Path>, geoip: Option<&Path>, baseline: Option<&str>, run_id: &str) -> Result<(), String> {
     if baseline.is_some() {
         return Err("--sandbox cannot compare a baseline because the container scan does not record history".into());
     }
@@ -50,14 +51,9 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
     for path in &inner_paths {
         cmd.args(["--path", path]);
     }
-    cmd.args([
-        "--profile", profile,
-        "--no-dns",
-        "--no-monitor",
-        "--out", "/out",
-        "--timeout", &timeout.to_string(),
-        "--history", "/tmp/kalpqc-history.db",
-    ]);
+    for arg in inner_scan_tail(profile, timeout, run_id) {
+        cmd.arg(arg);
+    }
     if staged {
         cmd.args(["--sites", "/catalogue/sites.yaml"]);
     }
@@ -72,6 +68,20 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
     } else {
         Err(format!("sandbox scan failed: {status}"))
     }
+}
+
+/// Arguments the container scan receives after the mounted paths.
+/// The run id is the one the outer sandbox invocation already chose.
+pub fn inner_scan_tail(profile: &str, timeout: f64, run_id: &str) -> Vec<String> {
+    vec![
+        "--profile".into(), profile.into(),
+        "--no-dns".into(),
+        "--no-monitor".into(),
+        "--out".into(), "/out".into(),
+        "--timeout".into(), timeout.to_string(),
+        "--history".into(), "/tmp/kalpqc-history.db".into(),
+        "--run-id".into(), run_id.into(),
+    ]
 }
 
 /// Copy the catalogue and its referenced files into `staging`, preserving relative paths.
@@ -206,10 +216,17 @@ mod tests {
         assert!(error.contains("ranges.json"), "{error}");
     }
 
+    #[test]
+    fn sandbox_inner_scan_reuses_the_outer_run_id() {
+        let args = inner_scan_tail("bank-baseline", 8.0, "outer-run-id");
+        let pos = args.iter().position(|arg| arg == "--run-id").expect("run id flag");
+        assert_eq!(args[pos + 1], "outer-run-id");
+    }
+
     #[cfg(not(target_os = "linux"))]
     #[test]
     fn sandbox_explains_that_it_is_linux_only() {
-        let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0, None, None, None).unwrap_err();
+        let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0, None, None, None, "testrun").unwrap_err();
         assert!(error.contains("Linux only"));
         assert!(error.contains("egress-proof.json"));
     }

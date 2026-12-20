@@ -109,7 +109,9 @@ Outputs in the `--out` directory:
 
 ## Continuous monitoring
 
-Monitoring is on by default. A scan records local history under `.kalpqc/` and a rescan schedule. The default interval is 24 hours. Turn monitoring off with `--no-monitor`, `monitoring.enabled: false` in the config file, or `KALPQC_MONITOR=0`.
+Monitoring is on by default. A scan records local history under `.kalpqc/history.db` and a rescan schedule. The default interval is 24 hours. Turn monitoring off with `--no-monitor`, `monitoring.enabled: false` in the config file, or `KALPQC_MONITOR=0`.
+
+History from 0.4.0, 0.4.1, and 0.4.2 is upgraded the next time a monitored scan or `kalpqc monitor` opens the database for writing. Before that upgrade, KalPQC copies the database to `history.db.bak-<old-version>-<timestamp>` beside the original, with mode 0600. If the upgrade fails, the original file is restored and the error names the backup. A previous release can reopen that backup. `--baseline latest` opens an existing database read-only and does not migrate it. If the database still needs an upgrade, that read-only lookup says so.
 
 ```yaml
 monitoring:

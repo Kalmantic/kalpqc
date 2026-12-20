@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.3
+
+- History storage uses ordered schema migrations, a backup taken before migrate, and one transaction for the run and the schedule.
+- `--baseline latest` stays read-only. It does not create or migrate a database.
+- A failed export after a successful commit leaves the run recorded and reports the export separately.
+- Generated CBOM files validate against the official CycloneDX 1.6 JSON schema.
+- Certificate and key scans read bytes and accept PEM or DER without requiring UTF-8.
+- The first rescan after an upgrade from 0.4.0 or 0.4.1 does not treat rewritten asset ids as new or missing findings.
+- A failed schedule write rolls back the run, and the exported reports say history was not recorded.
+- A failed scheduled rescan replaces the previous egress proof and packet capture.
+- A sandbox scan uses one run id for the report, the egress proof, and any capture file.
+
 ## 0.4.2
 
 - A. Explicit `--baseline` files are loaded and validated first and take precedence over history, including when monitoring is on.

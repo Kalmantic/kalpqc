@@ -109,7 +109,12 @@ fn scan_file(path: &Path, spelling: &str, patterns: &[Pattern], pins: &[Regex]) 
     if meta.len() > 1_000_000 {
         return Ok(Vec::new());
     }
-    let text = std::fs::read_to_string(path).map_err(|err| format!("cannot read {spelling}: {err}"))?;
+    // Read bytes. A certificate or key named on the command line is not source text.
+    let data = std::fs::read(path).map_err(|err| format!("cannot read {spelling}: {err}"))?;
+    let Ok(text) = std::str::from_utf8(&data) else {
+        // Binary files are not code. Skipping them keeps a DER scan from failing as UTF-8.
+        return Ok(Vec::new());
+    };
     let mut assets = Vec::new();
     for (index, line) in text.lines().enumerate() {
         let stripped = line.trim();
