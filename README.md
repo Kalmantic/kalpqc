@@ -4,9 +4,13 @@ Find your weak crypto today, plan your quantum migration tomorrow.
 
 KalPQC is a defensive verification harness from Kalmantic AI Labs. It helps banks and other regulated enterprises inventory cryptographic assets, find weak points that matter today, and plan a post-quantum migration.
 
-The implementation is Rust. Engineers run the command. CXOs read the HTML report.
+The implementation is Rust. Engineers run the command. CXOs and boards read the HTML report and the bank PDF report.
 
-## What it checks
+- [Sample bank report](docs/sample-report/README.md) (SAMPLE DATA)
+- [Benchmark](docs/benchmark.md)
+- [How KalPQC compares with other tools](docs/comparison.md)
+
+## What it finds
 
 **Weak today**
 
@@ -33,6 +37,16 @@ Dates live in `data/deadlines.yaml`, not in code. The CXO summary highlights dea
 - 15 March 2027: Chrome, Edge, Apple, and Firefox stop trusting public chains whose issuing CA or root uses a P-256 key.
 - NIST IR 8547 is final (October 2026): RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV are deprecated after 2030 and disallowed after 2035.
 - 31 December 2027: DST roadmap foundations, and the RBI Q-SAFE recommendation for a baseline inventory. Both are advisory. The Q-SAFE report is under consultation.
+
+## Sample report
+
+> **SAMPLE DATA.** The sample report is for **Meridian Bank Ltd**, a fictional bank. Every system and finding in it is made up.
+
+[Download the sample report (PDF, 16 pages)](docs/sample-report/KalPQC_Sample_Report.pdf)
+
+The bank report is laid out for a board or CEO, high level first and detail second: **Summary** (a one-page board brief), **Detail** (one card per finding, most serious first), **Map** (the physical site map of India, then technical maps for IT) and **Appendices** (inventory, compliance mapping, method). See [docs/sample-report](docs/sample-report/README.md).
+
+[![Sample board brief, page 2, SAMPLE DATA](docs/sample-report/page-02-board-brief.png)](docs/sample-report/KalPQC_Sample_Report.pdf)
 
 ## Install
 
@@ -91,6 +105,7 @@ Outputs in the `--out` directory:
 - `findings.json` — versioned findings with a stable check ID and a fix hint
 - `egress-proof.json` — connections compared with the target allowlist
 - `rbi-qsafe-draft.md` and `rbi-qsafe-draft.html` — local regulator draft, written only by `regulator-draft`
+- `pdf-data.json` — summary, detail and map data for the bank PDF report, written only by `report --format pdf-data`
 
 ## Continuous monitoring
 
@@ -153,6 +168,24 @@ Overall recall uses every planted failure, including file and code rows. In-scop
 
 KalPQC missed the password-protected JKS store. testssl.sh found every planted TLS failure and does not scan SSH, files, or code. ssh-audit found both planted SSH failures. pqready found the planted TLS and SSH failures. AC-Scanner missed TLS 1.0, TLS 1.1, and the weak-cipher host. On `samples/local`, the Rust scan took 0.131 s and the previous implementation took 0.389 s.
 
+Details, method, corpus and limits: [docs/benchmark.md](docs/benchmark.md).
+
+## How it compares
+
+KalPQC is compared with 22 other crypto-inventory and post-quantum tools on the seven things that matter most to a bank, in order of importance:
+
+| # | Element | KalPQC 0.4.0 | Closest rivals |
+| --- | --- | --- | --- |
+| 1 | Detection recall (benchmark) | 0.952 overall, 0 false positives | pqready 0.476, testssl.sh 0.381, AC-Scanner 0.333, ssh-audit 0.095 |
+| 2 | Breadth of surfaces | TLS, SSH, files and key stores, source code | pqready: TLS, SSH, files. PQ Crypta: wide, including binaries |
+| 3 | CBOM output | CycloneDX 1.6, plus CERT-In CSV | CycloneDX CBOMs from pqready, cdxgen, CBOMkit and others |
+| 4 | Regulatory mapping | NIST, RBI, CERT-In, DST, CCA | No other tool reviewed maps findings to Indian rules |
+| 5 | Safety: read-only, offline, no telemetry | Yes, with an egress proof per scan | pqready and PQ Crypta also state no telemetry and offline use |
+| 6 | Deployment: single binary, no runtime | Static binary on Linux, native on macOS and Windows | pqready (Go) and PQ Crypta (Rust) also ship single binaries |
+| 7 | Licence, openness and language | Apache-2.0, Rust | PQ Crypta is closed source; five of the twelve open-source tools are Python |
+
+KalPQC meets all seven. The next tools meet four each: pqready and PQ Crypta. Full ranked table and sources: [docs/comparison.md](docs/comparison.md).
+
 ## Zero egress, demonstrated
 
 Every scan writes `egress-proof.json`. A file and code scan records no connections. `cargo test` fails if that scan opens a socket.
@@ -169,6 +202,8 @@ kalpqc scan --path ./src --sandbox --out kalpqc-out
 Read [AGENTS.md](AGENTS.md). `kalpqc mcp` is an optional local MCP server on standard input and output. It is off by default, makes no network calls of its own, and is not part of the bank deployment. It refuses a network scan unless an allowlist is passed.
 
 ## Safety
+
+KalPQC is read-only: it does not exploit, brute-force, or send credentials. It runs offline apart from connections to the targets you list, and it sends no telemetry. Every scan writes `egress-proof.json`, and a file and code scan records no connections. See Zero egress, demonstrated above.
 
 Read [docs/deploying-regulated-enterprise.md](docs/deploying-regulated-enterprise.md) before a production scan. To add a check, read [docs/writing-checks.md](docs/writing-checks.md).
 

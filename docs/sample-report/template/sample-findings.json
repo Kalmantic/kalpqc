@@ -1,0 +1,1378 @@
+{
+  "_note": "SAMPLE DATA. Every bank name, host, finding, hash and signature in this file is invented for the template preview.",
+  "schema_version": "1.2",
+  "sample_data": true,
+  "tool": {
+    "name": "kalpqc",
+    "version": "0.2.0-rust-preview",
+    "profile": "bank-baseline",
+    "profile_title": "Bank baseline"
+  },
+  "report": {
+    "report_id": "KALPQC-SAMPLE-2026-1218-01",
+    "title": "Cryptographic Weak-Point Assessment",
+    "subtitle": "Scan results for the Board Risk Committee and internal audit",
+    "classification": "Confidential: Board and audit use",
+    "prepared_for": "Board Risk Committee and Internal Audit",
+    "generated_at": "2026-12-18T16:40:00+05:30"
+  },
+  "organisation": {
+    "name": "Sample Meridian Bank Ltd",
+    "short_name": "Sample Meridian Bank",
+    "type": "Scheduled commercial bank (sample)"
+  },
+  "scan": {
+    "run_id": "smp-7c21e9a4",
+    "started_at": "2026-12-18T15:52:00+05:30",
+    "completed_at": "2026-12-18T16:38:00+05:30",
+    "mode": "read-only",
+    "scope_summary": "13 in-scope assets: 7 TLS services, 3 SSH servers, 2 source-code repositories, 1 certificate and key store",
+    "assets_in_scope": 13,
+    "assets_scanned": 13,
+    "assets_not_reachable": 0,
+    "checks_run": 146,
+    "checks_verified": 132,
+    "checks_failed": 11,
+    "checks_skipped": 3
+  },
+  "summary": {
+    "posture": "action_required",
+    "verdict_headline": "Action required: 2 critical weaknesses need fixing now.",
+    "verdict_plain": "Two systems accept cryptography that is already weak today: an old TLS version on the UPI switch and a 1024-bit signing key on the core-banking host. Eight of the eleven open findings are also relevant to binding RBI rules on strong, non-deprecated cryptography. Since the previous scan on 20 November, 3 findings were fixed and 1 new one appeared, so the overall direction is improving but not yet acceptable.",
+    "failed_by_severity": {
+      "critical": 2,
+      "high": 4,
+      "medium": 3,
+      "low": 2
+    },
+    "open_findings": 11,
+    "binding_rule_relevant": 8,
+    "quantum_vulnerable_assets": 7,
+    "pq_ready_key_exchange_assets": 2,
+    "key_exchange_assets_assessed": 9,
+    "top_actions": [
+      {
+        "rank": 1,
+        "action": "Switch off TLS 1.0 and 1.1 on the UPI switch gateway",
+        "why": "Traffic can be downgraded and read with techniques that work today.",
+        "owner": "Digital Payments (sample)",
+        "target": "Within 30 days",
+        "finding_ids": [
+          "F-01"
+        ]
+      },
+      {
+        "rank": 2,
+        "action": "Replace the 1024-bit RSA signing key on core banking",
+        "why": "The key is below the 2048-bit minimum and its signatures cannot be trusted.",
+        "owner": "Core Banking IT (sample)",
+        "target": "Within 30 days",
+        "finding_ids": [
+          "F-02"
+        ]
+      },
+      {
+        "rank": 3,
+        "action": "Remove SHA-1 SSH access and plan hybrid post-quantum key exchange",
+        "why": "Closes a weakness that exists today and starts the move away from RSA/ECC before NIST deprecates them after 2030.",
+        "owner": "Infrastructure Security (sample)",
+        "target": "SHA-1: 60 days. Hybrid plan: Q2 2027",
+        "finding_ids": [
+          "F-04",
+          "F-05"
+        ]
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "check_id": "KQ-TLS-002",
+      "severity": "critical",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Payment switch accepts TLS 1.0",
+      "asset": {
+        "name": "upi-switch.sample-meridian.example:443",
+        "type": "TLS service",
+        "business_use": "UPI switch gateway"
+      },
+      "weakness": "TLS 1.0 (and TLS 1.1) accepted",
+      "why_it_matters": "TLS 1.0 is an old protocol with known weaknesses. An attacker on the network can push a connection down to it and may be able to read or alter payment traffic.",
+      "fix": "Allow only TLS 1.2 and TLS 1.3 on this gateway, and retest.",
+      "citations": [
+        {
+          "source": "RBI Digital Payment Security Controls Directions, 2026",
+          "clause": "Para 21",
+          "status": "binding"
+        },
+        {
+          "source": "RBI Digital Payment Security Controls Directions, 2026",
+          "clause": "Para 24",
+          "status": "binding"
+        },
+        {
+          "source": "RBI (Commercial Banks) Directions, 2026",
+          "clause": "Para 140",
+          "status": "binding"
+        },
+        {
+          "source": "RBI Q-SAFE/SETU report, 9 Dec 2026",
+          "clause": "Rec 7",
+          "status": "advisory"
+        }
+      ],
+      "asset_id": "upi"
+    },
+    {
+      "id": "F-02",
+      "check_id": "KQ-FILE-002",
+      "severity": "critical",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Core-banking signing key is RSA-1024",
+      "asset": {
+        "name": "corebank-sign.sample-meridian.example",
+        "type": "Key store",
+        "business_use": "Core-banking file signing"
+      },
+      "weakness": "RSA key of 1024 bits",
+      "why_it_matters": "A 1024-bit RSA key is below the accepted minimum of 2048 bits. Signatures made with it can no longer be relied on, and it is far from quantum-safe.",
+      "fix": "Generate a new key of at least RSA-3072 (or P-384), re-sign dependent files, and retire the old key.",
+      "citations": [
+        {
+          "source": "NIST SP 800-131A Rev. 2",
+          "clause": "RSA modulus of 2048 bits or more",
+          "status": "planning"
+        },
+        {
+          "source": "RBI (Commercial Banks) Directions, 2026",
+          "clause": "Para 140",
+          "status": "binding"
+        },
+        {
+          "source": "NIST IR 8547",
+          "clause": "Sec. 4",
+          "status": "planning"
+        }
+      ],
+      "asset_id": "corebank-sign"
+    },
+    {
+      "id": "F-03",
+      "check_id": "KQ-TLS-006",
+      "severity": "high",
+      "status": "failed",
+      "change": "new",
+      "title": "Internet-banking certificate has expired",
+      "asset": {
+        "name": "netbanking.sample-meridian.example:443",
+        "type": "TLS service",
+        "business_use": "Retail internet banking"
+      },
+      "weakness": "Certificate expired on 15 Dec 2026",
+      "why_it_matters": "Customers see browser warnings and may be trained to ignore them, which helps phishing. It also shows certificate renewal was missed.",
+      "fix": "Renew the certificate now and put automated renewal and expiry alerts in place.",
+      "citations": [
+        {
+          "source": "RBI Digital Payment Security Controls Directions, 2026",
+          "clause": "Para 25",
+          "status": "binding"
+        }
+      ],
+      "asset_id": "netbanking"
+    },
+    {
+      "id": "F-04",
+      "check_id": "KQ-SSH-002",
+      "severity": "high",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Server administration (SSH) still allows SHA-1 signatures",
+      "asset": {
+        "name": "jump01.sample-meridian.example:22",
+        "type": "SSH server",
+        "business_use": "Administrator jump host"
+      },
+      "weakness": "ssh-rsa (SHA-1) host-key signatures offered",
+      "why_it_matters": "SHA-1 is a broken hash. Allowing it for server authentication weakens the guarantee that an administrator is connecting to the real server.",
+      "fix": "Disable ssh-rsa on the SSH server and keep ssh-ed25519 or rsa-sha2-256/512.",
+      "citations": [
+        {
+          "source": "RBI (Commercial Banks) Directions, 2026",
+          "clause": "Para 140",
+          "status": "binding"
+        },
+        {
+          "source": "NIST SP 800-131A Rev. 2",
+          "clause": "SHA-1 transitions",
+          "status": "planning"
+        }
+      ],
+      "asset_id": "jump01"
+    },
+    {
+      "id": "F-05",
+      "check_id": "KQ-TLS-013",
+      "severity": "high",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Internet banking has no post-quantum key exchange",
+      "asset": {
+        "name": "netbanking.sample-meridian.example:443",
+        "type": "TLS service",
+        "business_use": "Retail internet banking"
+      },
+      "weakness": "Classical key exchange only (ECDHE); no hybrid group such as X25519MLKEM768",
+      "why_it_matters": "Data recorded today could be decrypted later by a quantum computer (\"harvest now, decrypt later\"). NIST will deprecate RSA and elliptic-curve key exchange after 2030.",
+      "fix": "Enable the hybrid key exchange X25519MLKEM768 on the TLS terminator, and record the plan in the migration roadmap.",
+      "citations": [
+        {
+          "source": "NIST FIPS 203",
+          "clause": "ML-KEM",
+          "status": "planning"
+        },
+        {
+          "source": "NIST IR 8547",
+          "clause": "Sec. 4; Table 4",
+          "status": "planning"
+        },
+        {
+          "source": "RBI Q-SAFE/SETU report, 9 Dec 2026",
+          "clause": "Rec 7",
+          "status": "advisory"
+        }
+      ],
+      "asset_id": "netbanking"
+    },
+    {
+      "id": "F-06",
+      "check_id": "KQ-TLS-005",
+      "severity": "high",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Partner API accepts the 3DES cipher",
+      "asset": {
+        "name": "api-partner.sample-meridian.example:443",
+        "type": "TLS service",
+        "business_use": "Partner and corporate API"
+      },
+      "weakness": "TLS_RSA_WITH_3DES_EDE_CBC_SHA accepted",
+      "why_it_matters": "3DES is an outdated cipher that NIST disallowed after 2023. A partner connection that falls back to it is weaker than it should be.",
+      "fix": "Remove 3DES cipher suites from the API gateway configuration.",
+      "citations": [
+        {
+          "source": "NIST SP 800-131A Rev. 2",
+          "clause": "3DES disallowed after 2023",
+          "status": "planning"
+        },
+        {
+          "source": "RBI Digital Payment Security Controls Directions, 2026",
+          "clause": "Para 24",
+          "status": "binding"
+        }
+      ],
+      "asset_id": "partner"
+    },
+    {
+      "id": "F-07",
+      "check_id": "KQ-TLS-010",
+      "severity": "medium",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Internal certificate signed with SHA-1",
+      "asset": {
+        "name": "intranet-ca.sample-meridian.example",
+        "type": "Certificate",
+        "business_use": "Internal staff portal"
+      },
+      "weakness": "sha1WithRSAEncryption signature",
+      "why_it_matters": "SHA-1 signatures can be forged by a well-resourced attacker, so the certificate's authenticity cannot be fully trusted.",
+      "fix": "Re-issue the certificate with SHA-256 or stronger.",
+      "citations": [
+        {
+          "source": "RBI (Commercial Banks) Directions, 2026",
+          "clause": "Para 140",
+          "status": "binding"
+        },
+        {
+          "source": "NIST IR 8547",
+          "clause": "SHA-1 note",
+          "status": "planning"
+        }
+      ],
+      "asset_id": "corebank-sign"
+    },
+    {
+      "id": "F-08",
+      "check_id": "KQ-TLS-014",
+      "severity": "medium",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Digital signature certificate uses RSA-2048",
+      "asset": {
+        "name": "dsc-treasury.sample-meridian.example",
+        "type": "Certificate",
+        "business_use": "Treasury digital signature certificate"
+      },
+      "weakness": "RSA-2048 DSC",
+      "why_it_matters": "From 1 January 2027, Indian certifying authorities stop issuing new digital signature certificates with RSA-2048 or P-256. The next renewal must move to RSA-4096 or P-384.",
+      "fix": "At the next renewal, request an RSA-4096 or P-384 certificate, and track the renewal date.",
+      "deadline": "2027-01-01",
+      "citations": [
+        {
+          "source": "CCA order, 8 Dec 2026",
+          "clause": "Para 3.2",
+          "status": "binding_ca"
+        },
+        {
+          "source": "NIST IR 8547",
+          "clause": "Table 2",
+          "status": "planning"
+        }
+      ],
+      "asset_id": "corebank-sign"
+    },
+    {
+      "id": "F-09",
+      "check_id": "KQ-CODE-001",
+      "severity": "medium",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Mobile-banking code uses MD5",
+      "asset": {
+        "name": "repo: mobile-banking (sample)",
+        "type": "Source code",
+        "business_use": "Mobile banking app"
+      },
+      "weakness": "MD5 hash in payments/checksum.py (sample)",
+      "why_it_matters": "MD5 collisions are easy to produce, so any integrity check that relies on it can be bypassed.",
+      "fix": "Replace MD5 with SHA-256, or with HMAC-SHA-256 where a secret is involved.",
+      "citations": [
+        {
+          "source": "RBI Digital Payment Security Controls Directions, 2026",
+          "clause": "Para 24",
+          "status": "binding"
+        },
+        {
+          "source": "RBI Q-SAFE/SETU report, 9 Dec 2026",
+          "clause": "Rec 3",
+          "status": "advisory"
+        }
+      ],
+      "asset_id": "repo-mobile"
+    },
+    {
+      "id": "F-10",
+      "check_id": "KQ-TLS-012",
+      "severity": "low",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "Staff portal does not enforce HTTPS (HSTS missing)",
+      "asset": {
+        "name": "intranet.sample-meridian.example:443",
+        "type": "TLS service",
+        "business_use": "Internal staff portal"
+      },
+      "weakness": "No Strict-Transport-Security header",
+      "why_it_matters": "Without HSTS, a browser may first try an unencrypted connection, which can be intercepted on the network.",
+      "fix": "Add the Strict-Transport-Security header with a long max-age.",
+      "citations": [],
+      "asset_id": "intranet"
+    },
+    {
+      "id": "F-11",
+      "check_id": "KQ-SSH-005",
+      "severity": "low",
+      "status": "failed",
+      "change": "unchanged",
+      "title": "SSH server has no post-quantum key exchange",
+      "asset": {
+        "name": "batch01.sample-meridian.example:22",
+        "type": "SSH server",
+        "business_use": "Batch processing host"
+      },
+      "weakness": "No hybrid post-quantum SSH key exchange offered",
+      "why_it_matters": "Administrative sessions recorded today could be decrypted by a future quantum computer.",
+      "fix": "Upgrade OpenSSH and enable a hybrid post-quantum key exchange.",
+      "citations": [
+        {
+          "source": "NIST IR 8547",
+          "clause": "Table 4",
+          "status": "planning"
+        },
+        {
+          "source": "RBI Q-SAFE/SETU report, 9 Dec 2026",
+          "clause": "Rec 7",
+          "status": "advisory"
+        }
+      ],
+      "asset_id": "batch01"
+    }
+  ],
+  "history": {
+    "previous_run": {
+      "run_id": "smp-3b90d1f2",
+      "scanned_at": "2026-11-20T15:30:00+05:30",
+      "failed_by_severity": {
+        "critical": 3,
+        "high": 4,
+        "medium": 4,
+        "low": 2
+      },
+      "open_findings": 13
+    },
+    "current_failed_by_severity": {
+      "critical": 2,
+      "high": 4,
+      "medium": 3,
+      "low": 2
+    },
+    "resolved": [
+      {
+        "check_id": "KQ-TLS-011",
+        "severity": "critical",
+        "asset": "vpn.sample-meridian.example:443",
+        "title": "VPN gateway certificate used an RSA-1024 key",
+        "fixed_by": "Re-issued with RSA-3072"
+      },
+      {
+        "check_id": "KQ-SSH-004",
+        "severity": "high",
+        "asset": "jump01.sample-meridian.example:22",
+        "title": "SSH allowed 3DES and CBC ciphers",
+        "fixed_by": "Ciphers restricted to AES-GCM and ChaCha20"
+      },
+      {
+        "check_id": "KQ-TLS-003",
+        "severity": "medium",
+        "asset": "api-partner.sample-meridian.example:443",
+        "title": "Partner API accepted TLS 1.1",
+        "fixed_by": "Minimum version raised to TLS 1.2"
+      }
+    ],
+    "new": [
+      {
+        "finding_id": "F-03",
+        "check_id": "KQ-TLS-006",
+        "severity": "high",
+        "asset": "netbanking.sample-meridian.example:443",
+        "title": "Internet-banking certificate expired on 15 Dec 2026"
+      }
+    ],
+    "unchanged_count": 10,
+    "trend": [
+      {
+        "run_id": "smp-a17f04c8",
+        "scanned_at": "2026-09-22",
+        "open_findings": 17,
+        "critical": 4
+      },
+      {
+        "run_id": "smp-3b90d1f2",
+        "scanned_at": "2026-11-20",
+        "open_findings": 13,
+        "critical": 3
+      },
+      {
+        "run_id": "smp-7c21e9a4",
+        "scanned_at": "2026-12-18",
+        "open_findings": 11,
+        "critical": 2
+      }
+    ]
+  },
+  "cbom": {
+    "format": "CycloneDX 1.6 cryptographic assets (flattened for this report)",
+    "components_total": 41,
+    "entries": [
+      {
+        "asset": "upi-switch.sample-meridian.example:443",
+        "component": "TLS protocol",
+        "algorithm": "TLS 1.0 / 1.1 / 1.2",
+        "key_size": "n/a",
+        "usage": "Payment channel",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "upi-switch.sample-meridian.example:443",
+        "component": "Server certificate",
+        "algorithm": "RSA / SHA-256",
+        "key_size": "2048",
+        "usage": "Authentication",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "corebank-sign.sample-meridian.example",
+        "component": "Signing key",
+        "algorithm": "RSA",
+        "key_size": "1024",
+        "usage": "Digital signature",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "netbanking.sample-meridian.example:443",
+        "component": "TLS key exchange",
+        "algorithm": "ECDHE (P-256)",
+        "key_size": "256",
+        "usage": "Key establishment",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "netbanking.sample-meridian.example:443",
+        "component": "Server certificate",
+        "algorithm": "RSA / SHA-256",
+        "key_size": "2048",
+        "usage": "Authentication",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "api-partner.sample-meridian.example:443",
+        "component": "TLS cipher",
+        "algorithm": "3DES-CBC / SHA-1",
+        "key_size": "112",
+        "usage": "Encryption",
+        "quantum_status": "Weakened",
+        "annex_iii_domain": "B · Algorithm properties"
+      },
+      {
+        "asset": "mobileapi.sample-meridian.example:443",
+        "component": "TLS key exchange",
+        "algorithm": "X25519MLKEM768 (hybrid)",
+        "key_size": "n/a",
+        "usage": "Key establishment",
+        "quantum_status": "Hybrid",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "mobileapi.sample-meridian.example:443",
+        "component": "TLS cipher",
+        "algorithm": "AES-256-GCM",
+        "key_size": "256",
+        "usage": "Encryption",
+        "quantum_status": "Resistant",
+        "annex_iii_domain": "B · Algorithm properties"
+      },
+      {
+        "asset": "corpbanking.sample-meridian.example:443",
+        "component": "TLS key exchange",
+        "algorithm": "X25519MLKEM768 (hybrid)",
+        "key_size": "n/a",
+        "usage": "Key establishment",
+        "quantum_status": "Hybrid",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "jump01.sample-meridian.example:22",
+        "component": "SSH host key",
+        "algorithm": "ssh-rsa (SHA-1) / ssh-ed25519",
+        "key_size": "3072",
+        "usage": "Authentication",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "batch01.sample-meridian.example:22",
+        "component": "SSH key exchange",
+        "algorithm": "curve25519-sha256",
+        "key_size": "256",
+        "usage": "Key establishment",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "intranet-ca.sample-meridian.example",
+        "component": "CA certificate",
+        "algorithm": "RSA / SHA-1",
+        "key_size": "2048",
+        "usage": "Certificate signing",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "dsc-treasury.sample-meridian.example",
+        "component": "DSC",
+        "algorithm": "RSA / SHA-256",
+        "key_size": "2048",
+        "usage": "Digital signature",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      },
+      {
+        "asset": "repo: mobile-banking (sample)",
+        "component": "Code library call",
+        "algorithm": "MD5",
+        "key_size": "n/a",
+        "usage": "Integrity check",
+        "quantum_status": "Weakened",
+        "annex_iii_domain": "B · Algorithm properties"
+      },
+      {
+        "asset": "vpn.sample-meridian.example:443",
+        "component": "Server certificate",
+        "algorithm": "RSA / SHA-256",
+        "key_size": "3072",
+        "usage": "Authentication",
+        "quantum_status": "Vulnerable",
+        "annex_iii_domain": "C · Protocol, certificate and key lifecycle"
+      }
+    ]
+  },
+  "assurance": {
+    "read_only": {
+      "confirmed": true,
+      "statement": "KalPQC only observes. It completes standard handshakes, reads certificates and files, and never logs in, changes configuration or writes to scanned systems."
+    },
+    "offline": {
+      "confirmed": true,
+      "statement": "The scan ran on the bank's own network. No cloud service, licence server or update check was contacted."
+    },
+    "telemetry": {
+      "enabled": false,
+      "statement": "Zero telemetry: no analytics, crash reports or usage data are collected or sent."
+    },
+    "egress_proof": {
+      "attached_file": "egress-proof.json (sample)",
+      "enforcement": "Container network allowlist limited to the 13 in-scope assets, with packet capture",
+      "connections_recorded": 58,
+      "connections_to_in_scope_targets": 58,
+      "unexpected_connections": 0,
+      "dns_lookups_outside_scope": 0,
+      "pcap_sha256": "SAMPLE-9f2c41d0a7e64b13c5d8e2f7a0b9c6d1e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9"
+    },
+    "limitations": [
+      "Results cover only the assets in scope and the checks in the selected profile.",
+      "3 checks were skipped because the asset type did not apply.",
+      "Advisory items (RBI Q-SAFE/SETU, CERT-In) are recommendations, not binding directions.",
+      "This report does not certify compliance; it provides evidence for the bank's own assessment."
+    ]
+  },
+  "references": [
+    {
+      "id": "R1",
+      "source": "NIST FIPS 203, 204 and 205",
+      "detail": "ML-KEM, ML-DSA and SLH-DSA post-quantum standards, 13 Aug 2024",
+      "status": "planning"
+    },
+    {
+      "id": "R2",
+      "source": "NIST IR 8547",
+      "detail": "RSA and ECC deprecated after 2030, disallowed after 2035",
+      "status": "planning"
+    },
+    {
+      "id": "R3",
+      "source": "NIST SP 800-131A Rev. 2",
+      "detail": "Transitions for algorithms and key lengths (Mar 2019)",
+      "status": "planning"
+    },
+    {
+      "id": "R4",
+      "source": "RBI (Commercial Banks) Directions, 2026",
+      "detail": "31 Jul 2026, Para 140: cryptography shall be strong and not deprecated",
+      "status": "binding"
+    },
+    {
+      "id": "R5",
+      "source": "RBI Digital Payment Security Controls Directions, 2026",
+      "detail": "31 Jul 2026, Paras 21, 24, 25: secure protocols, strong cryptography, timely certificate renewal",
+      "status": "binding"
+    },
+    {
+      "id": "R6",
+      "source": "RBI Q-SAFE/SETU report",
+      "detail": "9 Dec 2026, advisory: Rec 3 living CBOM, critical-systems baseline by 31 Dec 2027; Rec 7 phase out deprecated algorithms; Annex III CBOM template",
+      "status": "advisory"
+    },
+    {
+      "id": "R7",
+      "source": "CERT-In CBOM guidelines v2.0",
+      "detail": "9 Jul 2025: CBOM technical guidelines",
+      "status": "advisory"
+    },
+    {
+      "id": "R8",
+      "source": "CCA order",
+      "detail": "8 Dec 2026: from 1 Jan 2027, new DSCs use RSA-4096 or P-384",
+      "status": "binding_ca"
+    }
+  ],
+  "integrity": {
+    "canonicalization": "UTF-8 JSON with keys sorted, no insignificant whitespace, integrity block removed (RFC 8785-style)",
+    "hash_algorithm": "SHA-256",
+    "report_sha256": "6158906290bfa87334d0bf57b8a1ca3a67d79e468a03aaf27f48a37eca8e1663",
+    "signature_algorithm": "Ed25519",
+    "signature": "SAMPLE-NOT-A-REAL-SIGNATURE",
+    "signer_key_id": "sample-bank-report-key-01",
+    "signed_at": "2026-12-18T16:40:05+05:30"
+  },
+  "topology": {
+    "source": "scope-file+observed",
+    "source_note": "The map is drawn from the scan scope file the bank supplies (assets, zones, roles and connections) plus what the scan observed on those assets. KalPQC is read-only and does no network discovery beyond the given scope.",
+    "headline": "Both critical weaknesses sit on payment flows: the UPI switch link and the core-banking signing key behind it.",
+    "zones": [
+      {
+        "id": "external",
+        "name": "Internet and external networks",
+        "description": "Customers on the internet and the payment and partner networks the bank connects to",
+        "external": true,
+        "layout": {
+          "col": 0,
+          "row": 0,
+          "row_span": 2
+        }
+      },
+      {
+        "id": "dmz",
+        "name": "Internet / DMZ",
+        "description": "Internet-facing gateways",
+        "external": false,
+        "layout": {
+          "col": 1,
+          "row": 0
+        }
+      },
+      {
+        "id": "partner",
+        "name": "Partner and payment networks",
+        "description": "Links to NPCI/UPI, SWIFT and card networks",
+        "external": false,
+        "layout": {
+          "col": 1,
+          "row": 1
+        }
+      },
+      {
+        "id": "app",
+        "name": "Internal app zone",
+        "description": "Application services and source code",
+        "external": false,
+        "layout": {
+          "col": 2,
+          "row": 0
+        }
+      },
+      {
+        "id": "core",
+        "name": "Core banking / data zone",
+        "description": "Core banking, batch and data stores",
+        "external": false,
+        "layout": {
+          "col": 2,
+          "row": 1
+        }
+      },
+      {
+        "id": "mgmt",
+        "name": "Management / admin",
+        "description": "Jump hosts, SSH administration, HSM/PKI",
+        "external": false,
+        "layout": {
+          "col": 3,
+          "row": 0,
+          "row_span": 2
+        }
+      }
+    ],
+    "assets": [
+      {
+        "id": "internet",
+        "name": "Internet (customers)",
+        "kind": "external",
+        "zone": "external",
+        "role": "Retail and corporate customers",
+        "protocol_port": "",
+        "crypto_in_use": "",
+        "map_label": "Internet customers",
+        "connections": [
+          {
+            "to": "netbanking",
+            "protocol_port": "TLS / 443",
+            "crypto": "ECDHE P-256 (no hybrid)",
+            "finding_ids": [
+              "F-03",
+              "F-05"
+            ],
+            "route": "auto"
+          },
+          {
+            "to": "mobileapi",
+            "protocol_port": "TLS / 443",
+            "crypto": "X25519MLKEM768 hybrid",
+            "finding_ids": [],
+            "route": "auto"
+          },
+          {
+            "to": "corpbanking",
+            "protocol_port": "TLS / 443",
+            "crypto": "X25519MLKEM768 hybrid",
+            "finding_ids": [],
+            "route": "auto"
+          },
+          {
+            "to": "vpn",
+            "protocol_port": "TLS / 443",
+            "crypto": "RSA-3072 cert",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": null,
+        "external_point": true
+      },
+      {
+        "id": "npci",
+        "name": "NPCI / UPI network",
+        "kind": "external",
+        "zone": "external",
+        "role": "UPI payment network",
+        "protocol_port": "",
+        "crypto_in_use": "",
+        "map_label": "NPCI / UPI",
+        "connections": [
+          {
+            "to": "upi",
+            "protocol_port": "TLS / 443",
+            "crypto": "TLS 1.0 accepted",
+            "finding_ids": [
+              "F-01"
+            ],
+            "route": "auto"
+          }
+        ],
+        "site": null,
+        "external_point": true
+      },
+      {
+        "id": "swift",
+        "name": "SWIFT network",
+        "kind": "external",
+        "zone": "external",
+        "role": "Interbank messaging network",
+        "protocol_port": "",
+        "crypto_in_use": "",
+        "map_label": "SWIFT",
+        "connections": [
+          {
+            "to": "partner",
+            "protocol_port": "TLS / 443",
+            "crypto": "3DES accepted",
+            "finding_ids": [
+              "F-06"
+            ],
+            "route": "auto"
+          }
+        ],
+        "site": null,
+        "external_point": true
+      },
+      {
+        "id": "cards",
+        "name": "Card networks",
+        "kind": "external",
+        "zone": "external",
+        "role": "Card scheme networks",
+        "protocol_port": "",
+        "crypto_in_use": "",
+        "map_label": "Card networks",
+        "connections": [
+          {
+            "to": "partner",
+            "protocol_port": "TLS / 443",
+            "crypto": "3DES accepted",
+            "finding_ids": [
+              "F-06"
+            ],
+            "route": "auto"
+          }
+        ],
+        "site": null,
+        "external_point": true
+      },
+      {
+        "id": "netbanking",
+        "name": "netbanking.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "dmz",
+        "role": "Retail internet banking",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.2/1.3 · ECDHE P-256 · RSA-2048 cert (expired)",
+        "map_label": "netbanking",
+        "connections": [
+          {
+            "to": "intranet",
+            "protocol_port": "TLS / 8443",
+            "crypto": "TLS 1.2",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "asset register",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "mobileapi",
+        "name": "mobileapi.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "dmz",
+        "role": "Mobile banking API",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.3 · X25519MLKEM768 (hybrid) · AES-256-GCM",
+        "map_label": "mobileapi",
+        "connections": [
+          {
+            "to": "intranet",
+            "protocol_port": "TLS / 8443",
+            "crypto": "TLS 1.2",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "cloud IP range",
+          "location_source_type": "inferred",
+          "confidence": "medium"
+        }
+      },
+      {
+        "id": "corpbanking",
+        "name": "corpbanking.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "dmz",
+        "role": "Corporate internet banking",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.3 · X25519MLKEM768 (hybrid)",
+        "map_label": "corpbanking",
+        "connections": [
+          {
+            "to": "intranet",
+            "protocol_port": "TLS / 8443",
+            "crypto": "TLS 1.2",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "subnet-to-site map",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "vpn",
+        "name": "vpn.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "dmz",
+        "role": "Remote-access VPN gateway",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.2/1.3 · RSA-3072 cert",
+        "map_label": "vpn gateway",
+        "connections": [
+          {
+            "to": "jump01",
+            "protocol_port": "SSH / 22",
+            "crypto": "ssh-rsa (SHA-1) offered",
+            "finding_ids": [
+              "F-04"
+            ],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "subnet-to-site map",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "upi",
+        "name": "upi-switch.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "partner",
+        "role": "UPI switch gateway",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.0/1.1/1.2 · RSA-2048 cert",
+        "map_label": "upi-switch",
+        "connections": [
+          {
+            "to": "corebank-sign",
+            "protocol_port": "TLS / 8443",
+            "crypto": "RSA-1024 signing key",
+            "finding_ids": [
+              "F-02"
+            ],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "asset register",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "partner",
+        "name": "api-partner.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "partner",
+        "role": "Partner and corporate API",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.2 · 3DES accepted",
+        "map_label": "api-partner",
+        "connections": [
+          {
+            "to": "corebank-sign",
+            "protocol_port": "TLS / 8443",
+            "crypto": "RSA-2048",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "certificate L/ST",
+          "location_source_type": "inferred",
+          "confidence": "medium"
+        }
+      },
+      {
+        "id": "intranet",
+        "name": "intranet.sample-meridian.example:443",
+        "kind": "tls",
+        "zone": "app",
+        "role": "Internal staff portal",
+        "protocol_port": "TLS / 443",
+        "crypto_in_use": "TLS 1.2 · no HSTS",
+        "map_label": "intranet portal",
+        "connections": [
+          {
+            "to": "corebank-sign",
+            "protocol_port": "TLS / 8443",
+            "crypto": "RSA-2048",
+            "finding_ids": [],
+            "route": "auto"
+          },
+          {
+            "to": "batch01",
+            "protocol_port": "SSH / 22",
+            "crypto": "curve25519-sha256",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "hostname pattern",
+          "location_source_type": "inferred",
+          "confidence": "medium"
+        }
+      },
+      {
+        "id": "repo-mobile",
+        "name": "repo: mobile-banking (sample)",
+        "kind": "code",
+        "zone": "app",
+        "role": "Mobile banking app source code",
+        "protocol_port": "Source code",
+        "crypto_in_use": "MD5 hash in payments/checksum.py",
+        "map_label": "repo: mobile-banking",
+        "connections": [],
+        "site": {
+          "id": "cloud-mum",
+          "location_source": "cloud IP range",
+          "location_source_type": "inferred",
+          "confidence": "medium"
+        }
+      },
+      {
+        "id": "corebank-sign",
+        "name": "corebank-sign.sample-meridian.example",
+        "kind": "keystore",
+        "zone": "core",
+        "role": "Core-banking file signing",
+        "protocol_port": "Key store",
+        "crypto_in_use": "RSA-1024 signing key",
+        "map_label": "corebank-sign",
+        "connections": [],
+        "contains": [
+          "intranet-ca.sample-meridian.example",
+          "dsc-treasury.sample-meridian.example"
+        ],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "asset register",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "batch01",
+        "name": "batch01.sample-meridian.example:22",
+        "kind": "ssh",
+        "zone": "core",
+        "role": "Batch processing host",
+        "protocol_port": "SSH / 22",
+        "crypto_in_use": "curve25519-sha256 key exchange",
+        "map_label": "batch01",
+        "connections": [],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "subnet-to-site map",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "jump01",
+        "name": "jump01.sample-meridian.example:22",
+        "kind": "ssh",
+        "zone": "mgmt",
+        "role": "Administrator jump host",
+        "protocol_port": "SSH / 22",
+        "crypto_in_use": "ssh-rsa (SHA-1) and ssh-ed25519 host keys",
+        "map_label": "jump01",
+        "connections": [
+          {
+            "to": "batch01",
+            "protocol_port": "SSH / 22",
+            "crypto": "ssh-ed25519",
+            "finding_ids": [],
+            "route": "auto"
+          },
+          {
+            "to": "hsm-pki",
+            "protocol_port": "SSH / 22",
+            "crypto": "ssh-ed25519",
+            "finding_ids": [],
+            "route": "auto"
+          },
+          {
+            "to": "corebank-sign",
+            "protocol_port": "SSH / 22",
+            "crypto": "ssh-ed25519",
+            "finding_ids": [],
+            "route": "auto"
+          }
+        ],
+        "site": {
+          "id": "del-hq",
+          "location_source": "hostname pattern",
+          "location_source_type": "inferred",
+          "confidence": "medium"
+        }
+      },
+      {
+        "id": "hsm-pki",
+        "name": "hsm-pki.sample-meridian.example",
+        "kind": "ssh",
+        "zone": "mgmt",
+        "role": "HSM / PKI administration host",
+        "protocol_port": "SSH / 22",
+        "crypto_in_use": "SSH host keys and ciphers: no findings",
+        "map_label": "hsm-pki admin",
+        "connections": [],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "asset register",
+          "location_source_type": "confirmed",
+          "confidence": "high"
+        }
+      },
+      {
+        "id": "repo-payments",
+        "name": "repo: payments-platform (sample)",
+        "kind": "code",
+        "zone": "mgmt",
+        "role": "Payments platform source code",
+        "protocol_port": "Source code",
+        "crypto_in_use": "No weak crypto found",
+        "map_label": "repo: payments-platform",
+        "connections": [],
+        "site": {
+          "id": "mum-dc",
+          "location_source": "hostname pattern",
+          "location_source_type": "inferred",
+          "confidence": "low"
+        }
+      }
+    ],
+    "label_offsets": {
+      "L01": {
+        "dx": 0,
+        "dy": -12
+      }
+    }
+  },
+  "sites": [
+    {
+      "id": "mum-dc",
+      "name": "Primary Data Centre",
+      "short_name": "Mumbai Primary DC",
+      "city": "Mumbai",
+      "lat": 19.076,
+      "lon": 72.8777,
+      "type": "primary_data_centre",
+      "scanned": true,
+      "zones": [
+        {
+          "id": "edge",
+          "name": "Internet edge",
+          "topology_zones": [
+            "dmz"
+          ]
+        },
+        {
+          "id": "payment",
+          "name": "Payment zone",
+          "topology_zones": [
+            "partner"
+          ]
+        },
+        {
+          "id": "core",
+          "name": "Core banking zone",
+          "topology_zones": [
+            "app",
+            "core"
+          ]
+        },
+        {
+          "id": "admin",
+          "name": "Admin zone",
+          "topology_zones": [
+            "mgmt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-mum",
+      "name": "Cloud (Mumbai region)",
+      "short_name": "Cloud (Mumbai region)",
+      "city": "Mumbai",
+      "lat": 19.076,
+      "lon": 72.8777,
+      "type": "cloud_region",
+      "scanned": true
+    },
+    {
+      "id": "blr-dr",
+      "name": "Disaster Recovery site",
+      "short_name": "Bengaluru DR site",
+      "city": "Bengaluru",
+      "lat": 12.9716,
+      "lon": 77.5946,
+      "type": "disaster_recovery",
+      "scanned": false,
+      "status_note": "Standby copy; not in this scan's scope",
+      "location_source": "asset register",
+      "location_source_type": "confirmed",
+      "confidence": "high"
+    },
+    {
+      "id": "del-hq",
+      "name": "Corporate HQ / Security Operations Centre",
+      "short_name": "Delhi HQ / SOC",
+      "city": "New Delhi",
+      "lat": 28.6139,
+      "lon": 77.209,
+      "type": "headquarters_soc",
+      "scanned": true
+    },
+    {
+      "id": "hyd-branch",
+      "name": "Branch and ATM cluster (representative)",
+      "short_name": "Hyderabad branches & ATMs",
+      "city": "Hyderabad",
+      "lat": 17.385,
+      "lon": 78.4867,
+      "type": "branch_atm_cluster",
+      "scanned": false,
+      "status_note": "Representative branch and ATM systems; not in this scan's scope",
+      "location_source": "asset register",
+      "location_source_type": "confirmed",
+      "confidence": "high"
+    }
+  ],
+  "physical_map": {
+    "kicker": "Part 3 · Map: where the weaknesses are",
+    "headline": "Both critical weaknesses are in the Mumbai Primary Data Centre: the UPI payment switch and the core-banking signing key.",
+    "primary_site": "mum-dc",
+    "callouts": [
+      {
+        "finding_id": "F-01",
+        "system": "UPI payment switch",
+        "text": "Critical: accepts outdated encryption (TLS 1.0) from NPCI"
+      },
+      {
+        "finding_id": "F-02",
+        "system": "Core banking signing key",
+        "text": "Critical: 1024-bit RSA key, below the 2048-bit minimum"
+      },
+      {
+        "finding_id": "F-03",
+        "system": "Internet banking website",
+        "text": "High: security certificate expired on 15 Dec 2026"
+      },
+      {
+        "finding_id": "F-06",
+        "system": "Partner and corporate API",
+        "text": "High: accepts outdated 3DES encryption (SWIFT, cards)"
+      },
+      {
+        "finding_id": "F-04",
+        "system": "Administrator jump host",
+        "text": "High: admin logins still allow SHA-1 signatures"
+      },
+      {
+        "finding_id": "F-09",
+        "system": "Mobile banking app code",
+        "text": "Medium: uses the broken MD5 fingerprint"
+      }
+    ],
+    "external_note": "External networks connect to the Mumbai Primary DC.",
+    "legend": [
+      {
+        "colour": "critical",
+        "text": "Red: at least one critical weakness"
+      },
+      {
+        "colour": "high",
+        "text": "Amber: high or medium findings, none critical"
+      },
+      {
+        "colour": "ok",
+        "text": "Green: no open findings"
+      }
+    ],
+    "legend_unscanned": "Grey: site in the asset register, not in this scan's scope",
+    "note": "Locations are inferred by KalPQC read-only and offline, and each site shows its source and confidence: the bank's asset register or subnet-to-site map (confirmed), or hostname pattern, certificate L/ST, cloud IP range or offline city-level GeoIP for public IPs (inferred). Internal systems on private addresses need the bank's subnet-to-site list to be placed with confidence.",
+    "legend_marker": [
+      {
+        "style": "solid",
+        "text": "Solid marker: location confirmed (asset register or subnet-to-site map)"
+      },
+      {
+        "style": "hollow",
+        "text": "Hollow marker with dashed ring: location inferred"
+      },
+      {
+        "style": "unscanned",
+        "text": "Grey ring: site not in this scan's scope"
+      }
+    ]
+  }
+}

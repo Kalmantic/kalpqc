@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<!--
+  KalPQC bank scan-report template (design reference for the Rust renderer).
+  Input: one signed findings JSON (see sample-findings.json and FIELDS.md).
+  Syntax: {{ path }} inserts an HTML-escaped value; data-each="path" repeats an element;
+          data-if="path" keeps an element only when the value is truthy.
+  Pagination: content flows; CSS page breaks separate the cover, summary, findings,
+          before/after, CBOM and methods sections. Findings blocks never split.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ report.title }}: {{ organisation.name }}</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="sample-banner" data-if="sample_data">SAMPLE DATA</div>
+  <div class="cover-inner">
+    <div class="brand">
+      <div class="mark">K</div>
+      <div><div class="name">KalPQC</div><div class="by">Kalmantic AI Labs · Open source</div></div>
+    </div>
+    <div class="rule"></div>
+    <div class="doctype">{{ report.classification }}</div>
+    <h1>{{ report.title }}</h1>
+    <p class="sub">{{ report.subtitle }}</p>
+
+    <div class="bank">
+      <div class="lbl">Prepared for</div>
+      <div class="nm">{{ organisation.name }}</div>
+      <div class="by" style="margin-top:1mm">{{ organisation.type }} · {{ report.prepared_for }}</div>
+    </div>
+
+    <dl class="meta">
+      <dt>Scan date</dt><dd>{{ scan.started_at | date }}</dd>
+      <dt>Scan run</dt><dd class="mono">{{ scan.run_id }} · profile “{{ tool.profile_title }}”</dd>
+      <dt>Scope</dt><dd>{{ scan.scope_summary }}</dd>
+      <dt>Scan mode</dt><dd>Read-only, offline, zero telemetry</dd>
+      <dt>Compared with</dt><dd>Previous scan of {{ history.previous_run.scanned_at | date }}</dd>
+      <dt>Report ID</dt><dd class="mono">{{ report.report_id }}</dd>
+    </dl>
+
+    <div class="spacer"></div>
+    <div class="sig">
+      <div class="row">
+        <div>Report hash ({{ integrity.hash_algorithm }})</div><div class="mono">{{ integrity.report_sha256 }}</div>
+        <div>Signature</div><div><span class="mono">{{ integrity.signature_algorithm }} · {{ integrity.signature }}</span> · key {{ integrity.signer_key_id }} · signed {{ integrity.signed_at | datetime }}</div>
+        <div>How to verify</div><div>Recompute the hash over the signed JSON with the integrity block removed and check the signature against the bank’s report key. A changed report will not match.</div>
+      </div>
+      <div class="tagline">Find your weak crypto today, plan your quantum migration tomorrow.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ PART 1. SUMMARY: BOARD BRIEF ============ -->
+<section class="page brief">
+<header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+<div class="part-strip"><div class="ps-part">Part 1 · Summary</div><div class="ps-title">Board brief</div><div class="ps-contents">Read in about 60 seconds</div></div>
+  <h1 class="sec brief-h">{{ summary.verdict_headline }}</h1>
+  <p class="brief-sub">Two systems still use cryptography that is weak today: the UPI payment switch accepts an old TLS version, and the core-banking signing key is only 1024 bits. Both are in the Mumbai Primary Data Centre.</p>
+
+  <div class="brief-mid">
+    <div class="big3">
+      <div class="b3 critical"><div class="n">2</div><div class="l">critical weaknesses to fix now</div></div>
+      <div class="b3"><div class="n">11</div><div class="l">open findings in total, down from 13 on 20 Nov</div></div>
+      <div class="b3"><div class="n">3</div><div class="l">findings fixed since the previous scan</div></div>
+    </div>
+    <div class="thumb">
+      <div class="thumb-svg">{{ physical_map.thumb | raw }}</div>
+      <p class="thumb-cap">Both critical weaknesses are in Mumbai. The full map is on page 8.</p>
+    </div>
+  </div>
+
+  <h2 class="brief-a">Three actions, in order</h2>
+  <ol class="actions brief-actions">
+    <li data-each="summary.top_actions">
+      <div class="rk">{{ rank }}</div>
+      <div class="ba-main"><div class="t">{{ action }}</div><div class="w">{{ why }}</div></div>
+      <div class="ba-own"><div class="o">{{ owner }}</div><div class="d">{{ target }}</div><div class="f">{{ finding_ids | join }}</div></div>
+    </li>
+  </ol>
+  <p class="brief-next">Next: Part 2 explains every finding. Part 3 shows where each one is.</p>
+
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<!-- ============ PART 2. DETAIL: FINDINGS ============ -->
+<section class="page findings-pages">
+<header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+<div class="part-strip"><div class="ps-part">Part 2 · Detail</div><div class="ps-title">Findings and changes since the previous scan</div><div class="ps-contents">Most serious first, then what changed</div></div>
+  <h1 class="sec">The 2 critical weaknesses can be exploited today and should be fixed within 30 days.</h1>
+  <p class="lede">Each card says what is wrong, why it matters, what to do and where it is. The grey Compliance line gives the exact rule references. Words used below: <b>TLS</b> is the encryption that protects connections; <b>key exchange</b> is how two systems agree on an encryption key; <b>post-quantum</b> means designed to resist future quantum computers.</p>
+  
+  <div class="fgroup" data-each="findings_pages.a">
+    <p class="low-head sev-{{ severity }}">The 2 low findings are housekeeping items that can be fixed during routine maintenance.</p><h2 class="sev-{{ severity }}"><span class="pill {{ severity }}">{{ severity }}</span> {{ label }} <span class="count">· {{ items.length }} {{ items.length | plural "finding" }}</span></h2>
+    <div class="fcard" data-each="items">
+      <div class="fc-head"><span class="fc-id">{{ id }}</span><span class="fc-title">{{ title }}</span><span class="change-new" data-if="is_new">New since last scan</span></div>
+      <dl class="fc-kv">
+        <dt>What is wrong</dt><dd>{{ weakness }}</dd>
+        <dt>Why it matters</dt><dd>{{ why_it_matters }}</dd>
+        <dt>What to do</dt><dd>{{ fix }} <span class="fc-own">Owner: {{ owner }} · Target: {{ target }}</span></dd>
+        <dt>Where it is</dt><dd>{{ location }} <span class="fc-ref">(see the Part 3 map)</span></dd>
+      </dl>
+      <p class="fc-comp"><b>Compliance:</b> <span data-if="citations.length">{{ citations | cites }}</span><span data-if="no_citations">No regulatory clause cited; internal good-practice recommendation.</span> <span class="fc-check">· Check {{ check_id }}</span></p>
+    </div>
+  </div>
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<section class="page findings-pages">
+<header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <h1 class="sec cont-h">The 2 most urgent high findings are an expired internet-banking certificate and SHA-1 signatures on admin access.</h1>
+  
+  <div class="fgroup" data-each="findings_pages.b">
+    <h2 class="sev-{{ severity }}"><span class="pill {{ severity }}">{{ severity }}</span> {{ label }} <span class="count">· {{ items.length }} {{ items.length | plural "finding" }}</span></h2>
+    <div class="fcard" data-each="items">
+      <div class="fc-head"><span class="fc-id">{{ id }}</span><span class="fc-title">{{ title }}</span><span class="change-new" data-if="is_new">New since last scan</span></div>
+      <dl class="fc-kv">
+        <dt>What is wrong</dt><dd>{{ weakness }}</dd>
+        <dt>Why it matters</dt><dd>{{ why_it_matters }}</dd>
+        <dt>What to do</dt><dd>{{ fix }} <span class="fc-own">Owner: {{ owner }} · Target: {{ target }}</span></dd>
+        <dt>Where it is</dt><dd>{{ location }} <span class="fc-ref">(see the Part 3 map)</span></dd>
+      </dl>
+      <p class="fc-comp"><b>Compliance:</b> <span data-if="citations.length">{{ citations | cites }}</span><span data-if="no_citations">No regulatory clause cited; internal good-practice recommendation.</span> <span class="fc-check">· Check {{ check_id }}</span></p>
+    </div>
+  </div>
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<section class="page findings-pages">
+<header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <h1 class="sec cont-h">Two more high findings need action soon: internet banking has no post-quantum protection, and the partner API still accepts an outdated cipher.</h1>
+  
+  <div class="fgroup" data-each="findings_pages.c">
+    <h2 class="sev-{{ severity }}"><span class="pill {{ severity }}">{{ severity }}</span> {{ label }} <span class="count">· {{ items.length }} {{ items.length | plural "finding" }}</span></h2>
+    <div class="fcard" data-each="items">
+      <div class="fc-head"><span class="fc-id">{{ id }}</span><span class="fc-title">{{ title }}</span><span class="change-new" data-if="is_new">New since last scan</span></div>
+      <dl class="fc-kv">
+        <dt>What is wrong</dt><dd>{{ weakness }}</dd>
+        <dt>Why it matters</dt><dd>{{ why_it_matters }}</dd>
+        <dt>What to do</dt><dd>{{ fix }} <span class="fc-own">Owner: {{ owner }} · Target: {{ target }}</span></dd>
+        <dt>Where it is</dt><dd>{{ location }} <span class="fc-ref">(see the Part 3 map)</span></dd>
+      </dl>
+      <p class="fc-comp"><b>Compliance:</b> <span data-if="citations.length">{{ citations | cites }}</span><span data-if="no_citations">No regulatory clause cited; internal good-practice recommendation.</span> <span class="fc-check">· Check {{ check_id }}</span></p>
+    </div>
+  </div>
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+<section class="page findings-pages">
+<header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <h1 class="sec cont-h">The remaining 4 medium and low findings are smaller gaps to plan into routine maintenance.</h1>
+  
+  <div class="fgroup" data-each="findings_pages.d">
+    <h2 class="sev-{{ severity }}"><span class="pill {{ severity }}">{{ severity }}</span> {{ label }} <span class="count">· {{ items.length }} {{ items.length | plural "finding" }}</span></h2>
+    <div class="fcard" data-each="items">
+      <div class="fc-head"><span class="fc-id">{{ id }}</span><span class="fc-title">{{ title }}</span><span class="change-new" data-if="is_new">New since last scan</span></div>
+      <dl class="fc-kv">
+        <dt>What is wrong</dt><dd>{{ weakness }}</dd>
+        <dt>Why it matters</dt><dd>{{ why_it_matters }}</dd>
+        <dt>What to do</dt><dd>{{ fix }} <span class="fc-own">Owner: {{ owner }} · Target: {{ target }}</span></dd>
+        <dt>Where it is</dt><dd>{{ location }} <span class="fc-ref">(see the Part 3 map)</span></dd>
+      </dl>
+      <p class="fc-comp"><b>Compliance:</b> <span data-if="citations.length">{{ citations | cites }}</span><span data-if="no_citations">No regulatory clause cited; internal good-practice recommendation.</span> <span class="fc-check">· Check {{ check_id }}</span></p>
+    </div>
+  </div>
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+<!-- ============ PART 2. BEFORE AND AFTER ============ -->
+<section class="page break-before">
+<header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <p class="kicker">Part 2 · Detail · Changes since the previous scan</p>
+  <h1 class="sec">The bank fixed 3 findings since 20 November, but 1 new high finding appeared.</h1>
+  <p class="lede">Previous scan on {{ history.previous_run.scanned_at | date }} compared with this scan on {{ scan.started_at | date }}. Findings are matched by check and asset.</p>
+
+  <table class="ba">
+    <thead><tr><th>Severity</th><th class="num">Previous scan</th><th class="num">This scan</th><th class="num">Change</th></tr></thead>
+    <tbody>
+      <tr data-each="history.rows"><td><span class="pill {{ severity }}">{{ severity }}</span></td><td class="num">{{ before }}</td><td class="num">{{ after }}</td><td class="num {{ cls }}">{{ change }}</td></tr>
+      <tr><td><b>All open findings</b></td><td class="num"><b>{{ history.previous_run.open_findings }}</b></td><td class="num"><b>{{ summary.open_findings }}</b></td><td class="num"><b>{{ history.previous_run.open_findings | deltaShort summary.open_findings }}</b></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Fixed since the previous scan <span class="count">· {{ history.resolved.length }}</span></h2>
+  <table>
+    <thead><tr><th>Severity</th><th>Asset</th><th>Finding</th><th>How it was fixed</th></tr></thead>
+    <tbody><tr data-each="history.resolved"><td><span class="pill {{ severity }}">{{ severity }}</span></td><td class="mono">{{ asset | wbr }}</td><td>{{ title }}</td><td>{{ fixed_by }}</td></tr></tbody>
+  </table>
+
+  <h2>New since the previous scan <span class="count">· {{ history.new.length }}</span></h2>
+  <table>
+    <thead><tr><th>Severity</th><th>Asset</th><th>Finding</th><th>Ref.</th></tr></thead>
+    <tbody><tr data-each="history.new"><td><span class="pill {{ severity }}">{{ severity }}</span></td><td class="mono">{{ asset | wbr }}</td><td>{{ title }}</td><td>{{ finding_id }}</td></tr></tbody>
+  </table>
+  <p class="note" style="margin-top:2mm">{{ history.unchanged_count }} findings are unchanged and remain open.</p>
+
+  <h2>Trend across recent scans</h2>
+  <div class="trend">
+    <div class="bars">
+      <div class="b" data-each="history.trend">
+        <div class="val">{{ open_findings }}</div>
+        <div class="stack" style="height: {{ open_findings | barh }}">
+          <div class="open" style="flex: {{ open_minus_critical }}"></div>
+          <div class="crit" style="flex: {{ critical }}"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8mm; padding:0 4mm">
+      <div class="lbl" style="width:16mm" data-each="history.trend">{{ scanned_at | date }}<br>{{ critical }} critical</div>
+    </div>
+    <div class="legend"><i style="background:#8f1d2c"></i>Critical<i style="background:#9fb3c8"></i>Other open findings</div>
+  </div>
+  <p class="note" style="margin-top:4mm">Readiness for quantum-safe cryptography: {{ summary.pq_ready_key_exchange_assets }} of {{ summary.key_exchange_assets_assessed }} assessed services already offer hybrid post-quantum key exchange, and {{ summary.quantum_vulnerable_assets }} assets rely on public-key cryptography that a future quantum computer could break.</p>
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+<!-- ============ PART 3. PHYSICAL SITE MAP (landscape) ============ -->
+<section class="page land topo-page phys-page">
+  <header class="runhead land-run"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+<div class="part-strip">
+  <div class="ps-part">Part 3 · Map</div>
+  <div class="ps-title">Where the weaknesses are</div>
+  <div class="ps-contents">Physical site map, then the technical network maps for the IT and CISO team</div>
+</div>
+    <h1 class="sec">{{ physical_map.headline }}</h1>
+  <div class="phys-svg">{{ physical_map.svg | raw }}</div>
+  <div class="phys-bottom">
+    <div class="dc-inset">
+      <div class="inset-title">Inside the {{ physical_map.primary_name }}</div>
+      <div class="inset-row">
+        <div class="inset-block {{ colour }}" data-each="physical_map.inset"><div class="ib-name">{{ name }}</div><div class="ib-count">{{ counts }}</div><div class="ib-ids">{{ ids }}</div></div>
+      </div>
+    </div>
+    <div class="phys-legend">
+      <div><span data-each="physical_map.legend"><i class="mk {{ colour }}"></i>{{ text }}</span></div>
+      <div><span data-each="physical_map.legend_marker"><i class="mk {{ style }}"></i>{{ text }}</span></div>
+    </div>
+
+  </div>
+  <p class="note phys-note">{{ physical_map.note }}</p>
+  <footer class="runfoot land-run"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<!-- ============ 2. NETWORK TOPOLOGY MAP (landscape) ============ -->
+<section class="page land topo-page">
+  <header class="runhead land-run"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <p class="kicker">Part 3 · Map · Technical detail for the IT and CISO team: logical network map</p>
+  <h1 class="sec">{{ topology.headline }}</h1>
+    <div class="topo-svg">{{ topology.svg | raw }}</div>
+  <div class="topo-legend">
+    <span><i class="sw critical"></i>Critical</span><span><i class="sw high"></i>High</span><span><i class="sw medium"></i>Medium</span><span><i class="sw low"></i>Low</span><span><i class="sw none"></i>No open findings</span><span><i class="sw ext"></i>External network</span>
+    <span class="lg-note">Coloured border or link = worst open finding on that asset or link, with its finding IDs · arrows show connection direction · each link label gives the link ID, protocol / port and crypto in use</span>
+  </div>
+  <p class="note topo-note">{{ topology.source_note }} Link IDs (L01…) match the connections table; details for every asset are in the “Where is what” table on the next page. The physical site map for the board is at the start of Part 3.</p>
+  <footer class="runfoot land-run"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+
+</section>
+
+<!-- ============ 2b. WHERE IS WHAT TABLE (landscape) ============ -->
+<section class="page land topo-page">
+  <header class="runhead land-run"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <p class="kicker">Part 3 · Map · Technical detail for the IT and CISO team: where is what</p>
+  <h1 class="sec">Of the 13 systems scanned, 9 have an open weakness, and 7 of those are in the Mumbai Primary Data Centre.</h1>
+  <table class="wiw">
+    <thead><tr><th>Asset</th><th>Site and location source</th><th>Zone</th><th>Role</th><th>Protocol / port</th><th>Crypto in use</th><th>Worst finding</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr data-each="topology.rows"><td class="mono">{{ name | wbr }}<span class="note" data-if="contains"><br>Holds: {{ contains }}</span></td><td>{{ site_name }}<span class="note"><br>{{ location_source }} · {{ confidence }}</span></td><td>{{ zone_name }}</td><td>{{ role }}</td><td>{{ protocol_port }}</td><td>{{ crypto_in_use }}</td><td><span class="pill {{ worst }}" data-if="worst">{{ worst }}</span> <span data-if="worst">{{ finding_ids }}</span><span class="ok" data-if="no_findings">No open findings</span></td><td>{{ connections }}</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:3mm">{{ topology.source_note }}</p>
+  <h2>How to read the map</h2>
+      <dl class="howto">
+        <dt>Boxes</dt><dd>Each solid box is one in-scope asset. Its border colour and badge show its worst open finding, with the finding IDs. Dashed boxes are external networks that connect to the bank; they are not scanned.</dd>
+        <dt>Lines</dt><dd>Each line is a connection recorded in the bank's scope file. The arrow points in the direction of the connection. The line colour is the worst finding on that link.</dd>
+        <dt>Labels</dt><dd>Each label gives the link ID (L01…), the protocol and port, and the cryptography seen on that link. Weak cryptography is printed in its severity colour, for example “TLS 1.0 accepted” in red.</dd>
+        <dt>Findings</dt><dd>Every finding in Part 2 names its site and zone, so a finding can be traced to the physical map and to this logical map.</dd>
+              </dl>
+<footer class="runfoot land-run"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+
+</section>
+
+<!-- ============ 2c. CONNECTIONS + ZONES (landscape) ============ -->
+<section class="page land topo-page">
+  <header class="runhead land-run"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <p class="kicker">Part 3 · Map · Technical detail for the IT and CISO team: connections and zones</p>
+  <h1 class="sec">The weakest connections are the ones that carry payments: the UPI switch link and the core-banking signing key behind it.</h1>
+  <div class="twocol">
+    <div class="col-links">
+      <h2 class="first">Connections shown on the map <span class="count">· {{ topology.links.length }} links</span></h2>
+      <table class="wiw links">
+        <thead><tr><th>Link</th><th>From → to</th><th>Protocol / port</th><th>Crypto in use</th><th>Findings</th></tr></thead>
+        <tbody>
+          <tr data-each="topology.links"><td class="mono">{{ id }}</td><td class="nowrap">{{ from_label }} → {{ to_label }}</td><td>{{ protocol_port }}</td><td class="{{ worst }}-text">{{ crypto }}</td><td><span class="pill {{ worst }}" data-if="worst">{{ worst }}</span> {{ finding_ids_s }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col-zones">
+      <h2 class="first">Zones at a glance <span class="count">· {{ topology.asset_total }} in-scope assets</span></h2>
+      <table class="wiw zones">
+        <thead><tr><th>Zone</th><th>Assets on the map</th><th>Worst finding</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr data-each="topology.zone_rows"><td>{{ name }}<span class="note" data-if="external"><br>External network, not scanned</span></td><td>{{ assets }}</td><td><span class="pill {{ worst }}" data-if="worst">{{ worst }}</span> <span data-if="worst">{{ finding_ids }}</span><span class="ok" data-if="no_findings">No open findings</span></td><td class="mono">{{ links }}</td></tr>
+        </tbody>
+      </table>
+      <p class="note kinds">In-scope assets by type: <span data-each="topology.kind_summary">{{ n }} {{ label }}<span class="sep"> · </span></span></p>
+
+      
+    </div>
+  </div>
+  <footer class="runfoot land-run"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<!-- ============ 4. CBOM APPENDIX ============ -->
+<section class="page break-before">
+  <header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <div class="part-strip"><div class="ps-part">Appendices</div><div class="ps-title">Inventory, compliance mapping, method and sources</div><div class="ps-contents">Reference detail for audit</div></div>
+  <p class="kicker">Appendix A · Cryptographic bill of materials (CBOM)</p>
+  <h1 class="sec">The inventory lists {{ cbom.components_total }} cryptographic components, so the bank can track every algorithm it depends on.</h1>
+  <p class="lede">The CBOM lists the cryptography found in scope. Showing {{ cbom.entries.length }} of {{ cbom.components_total }} components here; the full machine-readable CBOM ({{ cbom.format }}) accompanies this report. Domains follow the Annex III CBOM template in the RBI Q-SAFE/SETU report (advisory) and the CERT-In CBOM guidelines v2.0 (advisory).</p>
+  <table class="cbom">
+    <colgroup><col style="width:39mm"><col style="width:21mm"><col style="width:27mm"><col style="width:10mm"><col style="width:23mm"><col style="width:17mm"><col></colgroup>
+    <thead><tr><th>Asset</th><th>Component</th><th>Algorithm</th><th class="num">Key size</th><th>Usage</th><th>Quantum status</th><th>Annex III domain</th></tr></thead>
+    <tbody>
+      <tr data-each="cbom.entries"><td class="mono">{{ asset | wbr }}</td><td>{{ component }}</td><td>{{ algorithm }}</td><td class="num">{{ key_size }}</td><td>{{ usage }}</td><td>{{ quantum_status }}</td><td>{{ annex_iii_domain }}</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:3mm"><b>Quantum status:</b> Vulnerable = public-key cryptography that a quantum computer could break (RSA, elliptic curve, classical Diffie–Hellman). Hybrid = classical plus post-quantum key exchange. Weakened = symmetric or hash algorithm with reduced margin. Resistant = believed safe against known quantum attacks.<br>
+  RBI Q-SAFE/SETU Rec 3 (advisory) asks entities to build a baseline inventory of critical systems by 31 Dec 2027.</p>
+  <footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<!-- ============ APPENDIX B. COMPLIANCE MAPPING ============ -->
+<section class="page break-before">
+  <header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <p class="kicker">Appendix B · Compliance mapping</p>
+  <h1 class="sec">{{ compliance_binding_count }} of the {{ summary.open_findings }} open findings relate to a binding RBI or CCA rule.</h1>
+  <p class="lede">Each open finding, the rules it relates to, and the status of each rule. “Binding” means an RBI or CCA rule in force; “Advisory” means a committee recommendation; “NIST schedule” means NIST’s published transition timeline. This table maps findings to rules; it does not certify compliance.</p>
+  <table class="cmap">
+    <thead><tr><th>Finding</th><th>Rule reference</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr data-each="compliance_rows">
+        <td><b>{{ id }}</b> <span class="pill {{ severity }}">{{ severity }}</span><br>{{ title }}</td>
+        <td><div data-each="rules">{{ . }}</div><span class="note" data-if="none">No regulatory clause cited; internal good-practice recommendation.</span></td>
+        <td class="nowrap"><div data-each="statuses">{{ . }}</div></td>
+      </tr>
+    </tbody>
+  </table>
+  <footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+<!-- ============ 5. METHODS AND ASSURANCE ============ -->
+<section class="page break-before methods">
+  <header class="runhead"><span>KalPQC · {{ organisation.name }}</span><span class="sample-tag" data-if="sample_data">SAMPLE DATA</span></header>
+  <p class="kicker">Appendix C · Method, assurance and sources</p>
+  <h1 class="sec">The scan only observed: it changed nothing, stayed offline, and made no unexpected connections.</h1>
+  <p class="lede">What was measured, how, and the limits of what this report can say.</p>
+
+  <div class="assure">
+    <div class="a"><div class="t">Read-only</div><p>{{ assurance.read_only.statement }}</p></div>
+    <div class="a"><div class="t">Offline</div><p>{{ assurance.offline.statement }}</p></div>
+    <div class="a"><div class="t">Zero telemetry</div><p>{{ assurance.telemetry.statement }}</p></div>
+    <div class="a"><div class="t">Egress proof attached</div><p>{{ assurance.egress_proof.unexpected_connections }} unexpected connections out of {{ assurance.egress_proof.connections_recorded }} recorded. File: {{ assurance.egress_proof.attached_file }}.</p></div>
+  </div>
+
+  <h2>Egress proof summary</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:60mm">Enforcement</td><td>{{ assurance.egress_proof.enforcement }}</td></tr>
+      <tr><td>Connections recorded</td><td>{{ assurance.egress_proof.connections_recorded }}</td></tr>
+      <tr><td>To in-scope targets</td><td>{{ assurance.egress_proof.connections_to_in_scope_targets }}</td></tr>
+      <tr><td>Unexpected connections</td><td><b>{{ assurance.egress_proof.unexpected_connections }}</b></td></tr>
+      <tr><td>DNS lookups outside scope</td><td>{{ assurance.egress_proof.dns_lookups_outside_scope }}</td></tr>
+      <tr><td>Packet capture hash (SHA-256)</td><td class="mono">{{ assurance.egress_proof.pcap_sha256 }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Scope and coverage</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:60mm">Scope</td><td>{{ scan.scope_summary }}</td></tr>
+      <tr><td>Scan window</td><td>{{ scan.started_at | datetime }} to {{ scan.completed_at | datetime }}</td></tr>
+      <tr><td>Checks</td><td>{{ scan.checks_run }} run · {{ scan.checks_verified }} passed · {{ scan.checks_failed }} failed · {{ scan.checks_skipped }} skipped</td></tr>
+      <tr><td>Tool</td><td>KalPQC {{ tool.version }} · profile “{{ tool.profile_title }}”</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Limits of this report</h2>
+  <ul class="lim"><li data-each="assurance.limitations">{{ . }}</li></ul>
+
+  <h2 class="sources-h">Sources cited</h2>
+  <dl class="refs">
+    <div data-each="references"><dt><b>{{ id }}</b> {{ source }} <span class="tag {{ status }}">{{ status | statusLabel }}</span></dt><dd>{{ detail }}</dd></div>
+  </dl>
+  <h2>Where each site is, and how KalPQC knows</h2>
+    <table class="src-table wide">
+      <thead><tr><th>Site</th><th>Location source</th><th>Confidence</th></tr></thead>
+      <tbody><tr data-each="physical_map.site_rows"><td>{{ short_name }}</td><td>{{ basis_label }}</td><td>{{ basis.confidence }}</td></tr></tbody>
+    </table>
+<footer class="runfoot"><span>{{ report.report_id }} · {{ integrity.report_sha256 | short }}</span><span class="pg"></span></footer>
+</section>
+
+</body>
+</html>

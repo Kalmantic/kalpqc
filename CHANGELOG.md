@@ -5,7 +5,9 @@
 - Add offline physical-location inference. Each asset gets a site, a location source, and a confidence of confirmed, inferred, or unknown.
 - Location sources, highest first: asset register, subnet map, hostname pattern, certificate subject, shipped cloud IP ranges, and an optional bank-supplied GeoIP database.
 - RFC1918 addresses without a subnet map stay unknown. Locate adds no network traffic.
-- Findings schema 1.1.0 and the CBOM carry site fields. `kalpqc sites --init` writes an example catalogue. `kalpqc report --format pdf-data` writes the JSON blocks for a bank PDF renderer.
+- Findings schema 1.1.0 and the CBOM carry site fields.
+- Add documentation: the sample bank report (SAMPLE DATA, fictional Meridian Bank Ltd) in `docs/sample-report/`, the lab benchmark in `docs/benchmark.md`, and a comparison with 22 other tools ranked on seven elements in `docs/comparison.md`.
+- `kalpqc sites --init` writes an example catalogue. `kalpqc report --format pdf-data` writes the JSON blocks for a bank PDF renderer.
 
 ## 0.3.0
 
