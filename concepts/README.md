@@ -1,6 +1,6 @@
 # KalPQC concepts
 
-Long-form explanations for engineers who run KalPQC, wire it into automation, or extend it. The main [README](../README.md) is the summary. This folder is the detail.
+Long-form explanations of KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, for engineers who run it, wire it into automation, or extend it. The main [README](../README.md) is the summary. This folder is the detail.
 
 Everything here was checked against the 0.4.5 binary on 22 December 2026, by running the commands against a local lab with real nginx, HAProxy, Caddy, and Envoy containers. Pages name the versions they were checked against. When you upgrade, re-run the commands.
 

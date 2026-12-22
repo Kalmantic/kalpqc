@@ -2,7 +2,9 @@
 
 Find your weak crypto today, plan your quantum migration tomorrow.
 
-KalPQC is a defensive verification harness from Kalmantic AI Labs. It helps banks and other regulated enterprises inventory cryptographic assets, find weak points that matter today, and plan a post-quantum migration.
+KalPQC is a Post-Quantum Cryptography (PQC) readiness scanner: a defensive verification harness from Kalmantic AI Labs that finds weak cryptography today and plans the migration to Post-Quantum Cryptography (PQC). It helps banks and other regulated enterprises inventory cryptographic assets, find weak points that matter today, and plan a post-quantum migration.
+
+Post-Quantum Cryptography (PQC) is the set of algorithms built to stay secure against a quantum computer: ML-KEM for key establishment (FIPS 203), and ML-DSA and SLH-DSA for digital signatures (FIPS 204 and FIPS 205). A PQC migration replaces RSA, ECDSA, and Diffie-Hellman with them. KalPQC checks each TLS and SSH listener for a hybrid PQC key exchange such as X25519MLKEM768, and lists every classical public-key algorithm still in use.
 
 The implementation is Rust. Engineers run the command. CXOs and boards read the HTML report and the bank PDF report.
 
@@ -86,7 +88,7 @@ For everything else there is a recipe: [concepts/developer-workflows.md](concept
 - Weak SSH key exchange, SHA-1 host keys, and weak ciphers
 - Private key files that are unencrypted and world-readable
 
-**Quantum risk**
+**Quantum risk: Post-Quantum Cryptography (PQC) readiness**
 
 - RSA, ECDSA, and classical Diffie-Hellman
 - TLS without a hybrid post-quantum group such as X25519MLKEM768

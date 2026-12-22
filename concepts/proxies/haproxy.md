@@ -2,7 +2,7 @@
 
 Checked against `haproxy:3.5` (3.5.1) and `haproxy:3.4` (3.4.10, LTS), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 on 22 December 2026. The two images gave identical results.
 
-Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to HAProxy.
+Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to HAProxy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
 ## Where TLS is configured
 

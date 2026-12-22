@@ -1,6 +1,6 @@
 # Extending KalPQC
 
-How to add a check, a profile, a deadline, or a mapping, and what facts you can write checks against. Checked against KalPQC 0.4.5 on 22 December 2026.
+How to add a check, a profile, a deadline, or a mapping to KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, and what facts you can write checks against. Checked against KalPQC 0.4.5 on 22 December 2026.
 
 The field reference for a check is in [docs/writing-checks.md](../docs/writing-checks.md). This page adds what that one leaves out: where checks live, how registration works, and the complete fact list.
 

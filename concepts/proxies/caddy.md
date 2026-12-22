@@ -2,7 +2,7 @@
 
 Checked against `caddy:2` (v2.11.9, built with Go 1.24.4), using KalPQC 0.4.5 on 22 December 2026.
 
-Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Caddy.
+Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Caddy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
 ## Where TLS is configured
 

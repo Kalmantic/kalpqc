@@ -1,6 +1,6 @@
 # Outputs and automation
 
-What a scan writes, the shape of each file, and how to consume it. Checked against KalPQC 0.4.5 on 22 December 2026.
+What a KalPQC scan writes, the shape of each file, and how to consume it. KalPQC is a Post-Quantum Cryptography (PQC) readiness scanner, and these files are how its findings reach pipelines and inventories. Checked against KalPQC 0.4.5 on 22 December 2026.
 
 ## Files
 

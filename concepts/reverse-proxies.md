@@ -1,6 +1,6 @@
 # Scanning reverse proxies and load balancers
 
-nginx, HAProxy, Caddy, and Envoy all terminate TLS for the services behind them. Clients see the proxy's certificate, protocol versions, cipher suites, and key-exchange groups. The backend's TLS settings are invisible to them. So the proxy is the asset to verify, and its listeners are what KalPQC scans.
+nginx, HAProxy, Caddy, and Envoy all terminate TLS for the services behind them. Clients see the proxy's certificate, protocol versions, cipher suites, and key-exchange groups. The backend's TLS settings are invisible to them. So the proxy is the asset to verify for Post-Quantum Cryptography (PQC) readiness, and its listeners are what KalPQC scans.
 
 The behaviour described here was checked against KalPQC 0.4.5 on 22 December 2026, with real proxy containers. Versions and results are listed below. Each proxy has its own page:
 

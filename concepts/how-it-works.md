@@ -1,6 +1,6 @@
 # How KalPQC works
 
-This page explains the model behind the command, so you can predict what a scan will report and write your own automation around it. It was checked against KalPQC 0.4.5 on 22 December 2026.
+This page explains the model behind KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, so you can predict what a scan will report and write your own automation around it. It was checked against KalPQC 0.4.5 on 22 December 2026.
 
 ## The pipeline
 

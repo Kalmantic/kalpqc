@@ -1,6 +1,6 @@
 # Developer workflows
 
-Recipes for the things engineers do with KalPQC. Every command here was run. Lines that name a lab host or a lab path are marked; replace them with your own. The behaviours were checked against KalPQC 0.4.5 on 22 December 2026.
+Recipes for the things engineers do with KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner. Every command here was run. Lines that name a lab host or a lab path are marked; replace them with your own. The behaviours were checked against KalPQC 0.4.5 on 22 December 2026.
 
 Scan only systems you are authorized to test.
 

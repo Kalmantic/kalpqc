@@ -2,7 +2,7 @@
 
 Checked against `envoyproxy/envoy:v1.36-latest` (1.36.13, built with BoringSSL), using KalPQC 0.4.5 on 22 December 2026.
 
-Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Envoy.
+Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Envoy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
 ## Where TLS is configured
 
