@@ -187,7 +187,7 @@ KalPQC is compared with 22 other crypto-inventory and post-quantum tools on the 
 | 4 | Regulatory mapping | NIST, RBI, CERT-In, DST, CCA | No other tool reviewed maps findings to Indian rules |
 | 5 | Safety: read-only, offline, no telemetry | Yes, with an egress proof per scan | pqready and PQ Crypta also state no telemetry and offline use |
 | 6 | Deployment: single binary, no runtime | Static binary on Linux, native on macOS and Windows | pqready (Go) and PQ Crypta (Rust) also ship single binaries |
-| 7 | Licence, openness and language | Apache-2.0, Rust | PQ Crypta is closed source; five of the twelve open-source tools are Python |
+| 7 | Licence, openness and language | MIT, Rust | PQ Crypta is closed source; five of the twelve open-source tools are Python |
 
 KalPQC meets all seven. The next tools meet four each: pqready and PQ Crypta. Full ranked table and sources: [docs/comparison.md](docs/comparison.md).
 
@@ -214,4 +214,4 @@ Read [docs/deploying-regulated-enterprise.md](docs/deploying-regulated-enterpris
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

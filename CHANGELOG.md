@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Licence changed from Apache-2.0 to MIT.
+
 ## 0.4.5
 
 - An egress proof rewrite keeps every connection recorded earlier in the same run. The proof is written through a temporary file and renamed into place.

@@ -24,7 +24,7 @@ Key: ✓ meets · partial · ✗ does not · not benchmarked · not disclosed (t
 
 | Rank | Tool | 1 Recall | 2 Breadth | 3 CBOM | 4 Mapping | 5 Safety | 6 Deployment | 7 Licence and language | ✓ of 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **KalPQC** | ✓ 0.952 overall, 0 false positives | ✓ TLS, SSH, files and key stores, source code | ✓ CycloneDX 1.6, plus CERT-In CSV | ✓ NIST, RBI, CERT-In, DST, CCA | ✓ read-only, offline, zero telemetry, egress proof per scan | ✓ static binary, no runtime | ✓ Apache-2.0; Rust | **7** |
+| 1 | **KalPQC** | ✓ 0.952 overall, 0 false positives | ✓ TLS, SSH, files and key stores, source code | ✓ CycloneDX 1.6, plus CERT-In CSV | ✓ NIST, RBI, CERT-In, DST, CCA | ✓ read-only, offline, zero telemetry, egress proof per scan | ✓ static binary, no runtime | ✓ MIT; Rust | **7** |
 | 2 | [pqready](https://github.com/Hopline-AI/pqready) (Hopline-AI) | partial 0.476 overall, 1.0 in scope | partial TLS, SSH, certificates, keys and key stores; no source code | ✓ CycloneDX 1.6 | partial CNSA 2.0 option; no India mapping | ✓ offline, connects only to listed hosts, no telemetry or update check, lists connections | ✓ one static binary | ✓ Apache-2.0; Go | 4 |
 | 3 | [PQ Crypta Discovery Agent](https://pqcrypta.com/discovery/) | not benchmarked | ✓ live TLS, SSH, files, key stores, source code, binaries and more | ✓ CycloneDX 1.6 | partial US executive order and CISA/NIST; no India mapping | ✓ read-only, no telemetry, air-gap bundle | ✓ single native binary | partial free download, closed source, offline-verified licence; Rust | 4 |
 | 4 | [cdxgen](https://github.com/cdxgen/cdxgen) (CycloneDX) | not benchmarked | partial source code, key stores, certificates, containers; TLS and SSH config files only | ✓ CycloneDX 1.6/1.7 | partial NIST IR 8547 and CNSA 2.0 policies; no India mapping | partial offline rootfs scans; telemetry not stated | partial standalone executable that bundles a JavaScript runtime | ✓ Apache-2.0; JavaScript | 2 |
@@ -78,7 +78,7 @@ KalPQC ships as a static binary for Linux x86_64 and aarch64 (musl), with native
 
 ### 7. Licence, openness and language
 
-KalPQC is Apache-2.0 and written in Rust, so a bank can review the code itself. Most open tools reviewed are free under an open-source licence, but five of the twelve open-source tools are written in Python and need a Python runtime. PQ Crypta is written in Rust but is closed source and runs behind a licence. The commercial suites are quote-only and do not disclose their language.
+KalPQC is MIT-licensed and written in Rust, so a bank can review the code itself. Most open tools reviewed are free under an open-source licence, but five of the twelve open-source tools are written in Python and need a Python runtime. PQ Crypta is written in Rust but is closed source and runs behind a licence. The commercial suites are quote-only and do not disclose their language.
 
 ## Where KalPQC is behind
 
