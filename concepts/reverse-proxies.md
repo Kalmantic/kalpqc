@@ -2,7 +2,7 @@
 
 nginx, HAProxy, Caddy, and Envoy all terminate TLS for the services behind them. Clients see the proxy's certificate, protocol versions, cipher suites, and key-exchange groups. The backend's TLS settings are invisible to them. So the proxy is the asset to verify for Post-Quantum Cryptography (PQC) readiness, and its listeners are what KalPQC scans.
 
-The behaviour described here was checked against KalPQC 0.4.5 on 22 December 2026, with real proxy containers. Versions and results are listed below. Each proxy has its own page:
+The listener results were measured with KalPQC 0.4.5 on 22 December 2026, with real proxy containers, and the file and configuration behaviour was checked against 0.4.6 the same day. Versions and results are listed below. Each proxy has its own page:
 
 - [proxies/nginx.md](proxies/nginx.md)
 - [proxies/haproxy.md](proxies/haproxy.md)
@@ -18,7 +18,7 @@ Scan the proxy twice. The two scans answer different questions.
 | The listener | `kalpqc scan www.example.com:443` | What does this proxy serve to a client right now? Protocols, certificate, groups, headers. |
 | The files | `kalpqc scan --path /etc/nginx --path /etc/ssl` | What is on disk? Private key permissions, key sizes, certificate expiry dates, lines that name an algorithm. |
 
-The listener scan is the authority for what is served. The file scan is an inventory, and on configuration files it is a text search with known gaps (see [below](#the-config-scan)). When they disagree, believe the listener.
+The listener scan is the authority for what is served. The file scan is an inventory, and on configuration files it is a text search (see [below](#the-config-scan)). When they disagree, believe the listener.
 
 ## The workflow
 
@@ -65,11 +65,11 @@ HAProxy's `strict-sni` option and nginx's `ssl_reject_handshake` make the handsh
 
 ### The plain HTTP listener on port 80
 
-`host:80` on the command line is read as a TLS target, and the scan reports a failed handshake. Declare the listener in a CSV with `kind` set to `http`:
+`host:80` on the command line is scanned as plain HTTP. Declare a listener in a CSV only when a port breaks that rule, such as TLS on 80 or plain HTTP on another port:
 
 ```csv
 host,ports,kind,label
-www.example.com,80,http,redirect to https
+www.example.com,8080,http,intranet redirect
 www.example.com,443,tls,public site
 ```
 
@@ -118,9 +118,9 @@ After the configuration is right, four rows remain. None of them is a defect in 
 | `KQ-TLS-014` | the certificate key is RSA or EC. It passes only with ML-DSA or SLH-DSA. |
 | `KQ-DL-nist-ir8547-deprecate` | same condition, dated 2031 |
 | `KQ-DL-nist-ir8547-disallow` | same condition, dated 2036 |
-| `KQ-TLS-008` | the chain is not trusted by a public root store. It fails for every private CA. |
+| `KQ-TLS-008` | the chain is not trusted by the public roots or by the `--ca` bundle. It fails for every private CA whose certificate was not passed with `--ca`. |
 
-Every modern listener in the lab, on all four proxies, ended with exactly these rows. An ECDSA P-256 certificate changes `KQ-TLS-014`'s observed value from `RSA` to `EC` and nothing else. Post-quantum certificates will need a CA that issues them.
+Every modern listener in the lab, on all four proxies, ended with exactly these rows. An ECDSA P-256 certificate changes `KQ-TLS-014`'s observed value from `RSA` to `EC` and nothing else. A listener that presents an ML-DSA or SLH-DSA certificate passes `KQ-TLS-014`, and passes the two NIST rows once it also negotiates a hybrid group. That was checked with a local test listener, not in the lab: no lab CA issues a post-quantum certificate.
 
 `HISTORY-DIFF` also fails, at `info` severity, whenever `--no-monitor` is used.
 
@@ -148,45 +148,51 @@ The lesson from the Envoy row is general: do not infer the hybrid group from a v
 
 ## The config scan
 
-The file scan reads configuration files as text and labels lines that match a known algorithm name. For proxy configurations the results fall into three groups.
+The file scan reads configuration files as text and labels lines that match a known algorithm name. Before a line is read, the scan removes what the file means by it: `!MD5` and `-SSLv3` are exclusions, a `curves` line is a list of groups, `ECDHE-ECDSA-AES128-GCM-SHA256` and `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` are cipher-suite names, `jdk.tls.disabledAlgorithms=...` is a list of what a system refuses, and a comment at the end of a line is a comment.
 
-### Caught, and worth acting on
+A walk also reads a file named `Caddyfile`, the files in a `sites-enabled` or `sites-available` directory, and `.sql`, `.tf`, `.ps1`, `.config`, and `.sh` files. It follows a symbolic link to a file, which is how `/etc/nginx/sites-enabled/` and `/etc/ssl/certs/` are laid out.
+
+### Caught
 
 | Line | Label | Checks that fail |
 | --- | --- | --- |
-| `ssl_protocols TLSv1 SSLv3;` (nginx) | `legacy-TLS` | `KQ-CODE-001` |
-| `ssl-min-ver TLSv1.0` (HAProxy) | `legacy-TLS` | `KQ-CODE-001` |
+| `ssl_protocols TLSv1 SSLv3;` and `ssl_protocols TLSv1 TLSv1.1 TLSv1.2;` (nginx) | `legacy-TLS` | `KQ-CODE-001` |
+| `ssl-min-ver TLSv1.0` and `ssl-min-ver TLSv1.1` (HAProxy) | `legacy-TLS` | `KQ-CODE-001` |
 | `tls_minimum_protocol_version: TLSv1_0` (Envoy) | `legacy-TLS` | `KQ-CODE-001` |
+| `protocols tls1.0 tls1.2` (Caddy) | `legacy-TLS` | `KQ-CODE-001` |
 | `ciphers RC4-SHA:DES-CBC3-SHA` (HAProxy `bind`) | `RC4` | `KQ-CODE-001` |
+| `cipher_suites: - TLS_RSA_WITH_RC4_128_SHA` (Envoy) | `RC4` | `KQ-CODE-001` |
+| `openssl genrsa -out key.pem 1024` | `RSA-1024` | `KQ-CODE-001`, `KQ-CODE-002` |
+| `SELECT md5(password) FROM users` | `MD5` | `KQ-CODE-001` |
 | `ssl_certificate /etc/nginx/certs/sha1.crt;` | `SHA-1` | `KQ-CODE-001`. Useful when the file name says what the certificate is. |
+| `java -Djdk.tls.client.protocols=SSLv3`, `openssl s_client -tls1`, `curl --tlsv1.0` | `legacy-TLS` | `KQ-CODE-001`. A command option selects a version. It is not an exclusion. |
 
-### False positives
-
-| Line | Label | Why it is wrong |
-| --- | --- | --- |
-| `ssl_ciphers HIGH:!aNULL:!MD5;` | `MD5`, weak-today | `!MD5` removes MD5. This is nginx's default cipher string. |
-| `ssl_ciphers HIGH:!aNULL:!3DES;` | `3DES`, weak-today | `!3DES` removes 3DES. |
-| `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;` | `ECDSA`, quantum-risk | `prime256v1` is labelled ECDSA. This is the line that turns the hybrid group on. |
-| `curves X25519MLKEM768:X25519:secp256r1` (HAProxy) | `ECDSA`, quantum-risk | `secp256r1` is labelled ECDSA. |
-| `ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:...` | `ECDSA`, quantum-risk | a cipher-suite name, not a key. |
-
-A line that negates an algorithm with `!` is still a match. A line that enables a hybrid group is still a match if it also names a classic curve.
-
-### Missed
+### Not reported
 
 | Line | Why |
 | --- | --- |
-| `ssl_protocols TLSv1 TLSv1.1 TLSv1.2;` (nginx) | only `TLSv1.0`, `TLSv1_0`, `SSLv3`, and `sslv3` are matched. Bare `TLSv1` and `TLSv1.1` are not. |
-| `ssl-min-ver TLSv1.1` (HAProxy) | same. |
-| `protocols tls1.0 tls1.2` (Caddy) | Caddy's spelling is not matched. |
-| `TLS_RSA_WITH_RC4_128_SHA` (Envoy) | `RC4_128` is not followed by a word boundary. |
+| `ssl_ciphers HIGH:!aNULL:!MD5;` | `!MD5` removes MD5. This is nginx's default cipher string. |
+| `ssl_ciphers HIGH:!aNULL:!3DES;` | `!3DES` removes 3DES. |
+| `SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1` | each `-` token removes a version. |
+| `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;` and `curves X25519MLKEM768:X25519:secp256r1` | a list of groups. This is the line that turns the hybrid group on. |
+| `ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256;` | cipher-suite names, not keys. |
+| `jdk.tls.disabledAlgorithms=SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA` | what Java refuses. |
+| `secureOptions: constants.SSL_OP_NO_SSLv3` | what Node turns off. |
+| `ssl_protocols TLSv1.2 TLSv1.3;  # TLSv1 and TLSv1.1 removed in 2023` | current versions, with a comment. |
+
+### Still missed
+
+| Line | Why |
+| --- | --- |
 | `ssl_certificate_key /etc/nginx/certs/app.key;` | the key is checked by the file scan, not by this line. |
-| any file in `sites-enabled/` (nginx), `Caddyfile` | no file suffix, so a directory walk skips it. Pass the file itself with `--path`. |
+| `MessageDigest.getInstance(digestName)` | the algorithm is held in a variable. |
+| `We still support sha1 for legacy partners.` | prose. The scan cannot tell a sentence from a setting. |
+| A spelling none of the patterns know | see `patterns()` in `crates/kalpqc/src/code.rs` for the list, and add to it. |
 
 ### Two things to check before trusting a config scan
 
-- **An empty assessment is not a clean result.** A directory with no file the collector reads gives `scores.empty: true` and a `null` readiness. `kalpqc scan --path /etc/caddy` does exactly that.
-- **`KQ-AGI-001` fails on every labelled line.** It says the line names an algorithm. That is true by construction. Treat it as a count, not as a finding.
+- **An empty assessment is not a clean result.** A directory with no file the collector reads gives `scores.empty: true` and a `null` readiness.
+- **`KQ-AGI-001` fails on every labelled line.** It says the line names an algorithm. That is true by construction. Treat it as a count, not as a finding. Leave it out with `--skip-check KQ-AGI-001` when it is noise.
 
 ## Files on disk
 
@@ -196,7 +202,7 @@ A line that negates an algorithm with `!` is still a match. A line that enables 
 | `.key`, `.pem` with a key | `KQ-FILE-001` fails with severity critical when the key is unencrypted and world-readable. An RSA key's size is checked by `KQ-FILE-002`. |
 | `.p12`, `.pfx` | listed. A password-protected store is inventoried and not opened. |
 | `.jks` | listed as present. Not opened. |
-| `.pem` with a certificate **and** a key | reported as a private key. The certificate inside is not read, and an RSA key in PKCS#8 form is labelled `EC`. See [proxies/haproxy.md](proxies/haproxy.md). |
+| `.pem` with a certificate **and** a key | read as both. The key decides the kind and its size is checked. The certificate adds its dates and signature hash. An EC key names its curve. See [proxies/haproxy.md](proxies/haproxy.md). |
 
 Run the file scan as a user that can read the key files. A key the scan cannot read is listed in `scan_errors` in `report.json`:
 
@@ -209,7 +215,7 @@ The scan still exits 0. Check `scan_errors` in automation.
 ## A checklist before a proxy change goes live
 
 1. Every hostname the proxy serves has been scanned by name.
-2. Under `tls-hygiene`, no check fails except `KQ-TLS-008` on a private CA.
+2. Under `tls-hygiene`, no check fails except `KQ-TLS-008` on a private CA that was not passed with `--ca`.
 3. `tls.groups` in `report.json` contains `X25519MLKEM768` for each public listener.
 4. The certificate lifetime is 366 days or less and more than 60 days remain.
 5. No private key file under the configuration tree is world-readable.

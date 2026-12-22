@@ -23,6 +23,9 @@ fn review_06_fresh_findings_match_schema() {
         today: None,
         path_spellings: Vec::new(),
         path_map: Vec::new(),
+        skip_checks: Vec::new(),
+        ca_bundle: None,
+        sarif: false,
     }).expect("scan");
     let export = findings(&report);
     let ids: Vec<_> = export["findings"].as_array().unwrap().iter().filter_map(|row| row["check_id"].as_str()).collect();

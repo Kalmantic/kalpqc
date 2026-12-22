@@ -1,6 +1,6 @@
 # Developer workflows
 
-Recipes for the things engineers do with KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner. Every command here was run. Lines that name a lab host or a lab path are marked; replace them with your own. The behaviours were checked against KalPQC 0.4.5 on 22 December 2026.
+Recipes for the things engineers do with KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner. Every command here was run. Lines that name a lab host or a lab path are marked; replace them with your own. The behaviours were checked against KalPQC 0.4.6 on 22 December 2026.
 
 Scan only systems you are authorized to test.
 
@@ -50,12 +50,13 @@ jq -r '.findings[] | "\(.severity)\t\(.check_id)\t\(.fix_hint)"' kalpqc-out/find
 
 ## Check a proxy fleet
 
-Write the listeners into a CSV. Declare the kind so that a plain HTTP port is not probed with TLS.
+Write the listeners into a CSV. The `kind` column is needed only where a port breaks the default rule: port 22 is SSH, port 80 is plain HTTP, and every other port is TLS with HTTP.
 
 ```csv
 host,ports,kind,label
 www.example.com,443,tls,public site
 www.example.com,80,http,redirect
+www.example.com,8080,http,intranet redirect
 api.example.com,443,tls,public api
 git.example.com,22,ssh,git shell
 ```
@@ -70,7 +71,23 @@ KalPQC does not expand a CIDR range. List each host.
 
 ## Gate a pull request
 
-The question a pull request asks is "did this change add weak cryptography?". A baseline answers it.
+A pipeline can ask either of two questions.
+
+**"Does this tree hold anything at or above a severity?"** needs one scan and `--fail-on`:
+
+```bash
+./target/release/kalpqc scan --path . --no-dns --no-monitor --fail-on high --sarif --out kalpqc-out
+echo "exit code $?"
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | no failed finding at or above the level named. |
+| 2 | at least one. The line `fail-on high: 3 finding(s) at or above high` says how many. |
+
+`info` never fails a run, so the inventory row that always fails with `--no-monitor` does not count. `--fail-on info` is refused.
+
+**"Did this change add weak cryptography?"** needs a baseline:
 
 ```bash
 # On the main branch, once:
@@ -87,7 +104,7 @@ echo "exit code $?"
 | 0 | no new critical finding. |
 | 2 | a new critical finding. The pull request added a world-readable private key or a short RSA key. |
 
-Three things make this work in CI:
+Three things make a baseline work in CI:
 
 - **Use the same checkout path.** Asset ids contain the absolute path. A baseline made at one path and a run at another do not match.
 - **Turn monitoring off.** `--no-monitor` keeps the run from writing `.kalpqc/history.db` and a rescan schedule into the working directory.
@@ -104,15 +121,37 @@ monitoring: 2 new weak crypto, 0 fixed, 0 certificates nearing expiry, 0 newly h
 - {"asset_id":"code:/src/rsa.py:2:RSA-1024","asset_name":"/src/rsa.py:2","category":"quantum-risk","check_id":"KQ-CODE-002","plain":"Source or config uses RSA or ECDSA, which will need a post-quantum migration plan.","severity":"medium"}
 ```
 
-A new `high` finding does not change the exit code. To fail on more than critical, read `findings.json`:
+A new `high` finding does not change the exit code of a baseline scan. It is in `diff.md` under "new weak crypto". To fail on it too, add `--fail-on` to the same command, or read `diff.json`.
+
+### A check that is noise on your estate
+
+Leave it out by id. It is reported as skipped, which keeps it out of the score and out of `findings.json`, and a diff lists it as skipped, never as fixed:
 
 ```bash
-jq -e '[.findings[] | select(.severity == "critical" or .severity == "high")] | length == 0' kalpqc-out/findings.json
+./target/release/kalpqc scan --path . --no-dns --no-monitor \
+  --skip-check KQ-AGI-001 --skip-check KQ-TLS-008 --out kalpqc-out
 ```
 
-`jq -e` exits 1 when the expression is false.
+An unknown id stops the scan with `unknown check KQ-FILE-999; run \`kalpqc checks\` for the ids`. A monitored scan remembers the list for its rescans.
 
-A minimal workflow that builds, scans, and keeps the report:
+### A listener with a private certificate authority
+
+`KQ-TLS-008` fails for every chain that does not end in a public root. For an internal CA, pass its certificate, and the check judges the chain you meant:
+
+```bash
+./target/release/kalpqc scan intranet.example.com --ca internal-ca.pem --no-dns --no-monitor --out kalpqc-out
+jq -r '.assets[] | select(.kind=="tls") | .facts["tls.trust_store"]' kalpqc-out/report.json
+```
+
+```text
+public+bundle
+```
+
+### SARIF for a code-scanning viewer
+
+`--sarif` writes `findings.sarif` beside the other outputs. It is a SARIF 2.1.0 log file with one rule per check and one result per failed finding. A source line is located by a path relative to the directory the scan ran from, so the file is the same across checkouts. Every result carries `partialFingerprints`, `check_id` and `asset_id` joined, which a viewer uses to match it across runs. The schema is the OASIS one, and the test suite validates a fresh file against it offline.
+
+### A minimal workflow
 
 ```yaml
 name: crypto-scan
@@ -124,7 +163,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release -p kalpqc
-      - run: ./target/release/kalpqc scan --path . --no-dns --no-monitor --out kalpqc-out
+      - run: ./target/release/kalpqc scan --path . --no-dns --no-monitor --fail-on high --sarif --out kalpqc-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -132,7 +171,7 @@ jobs:
           path: kalpqc-out
 ```
 
-A directory walk skips `.git`, `node_modules`, `target`, `dist`, `build`, and `samples`, and reads only files with a scanned suffix. Narrow the scan with `--path src --path deploy` if the repository holds generated files or fixtures that name algorithms.
+A directory walk skips `.git`, `node_modules`, `target`, `dist`, `build`, and `samples`. It reads source files, configuration files, a `Caddyfile`, the files in a `sites-enabled` or `sites-available` directory, `.sql`, `.tf`, `.ps1`, and `.sh` files, and it follows a symbolic link to a file. Narrow the scan with `--path src --path deploy` if the repository holds generated files or documentation that name algorithms, because the config scan is a text search and reports a sentence that names one.
 
 ## Watch certificates and listeners
 

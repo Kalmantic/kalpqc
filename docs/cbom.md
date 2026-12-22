@@ -21,7 +21,7 @@ The Q-SAFE report says entities should follow the CERT-In guidelines. Annex III 
 | `algorithm_list` | List | TLS groups or SSH key-exchange names that answered |
 | `key_id` | Key id | KalPQC asset id. The scan does not see an HSM key label. |
 | `key_state` | Key state | **Inferred**: `protected` if the file is encrypted, `active` if an unencrypted private key was readable, otherwise `unknown`. |
-| `key_size` | Key size | Certificate or key size in bits |
+| `key_size` | Key size | Certificate or key size in bits. For ML-DSA and SLH-DSA, which have no bit length, the parameter set, as `ML-DSA-65` |
 | `creation_date` | Creation Date | Left blank. A live certificate shows validity dates, not the key creation date. |
 | `activation_date` | Activation Date | Left blank. Not observed. |
 | `protocol_version` | Protocol version | Negotiated TLS version, or the SSH banner |

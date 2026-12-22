@@ -79,7 +79,7 @@ checks:
     remediation: Renew the certificate and confirm the new chain is installed.
 
   - id: KQ-TLS-008
-    title: Certificate chain is publicly trusted
+    title: Certificate chain is trusted by the public roots or by the given CA bundle
     severity: high
     category: weak-today
     applies_to: [tls]
@@ -106,8 +106,8 @@ checks:
     category: weak-today
     applies_to: [tls, file]
     requires: {fact: cert.sig_hash, exists: true}
-    plain: The certificate is signed with SHA-1 or MD5, which are broken for signatures.
-    pass_if: {fact: cert.sig_hash, in: [sha256, sha384, sha512]}
+    plain: The certificate is signed with SHA-1 or MD5, which are broken for signatures, or with a signature algorithm this release does not recognise.
+    pass_if: {fact: cert.sig_hash, in: [sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, ed25519, ed448, ml-dsa, slh-dsa]}
     standards: [NIST SP 800-131A]
     remediation: Reissue the certificate with a SHA-256 or stronger signature.
 

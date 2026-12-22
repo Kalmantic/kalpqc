@@ -7,9 +7,13 @@ use std::process::Command;
 
 /// Re-run this scan inside Docker with `--network none`.
 #[allow(clippy::too_many_arguments)]
-pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Option<&Path>, geoip: Option<&Path>, baseline: Option<&str>, run_id: &str) -> Result<(), String> {
+pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Option<&Path>, geoip: Option<&Path>, baseline: Option<&str>, run_id: &str, skip_checks: &[String], sarif: bool) -> Result<(), String> {
     if baseline.is_some() {
         return Err("--sandbox cannot compare a baseline because the container scan does not record history".into());
+    }
+    // The container sees only the scanned paths. A bundle outside them could not be opened.
+    if skip_checks.iter().any(|id| id.is_empty()) {
+        return Err("--skip-check needs a check id".into());
     }
     if !cfg!(target_os = "linux") {
         return Err("--sandbox is available on Linux only. On macOS and Windows, run the same file scan without --sandbox. The scan stays read-only and still writes egress-proof.json.".into());
@@ -59,6 +63,9 @@ pub fn run(paths: &[String], profile: &str, out: &Path, timeout: f64, sites: Opt
     for arg in inner_scan_tail(profile, timeout, run_id) {
         cmd.arg(arg);
     }
+    for arg in extra_args(skip_checks, sarif) {
+        cmd.arg(arg);
+    }
     if staged {
         cmd.args(["--sites", "/catalogue/sites.yaml"]);
     }
@@ -89,6 +96,19 @@ pub fn inner_scan_tail(profile: &str, timeout: f64, run_id: &str) -> Vec<String>
         "--run-id".into(), run_id.into(),
         "--path-map".into(), "/out/.kalpqc-path-map.json".into(),
     ]
+}
+
+/// The scan options the container scan repeats from the outer command.
+pub fn extra_args(skip_checks: &[String], sarif: bool) -> Vec<String> {
+    let mut args = Vec::new();
+    for id in skip_checks {
+        args.push("--skip-check".into());
+        args.push(id.clone());
+    }
+    if sarif {
+        args.push("--sarif".into());
+    }
+    args
 }
 
 /// Copy the catalogue and its referenced files into `staging`, preserving relative paths.
@@ -234,8 +254,15 @@ mod tests {
 
     #[cfg(not(target_os = "linux"))]
     #[test]
+    fn the_container_scan_receives_the_skipped_checks_and_the_sarif_choice() {
+        let args = extra_args(&["KQ-FILE-001".to_string(), "KQ-AGI-001".to_string()], true);
+        assert_eq!(args, vec!["--skip-check", "KQ-FILE-001", "--skip-check", "KQ-AGI-001", "--sarif"]);
+        assert!(extra_args(&[], false).is_empty());
+    }
+
+    #[test]
     fn sandbox_explains_that_it_is_linux_only() {
-        let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0, None, None, None, "testrun").unwrap_err();
+        let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0, None, None, None, "testrun", &[], false).unwrap_err();
         assert!(error.contains("Linux only"));
         assert!(error.contains("egress-proof.json"));
     }

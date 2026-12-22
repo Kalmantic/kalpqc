@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// Current schema version stored in PRAGMA user_version.
-pub const SCHEMA_VERSION: i32 = 3;
+pub const SCHEMA_VERSION: i32 = 4;
 
 const BUSY_MS: u32 = 5_000;
 
@@ -27,6 +27,12 @@ pub struct Schedule {
     pub geoip: Option<String>,
     /// Directory the scan ran from. Relative schedule paths resolve against this, not the current cwd.
     pub scan_cwd: Option<String>,
+    /// Absolute path of the operator's CA bundle, when the scan trusted one.
+    pub ca_bundle: Option<String>,
+    /// Check ids the scan left out.
+    pub skip_checks: Vec<String>,
+    /// Whether the scan also wrote `findings.sarif`.
+    pub sarif: bool,
 }
 
 /// Values stored for the next local rescan.
@@ -41,6 +47,12 @@ pub struct ScheduleWrite<'a> {
     pub sites: Option<&'a str>,
     pub geoip: Option<&'a str>,
     pub last_run: Option<&'a str>,
+    /// Absolute path of the operator's CA bundle, if the scan trusted one.
+    pub ca_bundle: Option<&'a str>,
+    /// Check ids the scan left out.
+    pub skip_checks: &'a [String],
+    /// Whether the outputs include `findings.sarif`.
+    pub sarif: bool,
 }
 
 /// Open history for writing. Creates or migrates the database.
@@ -215,8 +227,8 @@ fn write_schedule(conn: &Connection, row: &ScheduleWrite<'_>) -> Result<(), Stri
         std::env::current_dir().map(|cwd| cwd.to_string_lossy().into_owned()).unwrap_or_default()
     });
     let changed = conn.execute(
-        "INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout, sites, geoip, last_run, scan_cwd) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
-        rusqlite::params![row.targets, row.paths, row.profile, row.interval_hours as i64, row.out_dir, row.dns as i64, row.timeout, row.sites, row.geoip, row.last_run, scan_cwd],
+        "INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout, sites, geoip, last_run, scan_cwd, ca_bundle, skip_checks, sarif) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+        rusqlite::params![row.targets, row.paths, row.profile, row.interval_hours as i64, row.out_dir, row.dns as i64, row.timeout, row.sites, row.geoip, row.last_run, scan_cwd, row.ca_bundle, encode_skip_checks(row.skip_checks), row.sarif as i64],
     ).map_err(|err| format!("schedule update failed: {err}"))?;
     if changed != 1 {
         return Err("schedule update failed: schedule row was not inserted".into());
@@ -224,9 +236,27 @@ fn write_schedule(conn: &Connection, row: &ScheduleWrite<'_>) -> Result<(), Stri
     Ok(())
 }
 
+/// Check ids as a JSON array, so that an id can hold any character.
+pub fn encode_skip_checks(ids: &[String]) -> String {
+    serde_json::to_string(ids).unwrap_or_else(|_| "[]".into())
+}
+
+/// Read check ids saved by `encode_skip_checks`. An empty or damaged value reads as none.
+pub fn decode_skip_checks(text: Option<String>) -> Vec<String> {
+    let Some(text) = text.filter(|text| !text.is_empty()) else { return Vec::new() };
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
 fn read_schedule(conn: &Connection) -> Result<Option<Schedule>, String> {
+    // During the migration that anchors legacy paths, the option columns do not exist yet.
+    let has_options = column_exists(conn, "schedule", "sarif")?;
+    let sql = if has_options {
+        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, sites, geoip, scan_cwd, ca_bundle, skip_checks, sarif FROM schedule ORDER BY id DESC LIMIT 1"
+    } else {
+        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, sites, geoip, scan_cwd, NULL, '[]', 0 FROM schedule ORDER BY id DESC LIMIT 1"
+    };
     let row = conn.query_row(
-        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, sites, geoip, scan_cwd FROM schedule ORDER BY id DESC LIMIT 1",
+        sql,
         [],
         |row| Ok(Schedule {
             targets: row.get(0)?,
@@ -240,6 +270,9 @@ fn read_schedule(conn: &Connection) -> Result<Option<Schedule>, String> {
             sites: row.get(8)?,
             geoip: row.get(9)?,
             scan_cwd: row.get(10)?,
+            ca_bundle: row.get(11)?,
+            skip_checks: decode_skip_checks(row.get(12).ok()),
+            sarif: row.get::<_, i64>(13)? != 0,
         }),
     );
     match row {
@@ -308,6 +341,12 @@ fn detect_legacy(conn: &Connection) -> Result<&'static str, String> {
     }
     if table_exists(conn, "schedule")? && !column_exists(conn, "schedule", "sites")? {
         return Ok("0.4.0");
+    }
+    // 0.4.4 and 0.4.5 stamped their schema version. Earlier files carry 0.
+    match user_version(conn)? {
+        2 => return Ok("0.4.4"),
+        3 => return Ok("0.4.5"),
+        _ => {}
     }
     // 0.4.1 and 0.4.2 share this schema. 0.4.2 started storing NULL readiness.
     if readiness_has_null(conn)? {
@@ -414,6 +453,12 @@ const MIGRATIONS: &[Migration] = &[
         version: 3,
         sql: "",
     },
+    // Version 4 stores the CA bundle, the skipped checks, and the SARIF choice, so a rescan
+    // repeats them.
+    Migration {
+        version: 4,
+        sql: "",
+    },
 ];
 
 fn apply_fresh_schema(conn: &Connection) -> Result<(), String> {
@@ -441,7 +486,10 @@ fn apply_fresh_schema(conn: &Connection) -> Result<(), String> {
             timeout REAL NOT NULL DEFAULT 8,
             sites TEXT,
             geoip TEXT,
-            scan_cwd TEXT
+            scan_cwd TEXT,
+            ca_bundle TEXT,
+            skip_checks TEXT NOT NULL DEFAULT '[]',
+            sarif INTEGER NOT NULL DEFAULT 0
         );",
     ).map_err(|err| err.to_string())?;
     conn.pragma_update(None, "user_version", SCHEMA_VERSION).map_err(|err| err.to_string())?;
@@ -465,6 +513,10 @@ fn apply_migrations(path: &Path, from: i32) -> Result<(), String> {
         } else if migration.version == 3 {
             add_column_if_missing(&tx, "schedule", "scan_cwd", "TEXT")?;
             anchor_legacy_schedule(&tx)?;
+        } else if migration.version == 4 {
+            add_column_if_missing(&tx, "schedule", "ca_bundle", "TEXT")?;
+            add_column_if_missing(&tx, "schedule", "skip_checks", "TEXT NOT NULL DEFAULT '[]'")?;
+            add_column_if_missing(&tx, "schedule", "sarif", "INTEGER NOT NULL DEFAULT 0")?;
         } else if !migration.sql.is_empty() {
             // A column may already exist if a previous interrupted attempt restored and retried.
             if !column_exists(&tx, "runs", "commit_status")? {
@@ -589,13 +641,16 @@ fn snapshot_legacy(path: &Path) -> Result<HistorySnapshot, String> {
 }
 
 fn read_schedule_legacy(conn: &Connection) -> Result<Option<Schedule>, String> {
-    let has_sites = column_exists(conn, "schedule", "sites")?;
-    let sql = if has_sites {
-        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, sites, geoip FROM schedule ORDER BY id DESC LIMIT 1"
+    // A 0.4.5 file also holds the directory the schedule was anchored to.
+    let (sites, geoip, scan_cwd) = if column_exists(conn, "schedule", "scan_cwd")? {
+        ("sites", "geoip", "scan_cwd")
+    } else if column_exists(conn, "schedule", "sites")? {
+        ("sites", "geoip", "NULL")
     } else {
-        "SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, NULL, NULL FROM schedule ORDER BY id DESC LIMIT 1"
+        ("NULL", "NULL", "NULL")
     };
-    let row = conn.query_row(sql, [], |row| Ok(Schedule {
+    let sql = format!("SELECT targets, paths, profile, out_dir, last_run, interval_hours, dns, timeout, {sites}, {geoip}, {scan_cwd} FROM schedule ORDER BY id DESC LIMIT 1");
+    let row = conn.query_row(&sql, [], |row| Ok(Schedule {
         targets: row.get(0)?,
         paths: row.get(1)?,
         profile: row.get(2)?,
@@ -606,7 +661,10 @@ fn read_schedule_legacy(conn: &Connection) -> Result<Option<Schedule>, String> {
         timeout: row.get(7)?,
         sites: row.get(8)?,
         geoip: row.get(9)?,
-        scan_cwd: None,
+        scan_cwd: row.get(10)?,
+        ca_bundle: None,
+        skip_checks: Vec::new(),
+        sarif: false,
     }));
     match row {
         Ok(schedule) => Ok(Some(schedule)),
@@ -654,6 +712,15 @@ pub fn quick_check(path: &Path) -> Result<String, String> {
 mod tests {
     use super::*;
 
+    /// The migration fault is switched on through an environment variable, which is shared by
+    /// the whole process. Tests that use it hold this lock, so that one does not switch the
+    /// fault off under another.
+    static MIGRATION_FAULT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn hold_fault() -> std::sync::MutexGuard<'static, ()> {
+        MIGRATION_FAULT.lock().unwrap_or_else(|error| error.into_inner())
+    }
+
     #[test]
     fn missing_status_row_is_an_error() {
         let dir = tempfile::tempdir().unwrap();
@@ -661,7 +728,7 @@ mod tests {
         let report = serde_json::json!({"run_id":"aaa111","generated_at":"2026-12-20T00:00:00Z","profile":"bank-baseline","scores":{"readiness":10,"failed":1}});
         commit_run_with_schedule(&path, &report, &ScheduleWrite {
             targets: "[]", paths: "[]", profile: "bank-baseline", out_dir: "out",
-            interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None,
+            interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None, ca_bundle: None, skip_checks: &[], sarif: false,
         }).unwrap();
         let store = Store::open_write(&path).unwrap();
         let error = store.record_export_status("missing", "ok", "skipped").unwrap_err();
@@ -690,7 +757,7 @@ mod tests {
         let report = serde_json::json!({"run_id":"aaa111","generated_at":"2026-12-20T00:00:00Z","profile":"bank-baseline","scores":{"readiness":10,"failed":1}});
         commit_run_with_schedule(&path, &report, &ScheduleWrite {
             targets: "[]", paths: "[]", profile: "bank-baseline", out_dir: "out",
-            interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None,
+            interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None, ca_bundle: None, skip_checks: &[], sarif: false,
         }).unwrap();
         let conn = Connection::open(&path).unwrap();
         conn.execute_batch("CREATE TRIGGER fail_insert BEFORE INSERT ON schedule BEGIN SELECT RAISE(ABORT, 'no'); END;").unwrap();
@@ -698,7 +765,7 @@ mod tests {
         let report2 = serde_json::json!({"run_id":"bbb222","generated_at":"2026-12-20T01:00:00Z","profile":"bank-baseline","scores":{"readiness":11,"failed":1}});
         let error = commit_run_with_schedule(&path, &report2, &ScheduleWrite {
             targets: "[1]", paths: "[]", profile: "bank-baseline", out_dir: "out",
-            interval_hours: 12, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None,
+            interval_hours: 12, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None, ca_bundle: None, skip_checks: &[], sarif: false,
         });
         assert!(error.is_err());
         let kept = load_schedule(&path).unwrap().unwrap();
@@ -715,9 +782,11 @@ mod tests {
         let path = dir.path().join("history.db");
         write_legacy_042(&path);
         let before = std::fs::read(&path).unwrap();
+        let _guard = hold_fault();
         std::env::set_var("KALPQC_TEST_FAIL_MIGRATION", "2");
         let error = prepare_write(&path).unwrap_err();
         std::env::remove_var("KALPQC_TEST_FAIL_MIGRATION");
+        drop(_guard);
         assert!(error.contains("backup"), "{error}");
         let _ = before;
         let backups: Vec<_> = std::fs::read_dir(dir.path()).unwrap().filter_map(|entry| entry.ok()).filter(|entry| entry.file_name().to_string_lossy().contains(".bak-")).collect();
@@ -731,6 +800,101 @@ mod tests {
         drop(conn);
         let snap = snapshot(&path).unwrap();
         assert_eq!(snap.runs[0].id, "run0402");
+    }
+
+    fn legacy_connection(version: i32, with_sites: bool, readiness: Option<i64>) -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch("CREATE TABLE runs (id TEXT PRIMARY KEY, readiness INTEGER, report_json TEXT NOT NULL);").unwrap();
+        conn.execute("INSERT INTO runs VALUES ('r', ?1, '{}')", [readiness]).unwrap();
+        if with_sites {
+            conn.execute_batch("CREATE TABLE schedule (targets TEXT NOT NULL, sites TEXT, geoip TEXT);").unwrap();
+        } else {
+            conn.execute_batch("CREATE TABLE schedule (targets TEXT NOT NULL);").unwrap();
+        }
+        conn.pragma_update(None, "user_version", version).unwrap();
+        conn
+    }
+
+    #[test]
+    fn a_database_is_named_for_the_release_that_wrote_it() {
+        let conn = Connection::open_in_memory().unwrap();
+        assert_eq!(detect_legacy(&conn).unwrap(), "empty");
+        assert_eq!(detect_legacy(&legacy_connection(0, false, Some(40))).unwrap(), "0.4.0");
+        assert_eq!(detect_legacy(&legacy_connection(0, true, Some(40))).unwrap(), "0.4.1");
+        assert_eq!(detect_legacy(&legacy_connection(0, true, None)).unwrap(), "0.4.2");
+        assert_eq!(detect_legacy(&legacy_connection(2, true, Some(40))).unwrap(), "0.4.4");
+        // A 0.4.5 file also holds a NULL readiness. Its stamp tells the two apart.
+        assert_eq!(detect_legacy(&legacy_connection(3, true, None)).unwrap(), "0.4.5");
+    }
+
+    #[test]
+    fn interrupted_upgrade_from_045_restores_the_original() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("history.db");
+        write_legacy_045(&path);
+        let _guard = hold_fault();
+        std::env::set_var("KALPQC_TEST_FAIL_MIGRATION", "4");
+        let error = prepare_write(&path).unwrap_err();
+        std::env::remove_var("KALPQC_TEST_FAIL_MIGRATION");
+        drop(_guard);
+        assert!(error.contains("backup"), "{error}");
+        // The restored file is still a 0.4.5 database, with none of the new columns.
+        let conn = Connection::open(&path).unwrap();
+        let version: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0)).unwrap();
+        assert_eq!(version, 3);
+        assert!(!column_exists(&conn, "schedule", "skip_checks").unwrap());
+        drop(conn);
+        let backups: Vec<String> = std::fs::read_dir(dir.path()).unwrap().filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .filter(|name| name.contains(".bak-")).collect();
+        assert!(backups.iter().any(|name| name.starts_with("history.db.bak-0.4.5-")), "{backups:?}");
+
+        // The next attempt completes, and the schedule keeps its anchor with the options unset.
+        prepare_write(&path).unwrap();
+        let schedule = load_schedule(&path).unwrap().unwrap();
+        assert_eq!(schedule.scan_cwd.as_deref(), Some("/srv/kalpqc"));
+        assert_eq!(schedule.interval_hours, 12);
+        assert!(schedule.ca_bundle.is_none() && schedule.skip_checks.is_empty() && !schedule.sarif);
+        let conn = Connection::open(&path).unwrap();
+        let version: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0)).unwrap();
+        assert_eq!(version, SCHEMA_VERSION);
+    }
+
+    /// A 0.4.5 database: schema 3, with the scan directory and without the scan options.
+    fn write_legacy_045(path: &Path) {
+        let conn = Connection::open(path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE runs (
+                id TEXT PRIMARY KEY,
+                started_at TEXT NOT NULL,
+                profile TEXT NOT NULL,
+                readiness INTEGER,
+                failed INTEGER,
+                report_json TEXT NOT NULL,
+                commit_status TEXT,
+                export_status TEXT,
+                alert_status TEXT
+            );
+            CREATE TABLE schedule (
+                id INTEGER PRIMARY KEY,
+                targets TEXT NOT NULL,
+                paths TEXT NOT NULL,
+                profile TEXT NOT NULL,
+                interval_hours INTEGER NOT NULL,
+                last_run TEXT,
+                out_dir TEXT NOT NULL DEFAULT 'kalpqc-out',
+                dns INTEGER NOT NULL DEFAULT 1,
+                timeout REAL NOT NULL DEFAULT 8,
+                sites TEXT,
+                geoip TEXT,
+                scan_cwd TEXT
+            );
+            INSERT INTO runs (id, started_at, profile, readiness, failed, report_json)
+            VALUES ('run0405', '2026-12-20T00:00:00Z', 'bank-baseline', NULL, 0, '{\"scores\":{\"readiness\":null}}');
+            INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout, sites, geoip, scan_cwd, last_run)
+            VALUES ('[]', '[]', 'bank-baseline', 12, 'out', 0, 1.5, 'sites.yaml', NULL, '/srv/kalpqc', '2026-12-20T00:00:00Z');
+            PRAGMA user_version = 3;",
+        ).unwrap();
     }
 
     fn write_legacy_042(path: &Path) {

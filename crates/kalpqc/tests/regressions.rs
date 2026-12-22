@@ -353,8 +353,9 @@ fn medium6_run_id_is_shared_across_report_proof_and_history() {
     assert_eq!(inner_report["run_id"], "sandboxid01");
     assert_eq!(inner_proof["run_id"], "sandboxid01");
 
+    // The sandbox needs Docker and Linux. Docker Desktop on macOS does not count.
     let docker = Command::new("docker").args(["info"]).output();
-    if docker.map(|output| output.status.success()).unwrap_or(false) {
+    if cfg!(target_os = "linux") && docker.map(|output| output.status.success()).unwrap_or(false) {
         let sand_out = dir.path().join("sandbox");
         let sand = Command::new(bin()).current_dir(dir.path()).args([
             "scan", "--path", "item.crt", "--sandbox", "--no-dns", "--out", sand_out.to_str().unwrap(),

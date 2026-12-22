@@ -4,6 +4,7 @@ use ::time::OffsetDateTime;
 use serde_json::{json, Map, Value};
 use x509_parser::prelude::*;
 use x509_parser::public_key::PublicKey;
+use x509_parser::asn1_rs::{Any, Tag};
 
 const P256: &[&str] = &["secp256r1", "prime256v1", "1.2.840.10045.3.1.7"];
 
@@ -41,8 +42,8 @@ pub fn cert_facts(cert: &X509Certificate<'_>) -> Map<String, Value> {
     let not_before = timestamp(cert.validity().not_before.timestamp());
     let not_after = timestamp(cert.validity().not_after.timestamp());
     let (key_type, key_bits, curve) = public_key_info(cert);
-    let sig = cert.signature_algorithm.algorithm.to_id_string();
-    let sig_name = signature_name(&sig);
+    let (sig_name, sig_hash) =
+        signature_info(&cert.signature_algorithm.algorithm.to_id_string(), cert.signature_algorithm.parameters.as_ref().map(Any::as_bytes));
     let mut facts = Map::new();
     facts.insert("cert.subject".into(), json!(cert.subject().to_string()));
     facts.insert("cert.issuer".into(), json!(cert.issuer().to_string()));
@@ -65,8 +66,11 @@ pub fn cert_facts(cert: &X509Certificate<'_>) -> Map<String, Value> {
     facts.insert("cert.key_type".into(), json!(key_type));
     facts.insert("cert.key_bits".into(), json!(key_bits));
     facts.insert("cert.curve".into(), json!(curve));
+    if let Some((_, param)) = pq_algorithm(&cert.public_key().algorithm.algorithm.to_id_string()) {
+        facts.insert("cert.key_param".into(), json!(param));
+    }
     facts.insert("cert.sig_alg".into(), json!(sig_name));
-    facts.insert("cert.sig_hash".into(), json!(sig_hash(&sig_name)));
+    facts.insert("cert.sig_hash".into(), json!(sig_hash));
     facts.insert("cert.self_signed".into(), json!(cert.subject() == cert.issuer()));
     facts.insert("cert.sans".into(), json!(sans(cert)));
     facts.insert("cert.serial".into(), json!(cert.raw_serial_as_string()));
@@ -132,7 +136,7 @@ pub fn public_key_info(cert: &X509Certificate<'_>) -> (String, Option<u32>, Opti
             ("RSA".into(), Some(bits), None)
         }
         Ok(PublicKey::EC(point)) => {
-            let curve = ec_curve(key.algorithm.parameters.as_ref().map(|p| p.as_bytes()).unwrap_or(&[]));
+            let curve = key.algorithm.parameters.as_ref().and_then(ec_curve);
             let bits = match curve.as_deref() {
                 Some("secp384r1") => Some(384),
                 Some("secp521r1") => Some(521),
@@ -148,6 +152,9 @@ pub fn public_key_info(cert: &X509Certificate<'_>) -> (String, Option<u32>, Opti
                 ("Ed25519".into(), Some(256), Some("ed25519".into()))
             } else if oid == "1.3.101.113" {
                 ("Ed448".into(), Some(448), Some("ed448".into()))
+            } else if let Some((family, _)) = pq_algorithm(&oid) {
+                // A parameter set has no bit length to compare with RSA or ECDSA.
+                (family.to_string(), None, None)
             } else {
                 (oid, None, None)
             }
@@ -155,13 +162,28 @@ pub fn public_key_info(cert: &X509Certificate<'_>) -> (String, Option<u32>, Opti
     }
 }
 
-fn ec_curve(params: &[u8]) -> Option<String> {
-    // Named curve OID is encoded as an OBJECT IDENTIFIER.
-    let oid = oid_from_der(params)?;
+fn ec_curve(params: &Any) -> Option<String> {
+    named_curve(params.tag(), params.as_bytes())
+}
+
+/// The curve for an algorithm parameter, or None when it does not name one.
+fn named_curve(tag: Tag, bytes: &[u8]) -> Option<String> {
+    // A named curve arrives as its OID content octets, without tag and length. A curve
+    // named inside an explicit [0] arrives as a whole OID. Anything else names no curve.
+    let oid = if tag == Tag::Oid {
+        let mut tlv = Vec::with_capacity(bytes.len() + 2);
+        tlv.extend_from_slice(&[0x06, u8::try_from(bytes.len()).ok()?]);
+        tlv.extend_from_slice(bytes);
+        oid_from_der(&tlv)
+    } else {
+        oid_from_der(bytes)
+    }?;
     Some(match oid.as_str() {
         "1.2.840.10045.3.1.7" => "secp256r1".into(),
         "1.3.132.0.34" => "secp384r1".into(),
         "1.3.132.0.35" => "secp521r1".into(),
+        // The same names a stored key file reports.
+        "1.3.132.0.10" => "secp256k1".into(),
         other => other.to_string(),
     })
 }
@@ -216,28 +238,124 @@ fn match_name(host: &str, pattern: &str) -> bool {
     host == pattern
 }
 
-fn signature_name(oid: &str) -> String {
-    match oid {
-        "1.2.840.113549.1.1.5" => "sha1WithRSAEncryption".into(),
-        "1.2.840.113549.1.1.4" => "md5WithRSAEncryption".into(),
-        "1.2.840.113549.1.1.11" => "sha256WithRSAEncryption".into(),
-        "1.2.840.113549.1.1.12" => "sha384WithRSAEncryption".into(),
-        "1.2.840.113549.1.1.13" => "sha512WithRSAEncryption".into(),
-        "1.2.840.10045.4.1" => "ecdsa-with-SHA1".into(),
-        "1.2.840.10045.4.3.2" => "ecdsa-with-SHA256".into(),
-        "1.2.840.10045.4.3.3" => "ecdsa-with-SHA384".into(),
-        other => other.to_string(),
-    }
+/// The family and the parameter set of an ML-DSA or SLH-DSA key or signature, from its OID.
+/// The two schemes use one OID for a key and for a signature made with it.
+pub fn pq_algorithm(oid: &str) -> Option<(&'static str, &'static str)> {
+    Some(match oid {
+        "2.16.840.1.101.3.4.3.17" => ("ML-DSA", "ML-DSA-44"),
+        "2.16.840.1.101.3.4.3.18" => ("ML-DSA", "ML-DSA-65"),
+        "2.16.840.1.101.3.4.3.19" => ("ML-DSA", "ML-DSA-87"),
+        "2.16.840.1.101.3.4.3.20" => ("SLH-DSA", "SLH-DSA-SHA2-128s"),
+        "2.16.840.1.101.3.4.3.21" => ("SLH-DSA", "SLH-DSA-SHA2-128f"),
+        "2.16.840.1.101.3.4.3.22" => ("SLH-DSA", "SLH-DSA-SHA2-192s"),
+        "2.16.840.1.101.3.4.3.23" => ("SLH-DSA", "SLH-DSA-SHA2-192f"),
+        "2.16.840.1.101.3.4.3.24" => ("SLH-DSA", "SLH-DSA-SHA2-256s"),
+        "2.16.840.1.101.3.4.3.25" => ("SLH-DSA", "SLH-DSA-SHA2-256f"),
+        "2.16.840.1.101.3.4.3.26" => ("SLH-DSA", "SLH-DSA-SHAKE-128s"),
+        "2.16.840.1.101.3.4.3.27" => ("SLH-DSA", "SLH-DSA-SHAKE-128f"),
+        "2.16.840.1.101.3.4.3.28" => ("SLH-DSA", "SLH-DSA-SHAKE-192s"),
+        "2.16.840.1.101.3.4.3.29" => ("SLH-DSA", "SLH-DSA-SHAKE-192f"),
+        "2.16.840.1.101.3.4.3.30" => ("SLH-DSA", "SLH-DSA-SHAKE-256s"),
+        "2.16.840.1.101.3.4.3.31" => ("SLH-DSA", "SLH-DSA-SHAKE-256f"),
+        _ => return None,
+    })
 }
 
-fn sig_hash(name: &str) -> String {
-    let lowered = name.to_lowercase();
-    for hash in ["sha512", "sha384", "sha256", "sha224", "sha1", "md5"] {
-        if lowered.contains(hash) {
-            return hash.to_string();
-        }
+/// The name of a signature algorithm this release recognises, from its OID.
+fn signature_name(oid: &str) -> Option<&'static str> {
+    Some(match oid {
+        // RSASSA-PKCS1-v1_5
+        "1.2.840.113549.1.1.2" => "md2WithRSAEncryption",
+        "1.2.840.113549.1.1.3" => "md4WithRSAEncryption",
+        "1.2.840.113549.1.1.4" => "md5WithRSAEncryption",
+        "1.2.840.113549.1.1.5" => "sha1WithRSAEncryption",
+        "1.2.840.113549.1.1.11" => "sha256WithRSAEncryption",
+        "1.2.840.113549.1.1.12" => "sha384WithRSAEncryption",
+        "1.2.840.113549.1.1.13" => "sha512WithRSAEncryption",
+        "1.2.840.113549.1.1.14" => "sha224WithRSAEncryption",
+        "1.2.840.113549.1.1.10" => "rsassaPss",
+        // ECDSA
+        "1.2.840.10045.4.1" => "ecdsa-with-SHA1",
+        "1.2.840.10045.4.3.1" => "ecdsa-with-SHA224",
+        "1.2.840.10045.4.3.2" => "ecdsa-with-SHA256",
+        "1.2.840.10045.4.3.3" => "ecdsa-with-SHA384",
+        "1.2.840.10045.4.3.4" => "ecdsa-with-SHA512",
+        "2.16.840.1.101.3.4.3.9" => "ecdsa-with-SHA3-224",
+        "2.16.840.1.101.3.4.3.10" => "ecdsa-with-SHA3-256",
+        "2.16.840.1.101.3.4.3.11" => "ecdsa-with-SHA3-384",
+        "2.16.840.1.101.3.4.3.12" => "ecdsa-with-SHA3-512",
+        // DSA
+        "1.2.840.10040.4.3" => "dsa-with-SHA1",
+        "2.16.840.1.101.3.4.3.1" => "dsa-with-SHA224",
+        "2.16.840.1.101.3.4.3.2" => "dsa-with-SHA256",
+        // EdDSA: a pure scheme, with no separate hash
+        "1.3.101.112" => "ed25519",
+        "1.3.101.113" => "ed448",
+        other => pq_algorithm(other)?.1,
+    })
+}
+
+/// The name of a certificate signature and the hash it is built on, as `sha256`.
+///
+/// A pure scheme, such as Ed25519 or ML-DSA, takes no separate hash and is named by its family.
+/// RSASSA-PSS names its hash in its parameters, and absent parameters mean SHA-1. Anything else
+/// keeps its OID, so that a check can see what was found.
+fn signature_info(oid: &str, params: Option<&[u8]>) -> (String, String) {
+    let Some(name) = signature_name(oid) else {
+        return (oid.to_string(), oid.to_ascii_lowercase());
+    };
+    let hash = if name == "rsassaPss" {
+        pss_hash(params)
+    } else if let Some((family, _)) = pq_algorithm(oid) {
+        family.to_ascii_lowercase()
+    } else {
+        hash_in(name).unwrap_or(name).to_string()
+    };
+    (name.to_string(), hash)
+}
+
+/// The hash named inside a signature algorithm name, as `sha256` in `ecdsa-with-SHA256`.
+fn hash_in(name: &str) -> Option<&'static str> {
+    const HASHES: &[&str] = &[
+        "sha3-224", "sha3-256", "sha3-384", "sha3-512", "sha512", "sha384", "sha256", "sha224", "sha1", "md5", "md4", "md2",
+    ];
+    let lowered = name.to_ascii_lowercase();
+    HASHES.iter().copied().find(|hash| lowered.contains(hash))
+}
+
+/// The hash of an RSASSA-PSS signature, from its parameters. Absent parameters mean SHA-1.
+fn pss_hash(params: Option<&[u8]>) -> String {
+    // SEQUENCE { [0] hashAlgorithm AlgorithmIdentifier DEFAULT sha1, mask, salt length }
+    let hash = params
+        .and_then(|bytes| element(bytes, 0xa0))
+        .and_then(|bytes| element(bytes, 0x30))
+        .and_then(oid_from_der);
+    match hash.as_deref() {
+        None | Some("1.3.14.3.2.26") => "sha1",
+        Some("2.16.840.1.101.3.4.2.4") => "sha224",
+        Some("2.16.840.1.101.3.4.2.1") => "sha256",
+        Some("2.16.840.1.101.3.4.2.2") => "sha384",
+        Some("2.16.840.1.101.3.4.2.3") => "sha512",
+        Some("2.16.840.1.101.3.4.2.5") => "sha512-224",
+        Some("2.16.840.1.101.3.4.2.6") => "sha512-256",
+        Some(other) => other,
     }
-    lowered
+    .to_string()
+}
+
+/// The content octets of the element at the start of `bytes` when it carries `tag`.
+fn element(bytes: &[u8], tag: u8) -> Option<&[u8]> {
+    if bytes.first() != Some(&tag) {
+        return None;
+    }
+    let first = *bytes.get(1)? as usize;
+    let (header, length) = match first {
+        0..=0x7f => (2, first),
+        0x81 => (3, *bytes.get(2)? as usize),
+        0x82 => (4, (*bytes.get(2)? as usize) << 8 | *bytes.get(3)? as usize),
+        _ => return None,
+    };
+    bytes.get(header..header + length)
 }
 
 fn timestamp(seconds: i64) -> OffsetDateTime {
@@ -246,4 +364,125 @@ fn timestamp(seconds: i64) -> OffsetDateTime {
 
 fn rfc3339(value: OffsetDateTime) -> String {
     value.format(&::time::format_description::well_known::Rfc3339).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cert(path: &str) -> X509Certificate<'static> {
+        let pem = match path {
+            "p256" => include_str!("../../../tests/fixtures/crypto/curves/p256-ca.crt"),
+            "p384" => include_str!("../../../tests/fixtures/crypto/curves/p384-ca.crt"),
+            "leaf-p256" => include_str!("../../../tests/fixtures/crypto/curves/leaf-by-p256.crt"),
+            "leaf-p384" => include_str!("../../../tests/fixtures/crypto/curves/leaf-by-p384.crt"),
+            _ => unreachable!(),
+        };
+        // The test borrows the parsed certificate, so the bytes live for the process.
+        let der: &'static [u8] = Box::leak(first_cert_der(pem.as_bytes()).unwrap().into_boxed_slice());
+        X509Certificate::from_der(der).unwrap().1
+    }
+
+    fn chain(paths: &[&str]) -> Vec<Vec<u8>> {
+        paths.iter().map(|path| first_cert_der(match *path {
+            "leaf-p256" => include_str!("../../../tests/fixtures/crypto/curves/leaf-by-p256.crt").as_bytes(),
+            "leaf-p384" => include_str!("../../../tests/fixtures/crypto/curves/leaf-by-p384.crt").as_bytes(),
+            "p256" => include_str!("../../../tests/fixtures/crypto/curves/p256-ca.crt").as_bytes(),
+            "p384" => include_str!("../../../tests/fixtures/crypto/curves/p384-ca.crt").as_bytes(),
+            _ => unreachable!(),
+        }).unwrap()).collect()
+    }
+
+    #[test]
+    fn a_p256_certificate_reports_its_curve() {
+        let facts = cert_facts(&cert("p256"));
+        assert_eq!(facts["cert.key_type"], "EC");
+        assert_eq!(facts["cert.key_bits"], 256);
+        assert_eq!(facts["cert.curve"], "secp256r1");
+        assert_eq!(facts["cert.p256"], true);
+    }
+
+    #[test]
+    fn other_curves_are_named_and_are_not_p256() {
+        let facts = cert_facts(&cert("p384"));
+        assert_eq!(facts["cert.curve"], "secp384r1");
+        assert_eq!(facts["cert.key_bits"], 384);
+        assert_eq!(facts["cert.p256"], false);
+        // An RSA leaf has no curve and is never P-256.
+        let leaf = cert_facts(&cert("leaf-p256"));
+        assert_eq!(leaf["cert.key_type"], "RSA");
+        assert_eq!(leaf["cert.curve"], Value::Null);
+        assert_eq!(leaf["cert.p256"], false);
+    }
+
+    #[test]
+    fn a_chain_with_a_p256_ca_is_flagged() {
+        let facts = chain_facts(&chain(&["leaf-p256", "p256"]));
+        assert_eq!(facts["chain.length"], 2);
+        assert_eq!(facts["chain.ca_curves"], json!(["secp256r1"]));
+        assert_eq!(facts["chain.ca_key_types"], json!(["EC"]));
+        assert_eq!(facts["chain.has_p256_ca"], true);
+        assert_eq!(facts["chain.has_p256_root"], true);
+    }
+
+    #[test]
+    fn other_chains_are_not_flagged() {
+        let p384 = chain_facts(&chain(&["leaf-p384", "p384"]));
+        assert_eq!(p384["chain.ca_curves"], json!(["secp384r1"]));
+        assert_eq!(p384["chain.has_p256_ca"], false);
+        assert_eq!(p384["chain.has_p256_root"], false);
+        let alone = chain_facts(&chain(&["leaf-p256"]));
+        assert_eq!(alone["chain.length"], 1);
+        assert_eq!(alone["chain.has_p256_ca"], false);
+    }
+
+    #[test]
+    fn a_signature_names_its_hash_from_the_oid_and_from_pss_parameters() {
+        let info = signature_info;
+        // The hash is part of the name.
+        assert_eq!(info("1.2.840.113549.1.1.5", None), ("sha1WithRSAEncryption".to_string(), "sha1".to_string()));
+        assert_eq!(info("1.2.840.10045.4.3.4", None), ("ecdsa-with-SHA512".to_string(), "sha512".to_string()));
+        assert_eq!(info("2.16.840.1.101.3.4.3.10", None).1, "sha3-256");
+        assert_eq!(info("2.16.840.1.101.3.4.3.2", None), ("dsa-with-SHA256".to_string(), "sha256".to_string()));
+        // A pure scheme is its own hash family.
+        assert_eq!(info("1.3.101.112", None), ("ed25519".to_string(), "ed25519".to_string()));
+        assert_eq!(info("2.16.840.1.101.3.4.3.18", None), ("ML-DSA-65".to_string(), "ml-dsa".to_string()));
+        assert_eq!(info("2.16.840.1.101.3.4.3.20", None), ("SLH-DSA-SHA2-128s".to_string(), "slh-dsa".to_string()));
+        assert_eq!(pq_algorithm("2.16.840.1.101.3.4.3.31"), Some(("SLH-DSA", "SLH-DSA-SHAKE-256f")));
+        assert_eq!(pq_algorithm("2.16.840.1.101.3.4.3.32"), None);
+        // An OID this release does not know stays visible as it is.
+        assert_eq!(info("1.3.6.1.4.1.62264.7.1.0.1", None), ("1.3.6.1.4.1.62264.7.1.0.1".to_string(), "1.3.6.1.4.1.62264.7.1.0.1".to_string()));
+        // RSASSA-PSS: the content of the parameters SEQUENCE, as OpenSSL 4 writes it for
+        // SHA-256, with SHA-256 under the mask generator too. The hash is read from the first
+        // field only.
+        let sha256 = [
+            0xa0, 0x0f, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00,
+            0x30, 0x34, 0xa0, 0x0f, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00,
+            0xa1, 0x1c, 0x30, 0x1a, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x08, 0x30, 0x0d, 0x06, 0x09,
+            0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0xa2, 0x03, 0x02, 0x01, 0x20,
+        ];
+        assert_eq!(info("1.2.840.113549.1.1.10", Some(&sha256)).1, "sha256");
+        // Empty parameters are the DEFAULT, which is SHA-1, and no parameters is the same.
+        assert_eq!(info("1.2.840.113549.1.1.10", Some(&[])).1, "sha1");
+        assert_eq!(info("1.2.840.113549.1.1.10", None).1, "sha1");
+        assert_eq!(element(&[0x30, 0x81, 0x03, 1, 2, 3, 0], 0x30), Some(&[1u8, 2, 3][..]));
+        assert_eq!(element(&[0x30, 0x81, 0x03, 1, 2], 0x30), None);
+    }
+
+    #[test]
+    fn a_curve_is_read_from_the_oid_or_from_an_explicit_zero() {
+        // The content octets of 1.2.840.10045.3.1.7, as the parser returns them.
+        assert_eq!(named_curve(Tag::Oid, &[0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07]).as_deref(), Some("secp256r1"));
+        // The same OID with its tag and length, as inside an explicit [0].
+        let wrapped = Tag(0xa0);
+        assert_eq!(named_curve(wrapped, &[0x06, 0x05, 0x2b, 0x81, 0x04, 0x00, 0x22]).as_deref(), Some("secp384r1"));
+        assert_eq!(named_curve(Tag::Oid, &[0x2b, 0x81, 0x04, 0x00, 0x0a]).as_deref(), Some("secp256k1"));
+        // A curve with no short name keeps its OID.
+        assert_eq!(named_curve(Tag::Oid, &[0x2b, 0x81, 0x04, 0x00, 0x23]).as_deref(), Some("secp521r1"));
+        assert_eq!(named_curve(wrapped, &[0x06, 0x05, 0x2b, 0x81, 0x04, 0x00, 0x6e]).as_deref(), Some("1.3.132.0.110"));
+        // An empty parameter, a sequence, and a null name no curve.
+        assert_eq!(named_curve(Tag::Oid, &[]), None);
+        assert_eq!(named_curve(Tag::Null, &[]), None);
+        assert_eq!(named_curve(Tag::Sequence, &[0x02, 0x01, 0x01]), None);
+    }
 }

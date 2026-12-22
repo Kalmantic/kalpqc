@@ -1,6 +1,6 @@
 # How KalPQC works
 
-This page explains the model behind KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, so you can predict what a scan will report and write your own automation around it. It was checked against KalPQC 0.4.5 on 22 December 2026.
+This page explains the model behind KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, so you can predict what a scan will report and write your own automation around it. It was checked against KalPQC 0.4.6 on 22 December 2026.
 
 ## The pipeline
 
@@ -38,6 +38,7 @@ Because facts are kept in `report.json`, you can answer questions the built-in c
 | `www.example.com` | `auto` | 443 and 22 |
 | `www.example.com:8443` | `tls` | 8443 |
 | `host.example:22` | `ssh` | 22 |
+| `www.example.com:80` | `http` | 80, as plain HTTP |
 | `[2001:db8::1]:8443` | `tls` | 8443 |
 | `2001:db8::1` or `10.0.0.5` | `auto` | 443 and 22 |
 | `./certs` or `nginx.conf` that exists | path | none |
@@ -53,7 +54,7 @@ Because facts are kept in `report.json`, you can answer questions the built-in c
 
 Two consequences matter in practice:
 
-- **`host:80` on the command line is treated as `tls`.** KalPQC tries a TLS handshake on port 80 and reports `KQ-TLS-001` as failed. To scan a plain HTTP listener, declare it in a CSV with `kind` set to `http`.
+- **A port implies its protocol.** `host:80` is plain HTTP and `host:22` is SSH. Every other port is scanned as TLS with HTTP. A listener that breaks this rule is declared in a CSV: port 80 with TLS, or plain HTTP on another port.
 - **The hostname is the server name (SNI).** There is no separate flag. A hostname selects the virtual host on a proxy. An IP address is scanned without a server name and reaches the default virtual host. See [reverse-proxies.md](reverse-proxies.md).
 
 KalPQC connects to the first address the system resolver returns for a name. `localhost` resolves to both `127.0.0.1` and `::1` on many systems, and the first answer may be the IPv6 one.
@@ -112,9 +113,9 @@ Each check has a stable id, a severity, and a category. `kalpqc checks` prints t
 | `KQ-TLS-006` | critical | the certificate is inside its validity dates |
 | `KQ-TLS-007` | medium | more than 30 days remain |
 | `KQ-TLS-015` | medium | more than 60 days remain |
-| `KQ-TLS-008` | high | the chain is trusted by the Mozilla root store |
+| `KQ-TLS-008` | high | the chain is trusted by the public roots, or by the CA bundle given with `--ca` |
 | `KQ-TLS-009` | high | a subject alternative name matches the scanned name |
-| `KQ-TLS-010` | critical | the signature hash is SHA-256, SHA-384, or SHA-512 |
+| `KQ-TLS-010` | critical | the signature is made with SHA-224 or a stronger SHA-2 or SHA-3 hash, or is EdDSA, ML-DSA, or SLH-DSA |
 | `KQ-TLS-011` | critical | an RSA key is at least 2048 bits |
 | `KQ-TLS-012` | medium | the HTTPS response carries `Strict-Transport-Security` |
 | `KQ-TLS-013` | high | a hybrid ML-KEM group was negotiated |
@@ -127,8 +128,10 @@ Each check has a stable id, a severity, and a category. `kalpqc checks` prints t
 
 Two of these need a sentence each:
 
-- **`KQ-TLS-008` fails for every private CA.** Trust means "chains to a public root in Mozilla's store". A listener with an internal CA fails this check by design. Record that as expected, or filter it.
+- **`KQ-TLS-008` fails for a private CA unless the CA is named.** Trust means "chains to a root in Mozilla's store, or to a certificate in the file given with `--ca`". For a listener with an internal CA, pass that CA: `kalpqc scan intranet.example.com --ca internal-ca.pem`. The public roots stay trusted. `tls.trust_store` records which store decided, `public` or `public+bundle`. `--ca` cannot be combined with `--sandbox`, because the container cannot open the file.
+- **`KQ-TLS-010` judges the hash the certificate really uses.** RSASSA-PSS reads its hash from the signature parameters, and empty parameters mean SHA-1. Ed25519, Ed448, ML-DSA, and SLH-DSA take no separate hash and pass. A signature algorithm this release does not recognise fails, and the observed value shows its OID.
 - **`KQ-TLS-014` fails for every RSA and EC certificate.** It passes only with a post-quantum signature. It is an inventory signal for the signature migration, not a defect to fix this quarter. The same is true of the two NIST IR 8547 deadline rows, which fail on every RSA or EC certificate and on every listener without a hybrid group.
+- **A migrated certificate clears the signature rows.** A listener or a file with an ML-DSA or SLH-DSA key passes `KQ-TLS-014` and the two NIST IR 8547 rows. `cert.key_type` reads `ML-DSA` or `SLH-DSA`, and `cert.key_param` names the parameter set, as `ML-DSA-65`. The listener still fails the NIST rows until it also negotiates a hybrid key-exchange group, because the rows match on either.
 
 ### SSH (`checks/ssh.yaml`)
 
@@ -174,9 +177,23 @@ DNS checks run only for a hostname, never for an IP address, and only when `--no
 | `KQ-AGI-001` | medium | a line of source or config | no algorithm is named at all |
 | `KQ-AGI-002` | medium | a line of source or config | no certificate pin is named |
 
-The code collector is a line-by-line regular-expression search, not a parser. It labels the first pattern that matches a line. Comment lines starting with `#` or `//` are skipped. The labels are `MD5`, `SHA-1`, `RC4`, `3DES`, `DES`, `ECB`, `legacy-TLS`, `RSA-1024`, `RSA`, `SHA1-RSA`, `ECDSA`, and `certificate-pin`. Every match is an inventory row. The `weak-today` and `quantum-risk` rows are the ones `KQ-CODE-001` and `KQ-CODE-002` fail on.
+A PEM file that holds a certificate and its key together is read as both. The key decides the kind, so the key checks apply, and the certificate adds its subject, dates, and signature hash. An EC key or certificate names its curve in `cert.curve`, and a P-256 one sets `cert.p256`.
 
-Because it is a text search, it has false positives and false negatives on configuration files. [reverse-proxies.md](reverse-proxies.md#the-config-scan) lists the ones that matter for proxy configurations.
+The code collector is a line-by-line regular-expression search, not a parser. It labels the first pattern that matches a line. Comment lines starting with `#` or `//` are skipped, and so is a comment at the end of a line. The labels are `MD5`, `SHA-1`, `RC4`, `3DES`, `DES`, `ECB`, `legacy-TLS`, `RSA-512`, `RSA-1024`, `RSA`, `SHA1-RSA`, `ECDSA`, and `certificate-pin`. Every match is an inventory row. The `weak-today` and `quantum-risk` rows are the ones `KQ-CODE-001` and `KQ-CODE-002` fail on.
+
+Before the patterns run, a line is read the way its file means it:
+
+| The line says | Read as |
+| --- | --- |
+| `ssl_ciphers HIGH:!aNULL:!MD5;` or `SSLProtocol all -SSLv3` | an exclusion. `!MD5` and `-SSLv3` are not uses. |
+| `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;` | a list of curves. A curve name is not an ECDSA key. |
+| `ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:...` or `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` | a cipher-suite name, not a signature algorithm. |
+| `jdk.tls.disabledAlgorithms=SSLv3, TLSv1, RC4`, `SSL_OP_NO_SSLv3` | a list of what a system refuses. |
+| `java -Djdk.tls.client.protocols=SSLv3`, `openssl s_client -tls1` | a command option that selects the version. It is a use. |
+
+What it still gets wrong: prose that names an algorithm, a spelling none of the patterns know, and an algorithm reached through a variable or a helper function. Read every hit before acting on it. [reverse-proxies.md](reverse-proxies.md#the-config-scan) shows the results for nginx, HAProxy, Caddy, and Envoy configuration.
+
+A check can be left out by id with `--skip-check`. Its results are `skipped`, which keeps them out of the score and out of `findings.json`, and a diff lists them as skipped, never as fixed. An unknown id stops the scan before anything is written.
 
 ### Deadlines and inventory
 
@@ -195,7 +212,7 @@ Every dated entry in `data/deadlines.yaml` becomes a check with the id `KQ-DL-<e
 | medium | 3 |
 | low | 1 |
 
-Skipped and info results are excluded. A scan that observed nothing has a `null` readiness and `scores.empty` is `true`. `weak_today` and `quantum_risk` are the same calculation restricted to that category.
+Skipped and info results are excluded, which includes the results of a check left out with `--skip-check`. A scan that observed nothing has a `null` readiness and `scores.empty` is `true`. `weak_today` and `quantum_risk` are the same calculation restricted to that category.
 
 ## Exit codes
 
@@ -203,14 +220,14 @@ Skipped and info results are excluded. A scan that observed nothing has a `null`
 | --- | --- |
 | 0 | the scan ran. Findings may be present. |
 | 1 | the scan failed: bad arguments, an unreadable path, an invalid baseline, a failed export. |
-| 2 | a **new critical** finding appeared against a baseline. |
+| 2 | a **new critical** finding appeared against a baseline, or a failed finding is at or above the severity named with `--fail-on`. |
 
-Exit code 2 requires a baseline: a `--baseline` file, `--baseline latest`, or monitoring history. Without one, a scan that finds a world-readable private key exits 0. A CI gate needs one of:
+Two ways to reach exit code 2:
 
-- `--baseline <report.json from the main branch>`, then fail on exit code 2;
-- a threshold on `findings.json`, for example "no critical or high rows".
+- **`--fail-on <severity>`** needs no baseline. The run exits 2 when at least one failed finding is `low`, `medium`, `high`, or `critical`, at or above the level named. `info` never fails a run and `--fail-on info` is refused. `kalpqc scan --path . --no-dns --no-monitor --fail-on high` fails on what this scan found, old or new.
+- **A baseline** (`--baseline <report.json>`, `--baseline latest`, or monitoring history) exits 2 only on a *new* critical finding. Without `--fail-on`, a scan that finds a world-readable private key and has no baseline exits 0.
 
-A new `high` finding does not change the exit code. It appears in `diff.md` under "new weak crypto".
+A new `high` finding does not change the exit code against a baseline. It appears in `diff.md` under "new weak crypto". To gate on new findings below critical, read `diff.json`.
 
 ## What a scan looks like to the target
 
@@ -236,7 +253,7 @@ With a baseline, KalPQC compares failed results by check id and asset id and wri
 | --- | --- |
 | `new_weak_crypto` | results failed now that were not failed before, in the `weak-today` or `quantum-risk` category only |
 | `fixed` | results failed before that are `verified` now |
-| `skipped` | results failed before that are `skipped` now, for example a host that went offline |
+| `skipped` | results failed before that are `skipped` now, for example a host that went offline, or a check left out with `--skip-check` |
 | `missing` | results failed before whose asset is no longer in the scan |
 | `certs_nearing_expiry` | certificates with 60 days or less remaining |
 | `certs_expired` | certificates past their end date |
@@ -244,16 +261,17 @@ With a baseline, KalPQC compares failed results by check id and asset id and wri
 
 A new hygiene or agility failure is not listed under "new weak crypto". Read `findings.json` for the complete list.
 
-## Known limits in 0.4.5
+## Known limits in 0.4.6
 
 These were verified on 22 December 2026 and are listed so you can plan around them.
 
-- **The P-256 chain facts are never set.** The curve name of an EC certificate is not extracted, so `cert.curve` is `null`, and `cert.p256`, `chain.has_p256_ca`, and `chain.has_p256_root` are always `false`. A served chain with a P-256 CA produced `has_p256_ca: false`. The deadline checks `KQ-DL-apple-p256-ca-sign-2027`, `KQ-DL-windows-p256-root-2027`, and `KQ-DL-browsers-p256-ca-2027` cannot fire, and the P-256 half of `KQ-DL-in-cca-dsc-2027` cannot fire on files. The RSA-2048 half does.
-- **Combined PEM files are read as keys only.** A file that holds a certificate and a key, the usual HAProxy layout, is classified as a private key. An RSA key in PKCS#8 form is labelled `EC` with 0 bits, so the key size is not checked and `KQ-FILE-002` cannot fire. The embedded certificate is not inventoried: no subject, expiry date, or signature hash. See [proxies/haproxy.md](proxies/haproxy.md).
-- **The code collector is a text search.** See [reverse-proxies.md](reverse-proxies.md#the-config-scan).
-- **Files without a scanned suffix are skipped in a directory walk.** The code collector reads `.py`, `.java`, `.go`, `.js`, `.ts`, `.rb`, `.php`, `.cs`, `.c`, `.h`, `.cpp`, `.conf`, `.cfg`, `.ini`, `.yml`, `.yaml`, `.json`, `.xml`, `.properties`, `.env`, `.toml`, and `.cnf`. The file collector reads `.pem`, `.crt`, `.cer`, `.cert`, `.der`, `.p12`, `.pfx`, `.jks`, and `.key`. A file named on the command line is scanned whatever its name.
+- **The code collector is a text search.** It now reads exclusions, curve lists, cipher-suite names, disabled lists, and command options correctly, and it skips comments at the end of a line. It still reports prose that names an algorithm and a spelling it does not know, and it cannot follow a variable. [reverse-proxies.md](reverse-proxies.md#the-config-scan) shows what it catches and what it misses.
 - **There is no SNI or resolve override.** The scanned name is the server name.
 - **Only three weak cipher suites are probed.** RC4 and 3DES are not compiled into the OpenSSL shipped with current proxy images, so `KQ-TLS-005` mostly matters for old appliances.
 - **Unreachable is not an error.** The exit code is 0.
+- **A composite or hybrid certificate is not recognised.** A certificate signed with a composite scheme, or holding a hybrid key, carries an OID this release does not know. Its signature fails `KQ-TLS-010` with the OID in the observed value, and its key type is the OID, so `KQ-TLS-014` fails too. Read the OID and judge it by hand until the scheme is added to `cert.rs`. ML-DSA and SLH-DSA on their own are recognised.
+- **A check left out with `--skip-check` is still listed in the deadline summary.** The check's results are skipped. `deadlines_soon` and `deadlines_overdue` are built from the dates and the facts, not from the check results, so an asset a skipped deadline covers still appears there.
+- **`--ca` cannot be combined with `--sandbox`.** The container sees only the scanned paths. Run the same file scan without `--sandbox` to use a CA bundle.
+- **`findings.sarif` holds the failed results only.** Verified and skipped results are in `report.json`.
 - **Checks and profiles are embedded at build time.** There is no check pack directory at run time. See [extending-kalpqc.md](extending-kalpqc.md).
 - **The config file only configures monitoring.** `--config` reads the `monitoring:` block. The other keys in `examples/kalpqc.yaml` are not read by `scan`.

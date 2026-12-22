@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Regenerate the certificates and keys under tests/fixtures/crypto/.
+# Run from anywhere: bash tests/fixtures/generate-crypto
+# Needs OpenSSL 3.5 or later for the ML-DSA and SLH-DSA keys and certificates.
+# Every certificate is valid for ten years, so no check on these files depends on the date
+# of the scan. All keys are test material and protect nothing.
+set -eu
+cd "$(dirname "$0")/../.."
+# The repository root, checked before anything is removed.
+test -f Cargo.toml && test -d crates/kalpqc || { echo "run from the kalpqc checkout" >&2; exit 1; }
+F=tests/fixtures/crypto
+EXT=$(mktemp)
+trap 'rm -f "$EXT"' EXIT
+rm -rf "$F"
+mkdir -p $F/bundles $F/curves $F/signatures $F/trust
+# curves: a P-256 CA, a P-384 CA, and an RSA-2048 leaf signed by each
+openssl ecparam -name prime256v1 -genkey -noout -out $F/curves/p256-ca.key
+openssl req -x509 -new -key $F/curves/p256-ca.key -out $F/curves/p256-ca.crt -sha256 -days 3650 -subj "/CN=KalPQC Test P256 CA" -addext "basicConstraints=critical,CA:TRUE"
+openssl ecparam -name secp384r1 -genkey -noout -out $F/curves/p384-ca.key
+openssl req -x509 -new -key $F/curves/p384-ca.key -out $F/curves/p384-ca.crt -sha256 -days 3650 -subj "/CN=KalPQC Test P384 CA" -addext "basicConstraints=critical,CA:TRUE"
+openssl req -newkey rsa:2048 -nodes -keyout $F/curves/leaf.key -out $F/curves/leaf.csr -subj "/CN=localhost"
+printf 'subjectAltName=DNS:localhost,IP:127.0.0.1\nbasicConstraints=CA:FALSE\n' > "$EXT"
+openssl x509 -req -in $F/curves/leaf.csr -CA $F/curves/p256-ca.crt -CAkey $F/curves/p256-ca.key -CAcreateserial -out $F/curves/leaf-by-p256.crt -sha256 -days 3650 -extfile "$EXT"
+openssl x509 -req -in $F/curves/leaf.csr -CA $F/curves/p384-ca.crt -CAkey $F/curves/p384-ca.key -CAcreateserial -out $F/curves/leaf-by-p384.crt -sha256 -days 3650 -extfile "$EXT"
+rm -f $F/curves/leaf.csr $F/curves/*.srl
+
+# bundles: certificate + key in one PEM, the HAProxy layout, with several key encodings
+mkbundle() { # name bits keyform [digest]
+  openssl req -x509 -newkey rsa:$2 -nodes -keyout $F/bundles/$1.key -out $F/bundles/$1.tmp.crt -days 3650 -subj "/CN=$1.example.test" "${4:--sha256}"
+  if [ "$3" = pkcs1 ]; then openssl rsa -in $F/bundles/$1.key -traditional -out $F/bundles/$1.pkcs1.key; mv $F/bundles/$1.pkcs1.key $F/bundles/$1.key; fi
+  cat $F/bundles/$1.tmp.crt $F/bundles/$1.key > $F/bundles/$1.pem
+  rm $F/bundles/$1.tmp.crt $F/bundles/$1.key
+}
+mkbundle good 2048 pkcs8
+mkbundle short 1024 pkcs1
+# A PKCS#8 RSA-1024 key beside the RSA-2048 certificate of good.pem: the key is the authority on the size.
+openssl genrsa -out $F/bundles/pkcs8-short.key 1024
+openssl pkcs8 -topk8 -nocrypt -in $F/bundles/pkcs8-short.key -out $F/bundles/pkcs8-short.p8
+openssl req -x509 -newkey rsa:2048 -nodes -keyout $F/bundles/tmp.key -out $F/bundles/pkcs8-short.pem -days 3650 -subj "/CN=pkcs8-short.example.test" -sha256
+cat $F/bundles/pkcs8-short.p8 >> $F/bundles/pkcs8-short.pem
+rm -f $F/bundles/pkcs8-short.key $F/bundles/pkcs8-short.p8 $F/bundles/tmp.key
+mkbundle sha1 2048 pkcs8 -sha1
+openssl ecparam -name prime256v1 -genkey -noout -out $F/bundles/ec.key
+openssl req -x509 -key $F/bundles/ec.key -out $F/bundles/ec.tmp.crt -days 3650 -subj "/CN=ec.example.test" -sha256
+cat $F/bundles/ec.tmp.crt $F/bundles/ec.key > $F/bundles/ec-p256.pem
+rm $F/bundles/ec.tmp.crt $F/bundles/ec.key
+# An Ed25519 pair with the key first, the order some tools write.
+openssl genpkey -algorithm ed25519 -out $F/bundles/ed.key
+openssl req -x509 -key $F/bundles/ed.key -out $F/bundles/ed.tmp.crt -days 3650 -subj "/CN=ed.example.test"
+cat $F/bundles/ed.key $F/bundles/ed.tmp.crt > $F/bundles/ed25519.pem
+rm $F/bundles/ed.key $F/bundles/ed.tmp.crt
+# A certificate with an encrypted key. The passphrase is lab-pass.
+openssl req -x509 -newkey rsa:2048 -nodes -keyout $F/bundles/locked.key -out $F/bundles/locked.tmp.crt -days 3650 -subj "/CN=locked.example.test" -sha256
+openssl rsa -in $F/bundles/locked.key -aes256 -passout pass:lab-pass -out $F/bundles/locked.enc.key
+cat $F/bundles/locked.tmp.crt $F/bundles/locked.enc.key > $F/bundles/locked.pem
+rm $F/bundles/locked.tmp.crt $F/bundles/locked.key $F/bundles/locked.enc.key
+
+# signatures: one certificate per signature scheme, so that each is judged by its real hash
+S=$F/signatures
+openssl genrsa -out $S/.rsa.key 2048
+openssl ecparam -name secp384r1 -genkey -noout -out $S/.ec.key
+signed() { # name key [digest and signature options]
+  openssl req -x509 -new -key "$2" -out "$S/$1.pem" -days 3650 -subj "/CN=$1.example.test" "${@:3}"
+}
+signed rsa-sha256 $S/.rsa.key -sha256
+signed rsa-sha1 $S/.rsa.key -sha1
+signed rsa-sha224 $S/.rsa.key -sha224
+signed rsa-pss-sha256 $S/.rsa.key -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:-1
+# With no salt length given, OpenSSL writes empty parameters, which mean the DEFAULT: SHA-1.
+signed rsa-pss-sha1 $S/.rsa.key -sha1 -sigopt rsa_padding_mode:pss
+signed ecdsa-sha512 $S/.ec.key -sha512
+signed ecdsa-sha3-256 $S/.ec.key -sha3-256
+for scheme in ed25519 ed448 ML-DSA-65 SLH-DSA-SHA2-128s; do
+  openssl genpkey -algorithm $scheme -out $S/.scheme.key
+  openssl req -x509 -new -key $S/.scheme.key -out $S/$scheme.pem -days 3650 -subj "/CN=$scheme.example.test"
+done
+rm -f $S/.rsa.key $S/.ec.key $S/.scheme.key
+# Post-quantum private keys on their own, in PKCS#8
+openssl genpkey -algorithm ML-DSA-65 -out $S/ml-dsa-65.key
+openssl genpkey -algorithm SLH-DSA-SHA2-128s -out $S/slh-dsa-sha2-128s.key
+
+# trust: an internal CA and a site certificate it signed, for the --ca test
+openssl req -x509 -newkey rsa:2048 -nodes -keyout $F/trust/internal-ca.key -out $F/trust/internal-ca.crt -sha256 -days 3650 -subj "/CN=KalPQC Test Internal CA" -addext "basicConstraints=critical,CA:TRUE"
+openssl req -newkey rsa:2048 -nodes -keyout $F/trust/site.key -out $F/trust/site.csr -subj "/CN=site.internal.test"
+printf 'subjectAltName=DNS:site.internal.test,IP:127.0.0.1\nbasicConstraints=CA:FALSE\n' > "$EXT"
+openssl x509 -req -in $F/trust/site.csr -CA $F/trust/internal-ca.crt -CAkey $F/trust/internal-ca.key -CAcreateserial -out $F/trust/site.crt -sha256 -days 3650 -extfile "$EXT"
+rm -f $F/trust/site.csr $F/trust/*.srl
+
+echo "generated under $F"
+openssl verify -CAfile $F/trust/internal-ca.crt $F/trust/site.crt
+openssl verify -CAfile $F/curves/p256-ca.crt $F/curves/leaf-by-p256.crt
+openssl verify -CAfile $F/curves/p384-ca.crt $F/curves/leaf-by-p384.crt

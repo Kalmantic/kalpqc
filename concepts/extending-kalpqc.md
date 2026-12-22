@@ -1,6 +1,6 @@
 # Extending KalPQC
 
-How to add a check, a profile, a deadline, or a mapping to KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, and what facts you can write checks against. Checked against KalPQC 0.4.5 on 22 December 2026.
+How to add a check, a profile, a deadline, or a mapping to KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, and what facts you can write checks against. Checked against KalPQC 0.4.6 on 22 December 2026.
 
 The field reference for a check is in [docs/writing-checks.md](../docs/writing-checks.md). This page adds what that one leaves out: where checks live, how registration works, and the complete fact list.
 
@@ -157,7 +157,8 @@ Every fact a built-in collector records. Use these names in `requires`, `pass_if
 | `tls.versions` | list of strings | `["TLSv1.2","TLSv1.3"]` |
 | `tls.negotiated_version`, `tls.negotiated_cipher` | string | `TLSv1.3`, `TLS_AES_256_GCM_SHA384` |
 | `tls.weak_ciphers` | list of strings | `[]` |
-| `tls.trusted` | boolean | the chain is trusted by the Mozilla root store |
+| `tls.trusted` | boolean | the chain verified against the public roots, and against the `--ca` bundle when one was given |
+| `tls.trust_store` | string | `public`, or `public+bundle` when `--ca` was given |
 | `tls.groups` | list of strings | groups that answered: `["x25519","secp384r1","X25519MLKEM768"]` |
 | `tls.group_status` | object | per group probed: `supported`, `unsupported`, or `unknown` |
 | `tls.pq_probe` | string | `checked` or `unavailable` |
@@ -178,16 +179,17 @@ The groups probed are `x25519`, `secp384r1`, `X25519MLKEM768`, `SecP256r1MLKEM76
 | `cert.days_remaining` | number, negative when expired | `89`, `-21` |
 | `cert.validity_days` | number | `90` |
 | `cert.expired`, `cert.not_yet_valid` | boolean | |
-| `cert.key_type` | string | `RSA`, `EC`, `DSA`, `Ed25519`, or an OID |
-| `cert.key_bits` | number | `2048` |
-| `cert.curve` | string or null | see the note below |
-| `cert.sig_alg` | string | `sha256WithRSAEncryption`, `ecdsa-with-SHA256` |
-| `cert.sig_hash` | string | `sha256` |
+| `cert.key_type` | string | `RSA`, `EC`, `DSA`, `Ed25519`, `Ed448`, `ML-DSA`, `SLH-DSA`, or the OID of another key |
+| `cert.key_bits` | number or null | `2048`. Absent for ML-DSA and SLH-DSA, which have parameter sets |
+| `cert.key_param` | string | on an ML-DSA or SLH-DSA key: `ML-DSA-65`, `SLH-DSA-SHA2-128s` |
+| `cert.curve` | string or null | `secp256r1`, `secp384r1`, `secp521r1`, or `secp256k1`, and `ed25519` or `ed448` for an EdDSA key. Another curve is its OID. Null for RSA, DSA, ML-DSA, and SLH-DSA keys |
+| `cert.sig_alg` | string | `sha256WithRSAEncryption`, `ecdsa-with-SHA256`, `rsassaPss`, `ed25519`, `ML-DSA-65`. An algorithm this release does not recognise is its OID |
+| `cert.sig_hash` | string | `sha256`. A pure scheme is named by its family: `ed25519`, `ed448`, `ml-dsa`, `slh-dsa`. RSASSA-PSS reads the hash from its parameters, and empty parameters mean SHA-1` |
 | `cert.self_signed` | boolean | |
 | `cert.sans` | list of strings | `["www.example.com"]` |
 | `cert.serial`, `cert.is_ca`, `cert.p256` | string, boolean, boolean | |
 
-In 0.4.5 `cert.curve` is always `null` and `cert.p256` is always `false`. See [how-it-works.md](how-it-works.md#known-limits-in-045).
+`cert.p256` is true when the key is on P-256, however the certificate names it: `secp256r1`, `prime256v1`, or the OID `1.2.840.10045.3.1.7`. A check that needs the curve can test either fact. `cert.curve` tells a P-256 key from a P-384 key, and `cert.p256` answers the one question the deadlines ask.
 
 ### Chain facts, on `tls` assets
 
@@ -196,8 +198,9 @@ In 0.4.5 `cert.curve` is always `null` and `cert.p256` is always `false`. See [h
 | `chain.length` | number | certificates the server sent |
 | `chain.complete` | boolean | more than one certificate |
 | `chain.ca_key_types` | list of strings | `["RSA","EC"]` |
-| `chain.ca_curves` | list of strings | always empty in 0.4.5 |
-| `chain.has_p256_ca`, `chain.has_p256_root` | boolean | always `false` in 0.4.5 |
+| `chain.ca_curves` | list of strings | the curves of the issuing certificates with an EC key, nearest first: `["secp256r1"]` |
+| `chain.has_p256_ca` | boolean | an issuing certificate is on P-256 |
+| `chain.has_p256_root` | boolean | the last certificate sent, or a self-signed one, is on P-256 |
 
 ### `ssh` assets
 
@@ -247,17 +250,19 @@ In 0.4.5 `cert.curve` is always `null` and `cert.p256` is always `false`. See [h
 | `file.world_readable` | boolean | other users can read the file |
 | `file.jks` | boolean | |
 
-Certificate facts are present on certificate files and on separate RSA key files.
+Certificate facts are present on certificate files and on private key files.
+
+A PEM that holds a certificate and its key together, as HAProxy and nginx accept, is one `private_key` asset. The certificate adds its subject, validity, and signature facts. The stored key decides `cert.key_type`, `cert.key_bits`, `cert.curve`, and `cert.p256`, so a short key is not hidden by a full-size certificate in front of it. An encrypted key in the same file leaves the certificate's key facts in place and sets `cert.key_type` to `unknown` when the file holds no certificate.
 
 ### `code` assets
 
 | Fact | Type | Example |
 | --- | --- | --- |
 | `code.path`, `code.line` | string, number | |
-| `code.algorithm` | string | the label: `MD5`, `SHA-1`, `RC4`, `3DES`, `DES`, `ECB`, `legacy-TLS`, `RSA-1024`, `RSA`, `SHA1-RSA`, `ECDSA`, `certificate-pin` |
+| `code.algorithm` | string | the label: `MD5`, `SHA-1`, `RC4`, `3DES`, `DES`, `ECB`, `legacy-TLS`, `RSA-512`, `RSA-1024`, `RSA`, `SHA1-RSA`, `ECDSA`, `certificate-pin` |
 | `code.snippet` | string | the line, up to 180 characters |
 | `code.weak_today` | boolean | the label is a broken algorithm |
-| `code.quantum_vulnerable` | boolean | the label is `RSA`, `RSA-1024`, `ECDSA`, or `SHA1-RSA` |
+| `code.quantum_vulnerable` | boolean | the label is `RSA`, `RSA-512`, `RSA-1024`, `ECDSA`, or `SHA1-RSA` |
 | `code.hardcoded_algorithm` | boolean | true for every non-pin match |
 | `code.pinned_cert` | boolean | a certificate pin pattern matched |
 
@@ -275,13 +280,16 @@ Certificate facts are present on certificate files and on separate RSA key files
 | the algorithm patterns and their labels | `patterns()` in `crates/kalpqc/src/code.rs` |
 | the certificate-pin patterns | `pin_patterns()` in the same file |
 | the suffixes the code collector reads | `SUFFIXES` in `code.rs` |
+| the files read by name, without a suffix | `NAMED_FILES`, `NAMED_SUFFIX`, and `CONFIG_PARENTS` in `code.rs` |
+| the comment that ends a line | `HASH_COMMENT` and `SLASH_COMMENT` in `code.rs` |
+| what reads as an exclusion and not as a use | `NEGATING_PARTS`, `REFUSING_KEY`, `EXCLUDED_BY_DASH`, and `EXCLUDED_BY_BANG` in `code.rs` |
 | the suffixes the file collector reads | `SUFFIXES` in `crates/kalpqc/src/files.rs` |
-| the directories a walk skips | `SKIP` in both files |
+| the directories a walk skips | `SKIP` in both files: `.git`, `node_modules`, `target`, `dist`, `build`, and for the code scan `samples` |
 | the key-exchange groups probed | the list in `collect_tls` in `crates/kalpqc/src/tls.rs` |
 | the HTTP paths requested | `PATHS` in `crates/kalpqc/src/http.rs` |
 | the DKIM selectors tried | `DKIM` in `crates/kalpqc/src/dns.rs` |
 
-A file with no suffix, such as a `Caddyfile` or an nginx `sites-enabled` entry, is never read by a walk. Adding a suffix to `SUFFIXES` does not help it. It would need a name-based rule in the walk.
+A walk reads a file by its suffix, and three kinds of file by name when they have none: a `Caddyfile` or a `*.caddyfile`, and any file inside a `sites-enabled` or `sites-available` directory. Another file with no suffix is read only when it is named on the command line with `--path`. A symbolic link to a file is followed and read once, and its asset id is the resolved path.
 
 The benchmark corpus in `bench/` and the golden fixtures in `tests/fixtures/` encode the current labels. A new label changes them.
 

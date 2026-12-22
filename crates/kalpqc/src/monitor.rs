@@ -128,6 +128,12 @@ pub fn record_run(history_db: &Path, out: &Path, report: &Value, previous: Optio
     export_diff(out, report, previous, webhook).map(|_| ())
 }
 
+/// The CA bundle of the schedule as a path the rescan can open. A bundle that has been
+/// moved or deleted fails the rescan, as a missing site catalogue does.
+fn resolve_ca_bundle(schedule: &history::Schedule, previous: Option<&Value>) -> Result<Option<String>, String> {
+    schedule.ca_bundle.as_deref().filter(|path| !path.is_empty()).map(|path| resolve_stored_path(path, schedule, previous)).transpose()
+}
+
 /// Persist the report. HISTORY-DIFF stays verified after this succeeds.
 pub fn persist_run(history_db: &Path, report: &Value) -> Result<String, String> {
     let schedule = history::load_schedule(history_db)?.ok_or("no local schedule yet; run a scan with monitoring on")?;
@@ -139,6 +145,7 @@ pub fn persist_run(history_db: &Path, report: &Value) -> Result<String, String> 
     let sites = schedule.sites.as_deref().map(|path| resolve_stored_path(path, &schedule, previous.as_ref())).transpose()?;
     let geoip = schedule.geoip.as_deref().map(|path| resolve_stored_path(path, &schedule, previous.as_ref())).transpose()?;
     let now = OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
+    let ca_bundle = resolve_ca_bundle(&schedule, previous.as_ref())?;
     let run_id = history::commit_run_with_schedule(history_db, report, &history::ScheduleWrite {
         targets: &schedule.targets,
         paths: &encoded_paths,
@@ -150,6 +157,9 @@ pub fn persist_run(history_db: &Path, report: &Value) -> Result<String, String> 
         sites: sites.as_deref(),
         geoip: geoip.as_deref(),
         last_run: Some(&now),
+        ca_bundle: ca_bundle.as_deref(),
+        skip_checks: &schedule.skip_checks,
+        sarif: schedule.sarif,
     })?;
     println!("living CBOM updated");
     Ok(run_id)
@@ -309,6 +319,7 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
     let planned_out = PathBuf::from(resolve_stored_path(&schedule.out_dir, schedule, previous.as_ref())?);
     let sites = schedule.sites.as_deref().map(|path| resolve_stored_path(path, schedule, previous.as_ref())).transpose()?;
     let geoip = schedule.geoip.as_deref().map(|path| resolve_stored_path(path, schedule, previous.as_ref())).transpose()?;
+    let ca_bundle = resolve_ca_bundle(schedule, previous.as_ref())?;
     let run_id = crate::new_run_id();
     // A moved or deleted output directory is recreated. If that fails, evidence goes beside the history database.
     let (out_buf, out_failed) = match ensure_out_dir(&planned_out) {
@@ -334,6 +345,9 @@ fn rescan(schedule: &Schedule, history_db: &Path, webhook: Option<&str>) -> Resu
         today: None,
         path_spellings: spellings,
         path_map: Vec::new(),
+        skip_checks: schedule.skip_checks.clone(),
+        ca_bundle: ca_bundle.clone(),
+        sarif: schedule.sarif,
     });
     let mut report = match scan {
         Ok(report) => report,

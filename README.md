@@ -18,7 +18,7 @@ The implementation is Rust. Engineers run the command. CXOs and boards read the 
 | What one scan covers | TLS endpoints, SSH servers, certificate and key files, source code and configuration |
 | Speed | 0.131 s for the offline sample set. 49.98 s for the whole lab, container start included. |
 | Checks and profiles | 47 checks, 4 profiles |
-| Outputs | `findings.json`, `report.json`, `report.html`, a CycloneDX 1.6 CBOM, a CERT-In CSV, `egress-proof.json` |
+| Outputs | `findings.json`, `report.json`, `report.html`, a CycloneDX 1.6 CBOM, a CERT-In CSV, `egress-proof.json`, and `findings.sarif` with `--sarif` |
 | Install | One binary. No runtime, database, or configuration file. Six platform builds. |
 | Safety | Read-only. No telemetry. Every scan writes `egress-proof.json`. |
 | Licence | MIT |
@@ -87,13 +87,16 @@ For everything else there is a recipe: [concepts/developer-workflows.md](concept
 - Missing HSTS
 - Weak SSH key exchange, SHA-1 host keys, and weak ciphers
 - Private key files that are unencrypted and world-readable
+- Broken algorithms named in source code and in nginx, HAProxy, Caddy, and Envoy configuration
 
 **Quantum risk: Post-Quantum Cryptography (PQC) readiness**
 
 - RSA, ECDSA, and classical Diffie-Hellman
+- P-256 certificates, P-256 keys on disk, and chains issued by a P-256 CA, which is what the 2027 browser and CCA deadlines name
 - TLS without a hybrid post-quantum group such as X25519MLKEM768
 - SSH without sntrup761 or ML-KEM hybrid key exchange
 - Harvest-now-decrypt-later exposure on recorded traffic
+- A certificate that has already migrated is recognised: an ML-DSA or SLH-DSA key passes the signature checks and is named in the inventory with its parameter set
 
 **Inventory**
 
@@ -169,6 +172,14 @@ kalpqc scan --targets-file cmdb.csv --profile bank-baseline --out kalpqc-out
 | `--sites`, `--geoip` | the site catalogue and an optional offline GeoIP database |
 | `--sandbox` | rerun a file scan in a container with no network. Linux only. |
 | `--history` | the history database. Defaults to `<data_dir>/history.db`. |
+| `--ca` | a PEM file of CA certificates to trust, for a listener whose chain ends in a private CA |
+| `--skip-check` | leave one check out of this run. Its results are reported as skipped, never as passed. Repeatable. |
+| `--fail-on` | exit 2 when a failed finding is at or above `low`, `medium`, `high`, or `critical` |
+| `--sarif` | also write `findings.sarif`, a SARIF 2.1.0 log file for code-scanning viewers |
+
+`host:80` on the command line is scanned as plain HTTP, `host:22` as SSH, and every other port as TLS. A CSV can declare a different kind for a port.
+
+A PEM file that holds a certificate and its key together, the layout HAProxy and nginx accept, is read as both. The key decides the key checks, and the certificate adds its dates and signature.
 
 Use `--no-dns` and `--no-monitor` for a one-off or CI scan. Monitoring is on by default otherwise. `kalpqc <command> --help` lists the options of the other commands.
 
@@ -195,6 +206,7 @@ Files in the `--out` directory:
 - `cbom.json`: CycloneDX 1.6 cryptographic bill of materials
 - `cbom-certin.csv`: CERT-In Table 9 fields and the RBI Q-SAFE Annex III fields the scan can fill
 - `egress-proof.json`: connections compared with the target allowlist
+- `findings.sarif`: the failed results as a SARIF 2.1.0 log file, written with `--sarif`
 - `diff.json` and `diff.md`: the change against a baseline, when one is given
 - `rbi-qsafe-draft.md` and `rbi-qsafe-draft.html`: local regulator draft, written only by `regulator-draft`
 - `pdf-data.json`: summary, detail and map data for the bank PDF report, written only by `report --format pdf-data`
@@ -207,15 +219,37 @@ The shape of each file and `jq` recipes for them: [concepts/outputs-and-automati
 | --- | --- |
 | 0 | the scan ran. Findings may be present. |
 | 1 | the scan failed: bad arguments, an unreadable path, an invalid baseline, a failed export. |
-| 2 | a new critical finding appeared against a baseline. |
+| 2 | a new critical finding appeared against a baseline, or a failed finding is at or above `--fail-on`. |
 
-Exit code 2 needs a baseline. To gate a pull request, keep `report.json` from the main branch and scan the branch against it:
+`--fail-on` needs no baseline. It fails the run on what this scan found, at the severity you name:
+
+```bash
+kalpqc scan --path . --no-dns --no-monitor --fail-on high --sarif --out kalpqc-out
+```
+
+`info` never fails a run, and `--fail-on info` is refused. To gate a pull request on *new* findings only, keep `report.json` from the main branch and scan the branch against it:
 
 ```bash
 kalpqc scan --path . --no-dns --no-monitor --baseline main-report.json --out kalpqc-out
 ```
 
-Run both scans from the same checkout path, because asset ids hold the absolute path. To fail on more than critical findings, read `findings.json`. A worked CI example is in [concepts/developer-workflows.md](concepts/developer-workflows.md#gate-a-pull-request).
+Run both scans from the same checkout path, because asset ids hold the absolute path. A worked CI example is in [concepts/developer-workflows.md](concepts/developer-workflows.md#gate-a-pull-request).
+
+A check that does not apply to your estate can be left out by id. It is reported as skipped, so a diff does not read it as fixed and a score does not count it as passed:
+
+```bash
+kalpqc scan www.example.com --no-dns --no-monitor --skip-check KQ-TLS-008 --skip-check KQ-HTTP-003
+```
+
+An unknown id stops the scan before anything is written. `kalpqc checks` lists the ids. A monitored scan remembers the skipped checks, the CA bundle, and `--sarif`, and every rescan repeats them.
+
+For a listener whose certificate comes from an internal CA, name the CA so that the trust check judges the chain you meant:
+
+```bash
+kalpqc scan intranet.example.com --ca internal-ca.pem --no-dns --no-monitor
+```
+
+The public roots stay trusted as well. `tls.trust_store` in `report.json` says which store decided, `public` or `public+bundle`.
 
 ## Continuous monitoring
 
@@ -252,7 +286,7 @@ Every row of `findings.json` has a stable `check_id`, the file and line, and a `
 
 ## Concepts
 
-Long-form guides for engineers, checked against the 0.4.5 binary on 22 December 2026:
+Long-form guides for engineers, checked against the 0.4.6 binary on 22 December 2026:
 
 | Guide | Content |
 | --- | --- |
@@ -313,7 +347,7 @@ Dates live in `data/deadlines.yaml`, not in code. The CXO summary highlights dea
 - NIST IR 8547 is final (October 2026): RSA, ECDSA, EdDSA, Diffie-Hellman, and MQV are deprecated after 2030 and disallowed after 2035.
 - 31 December 2027: DST roadmap foundations, and the RBI Q-SAFE recommendation for a baseline inventory. Both are advisory. The Q-SAFE report is under consultation.
 
-In 0.4.5 the curve name is not extracted from a certificate, so the three P-256 chain deadlines and the P-256 half of the first one do not fire. The RSA-2048 half does. See [concepts/how-it-works.md](concepts/how-it-works.md#known-limits-in-045).
+A P-256 certificate, a chain whose CA or root uses P-256, and a P-256 key stored on disk each hit the deadlines that name P-256. The facts are `cert.curve`, `cert.p256`, `chain.has_p256_ca`, and `chain.has_p256_root`. See [concepts/how-it-works.md](concepts/how-it-works.md).
 
 ## Sample report
 

@@ -1,6 +1,6 @@
 # Envoy
 
-Checked against `envoyproxy/envoy:v1.36-latest` (1.36.13, built with BoringSSL), using KalPQC 0.4.5 on 22 December 2026.
+Checked against `envoyproxy/envoy:v1.36-latest` (1.36.13, built with BoringSSL), using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Envoy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
@@ -49,7 +49,7 @@ A filter chain can carry a list of `server_names`, so that it is used only for c
 | `KQ-TLS-005` | RC4 or 3DES is accepted | `tls_params.cipher_suites`, for TLS 1.2 and earlier. |
 | `KQ-TLS-006`, `KQ-TLS-007`, `KQ-TLS-015` | the certificate is expired, or has 30 or 60 days left | Replace the files and drain, or push a new SDS secret. |
 | `KQ-AGI-007` | the certificate lifetime is over 366 days | Ask the CA for a shorter lifetime at the next renewal. |
-| `KQ-TLS-008` | the chain is not trusted by a public root store | The chain file must hold the leaf and each intermediate. A private CA fails this check by design. |
+| `KQ-TLS-008` | the chain is not trusted by the public roots or by the `--ca` bundle | The chain file must hold the leaf and each intermediate. A private CA fails this check unless its certificate is passed with `--ca`. |
 | `KQ-TLS-009` | no name on the certificate matches | The route's domain, the scanned name, and a subject alternative name must agree. |
 | `KQ-TLS-010`, `KQ-TLS-011` | the certificate is signed with SHA-1, or the RSA key is under 2048 bits | Reissue the certificate. |
 | `KQ-TLS-012` | no HSTS header on `GET /` | `response_headers_to_add` with `Strict-Transport-Security: max-age=31536000; includeSubDomains` |
@@ -99,7 +99,7 @@ Listener B is the one to remember. It is a correct, unremarkable configuration t
 ## Caveats
 
 - **Envoy refuses to load an RSA key under 2048 bits.** The lab listener stopped at start with "Failed to load certificate chain ... only RSA certificates with 2048-bit or larger keys are supported". A short key is a file-scan finding here, not a live one. That is why listener A tests a SHA-1 certificate instead.
-- **IANA cipher-suite names are not matched in the config scan.** `TLS_RSA_WITH_RC4_128_SHA` passes unnoticed. `tls_minimum_protocol_version: TLSv1_0` and a certificate file named `sha1.crt` are caught. `secp256r1` or `prime256v1` in `ecdh_curves` is labelled ECDSA.
+- **The config scan reads IANA names.** `cipher_suites: - TLS_RSA_WITH_RC4_128_SHA` and `tls_minimum_protocol_version: TLSv1_0` are caught. `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` is a suite name and `ecdh_curves: [X25519, P-256]` is a curve list, and neither is reported. Before 0.4.6 the first was missed and the last two were reported.
 - **Upstream TLS is not the proxy's listener.** Whether Envoy verifies a backend certificate is set in an `UpstreamTlsContext` and is not visible from the front. Scan the backend's listener to see what it offers.
 - **Client certificate settings are not assessed.** `require_client_certificate` and `validation_context` on a listener decide who may connect. KalPQC presents no certificate and does not evaluate the trust bundle.
 

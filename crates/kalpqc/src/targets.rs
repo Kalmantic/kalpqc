@@ -21,8 +21,7 @@ pub fn parse_token(token: &str) -> Target {
         // A second colon means this is not host:port. Leave IPv6 alone.
         if !host.contains(':') {
             if let Ok(port) = port.parse::<u16>() {
-                let kind = if port == 22 { "ssh" } else { "tls" };
-                return Target { host: host.to_string(), ports: vec![port], kind: kind.into() };
+                return Target { host: host.to_string(), ports: vec![port], kind: kind_for_port(port).into() };
             }
         }
     }
@@ -130,8 +129,17 @@ fn bracketed_ipv6(token: &str) -> Option<Target> {
         return Some(Target { host: host.to_string(), ports: Vec::new(), kind: "auto".into() });
     }
     let port = tail.strip_prefix(':')?.parse::<u16>().ok()?;
-    let kind = if port == 22 { "ssh" } else { "tls" };
-    Some(Target { host: host.to_string(), ports: vec![port], kind: kind.into() })
+    Some(Target { host: host.to_string(), ports: vec![port], kind: kind_for_port(port).into() })
+}
+
+/// The protocol a port implies when no kind is declared: SSH on 22, plain HTTP on 80,
+/// and TLS on every other port.
+fn kind_for_port(port: u16) -> &'static str {
+    match port {
+        22 => "ssh",
+        80 => "http",
+        _ => "tls",
+    }
 }
 
 fn parse_ports(text: &str) -> Result<Vec<u16>, String> {
@@ -176,6 +184,28 @@ mod tests {
         let bracketed = parse_token("[2001:db8::1]:8443");
         assert_eq!(bracketed.host, "2001:db8::1");
         assert_eq!(bracketed.ports, vec![8443]);
+    }
+
+    #[test]
+    fn a_port_implies_its_protocol() {
+        assert_eq!(parse_token("www.example.com:80").kind, "http");
+        assert_eq!(parse_token("www.example.com:80").ports, vec![80]);
+        assert_eq!(parse_token("[2001:db8::1]:80").kind, "http");
+        assert_eq!(parse_token("git.example.com:22").kind, "ssh");
+        assert_eq!(parse_token("www.example.com:443").kind, "tls");
+        assert_eq!(parse_token("www.example.com:8443").kind, "tls");
+        assert_eq!(parse_token("www.example.com").kind, "auto");
+    }
+
+    #[test]
+    fn a_declared_kind_wins_over_the_port() {
+        // Port 80 can also serve a redirect over TLS on another port, and a CSV can say so.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("targets.csv");
+        std::fs::write(&path, "host,ports,kind\nwww.example.com,8080,http\nwww.example.com,80,tls\n").unwrap();
+        let rows = load_file(path.to_str().unwrap()).unwrap();
+        assert_eq!(rows[0].kind, "http");
+        assert_eq!(rows[1].kind, "tls");
     }
 
     #[test]

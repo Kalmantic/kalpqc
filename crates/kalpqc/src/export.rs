@@ -1,4 +1,4 @@
-//! CycloneDX 1.6 CBOM, CERT-In CSV, and versioned findings.
+//! CycloneDX 1.6 CBOM, CERT-In CSV, versioned findings, and the optional SARIF log.
 
 use crate::VERSION;
 use serde_json::{json, Value};
@@ -22,6 +22,12 @@ pub fn write_outputs(report: &Value, out: &Path) -> std::io::Result<()> {
     crate::egress::write_atomic(&out.join("cbom-certin.csv"), &csv(report))?;
     crate::egress::write_atomic(&out.join("findings.json"), &(serde_json::to_string_pretty(&findings(report)).unwrap_or_default() + "\n"))?;
     crate::egress::write_atomic(&out.join("report.html"), &crate::report::render(report))?;
+    // SARIF is written when the scan asked for it. A reused directory must not keep an earlier one.
+    if report.get("options").and_then(|options| options.get("sarif")).and_then(Value::as_bool) == Some(true) {
+        crate::egress::write_atomic(&out.join("findings.sarif"), &(serde_json::to_string_pretty(&crate::sarif::sarif(report)).unwrap_or_default() + "\n"))?;
+    } else {
+        let _ = std::fs::remove_file(out.join("findings.sarif"));
+    }
     Ok(())
 }
 
@@ -185,7 +191,7 @@ fn row(asset: &Value, facts: &Value, asset_type: &str) -> String {
             set(&mut cols, "not_valid_before", facts.get("cert.not_before").and_then(Value::as_str).unwrap_or("").into());
             set(&mut cols, "not_valid_after", facts.get("cert.not_after").and_then(Value::as_str).unwrap_or("").into());
             set(&mut cols, "signature_algorithm", facts.get("cert.sig_alg").and_then(Value::as_str).unwrap_or("").into());
-            set(&mut cols, "key_size", facts.get("cert.key_bits").map(|value| value.to_string()).unwrap_or_default());
+            set(&mut cols, "key_size", key_size(facts));
             set(&mut cols, "certificate_format", "X.509".into());
             set(&mut cols, "primitive", "digital signature".into());
             set(&mut cols, "quantum_vulnerability_status", quantum(key).into());
@@ -194,7 +200,7 @@ fn row(asset: &Value, facts: &Value, asset_type: &str) -> String {
         }
         "key" => {
             set(&mut cols, "name", asset.get("name").and_then(Value::as_str).unwrap_or("").into());
-            set(&mut cols, "key_size", facts.get("cert.key_bits").map(|value| value.to_string()).unwrap_or_default());
+            set(&mut cols, "key_size", key_size(facts));
             set(&mut cols, "key_state", if facts.get("file.encrypted").and_then(Value::as_bool) == Some(true) { "protected" } else { "active" }.into());
             set(&mut cols, "primitive", "public-key".into());
             set(&mut cols, "quantum_vulnerability_status", quantum(facts.get("cert.key_type").and_then(Value::as_str).unwrap_or("")).into());
@@ -217,6 +223,15 @@ fn row(asset: &Value, facts: &Value, asset_type: &str) -> String {
         }
     }
     cols.join(",")
+}
+
+/// The key size for the CERT-In table. A scheme with parameter sets, such as ML-DSA, has no
+/// bit length, and names its parameter set instead.
+fn key_size(facts: &Value) -> String {
+    if let Some(bits) = facts.get("cert.key_bits").and_then(Value::as_i64) {
+        return bits.to_string();
+    }
+    facts.get("cert.key_param").and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 fn quantum(key: &str) -> &'static str {

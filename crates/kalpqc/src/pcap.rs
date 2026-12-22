@@ -180,15 +180,26 @@ mod tests {
         assert!(stopped.get());
     }
 
+    /// Whether a process with this id exists. Linux answers from `/proc`. macOS has no `/proc`,
+    /// so the shell's `kill -0` asks the kernel.
+    fn running(pid: u32) -> bool {
+        if cfg!(target_os = "linux") {
+            return std::path::Path::new(&format!("/proc/{pid}")).exists();
+        }
+        std::process::Command::new("kill").args(["-0", &pid.to_string()]).status().map(|status| status.success()).unwrap_or(false)
+    }
+
+    #[cfg(unix)]
     #[test]
     fn review_09_capture_stops_a_real_stub_child() {
         let dir = tempfile::tempdir().unwrap();
         let capture = Capture::start_program(dir.path(), "cleanup", "sleep", &["30"]);
         let pid = capture.pid().expect("stub child");
-        assert!(std::path::Path::new(&format!("/proc/{pid}")).exists());
+        assert!(running(pid));
         drop(capture);
         std::thread::sleep(std::time::Duration::from_millis(80));
-        assert!(!std::path::Path::new(&format!("/proc/{pid}")).exists(), "capture child {pid} was still running");
+        // The child was killed and waited for, so it is gone and not a zombie.
+        assert!(!running(pid), "capture child {pid} was still running");
     }
 
     #[test]

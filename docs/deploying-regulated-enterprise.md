@@ -17,7 +17,7 @@ Use `--no-dns` if the jump host must not resolve names. Use `--path` for offline
 2. Give the scan host read access only. Do not give it application credentials.
 3. Feed targets from a CMDB export: a CSV with `host`, `ports`, `kind`, and `label`, or a plain list.
 4. Pass an explicit target list. KalPQC does not expand a CIDR range.
-5. Store `.kalpqc/history.db` and the report directory on that jump host or on an internal share. A monitored scan upgrades a 0.4.0, 0.4.1, 0.4.2, or 0.4.4 history database in place after writing `history.db.bak-<old-version>-<timestamp>` next to it. Keep that backup until the new release has completed a rescan. To return to the previous release, stop KalPQC and copy the backup over `history.db`. `--baseline latest` does not perform the upgrade.
+5. Store `.kalpqc/history.db` and the report directory on that jump host or on an internal share. A monitored scan upgrades a 0.4.0, 0.4.1, 0.4.2, 0.4.4, or 0.4.5 history database in place after writing `history.db.bak-<old-version>-<timestamp>` next to it. Keep that backup until the new release has completed a rescan. To return to the previous release, stop KalPQC and copy the backup over `history.db`. `--baseline latest` does not perform the upgrade.
 
 ## Change approval
 

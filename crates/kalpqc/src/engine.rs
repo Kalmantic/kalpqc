@@ -6,7 +6,6 @@ use crate::http::collect_http;
 use crate::matcher::{evaluate, explain};
 use crate::model::{Asset, Check, ControlResult, Target};
 use crate::ssh::collect_ssh;
-use crate::tls::collect_tls;
 use time::{Duration, OffsetDateTime};
 use serde_json::{json, Map, Value};
 use std::time::Duration as StdDuration;
@@ -28,6 +27,12 @@ pub struct ScanOptions {
     pub path_spellings: Vec<String>,
     /// Sandbox container-to-host path pairs. Empty outside a mapped inner scan.
     pub path_map: Vec<(String, String)>,
+    /// Check ids left out of this run. Their results are reported as skipped, never as passed.
+    pub skip_checks: Vec<String>,
+    /// PEM file with extra trust anchors, for listeners whose chain ends in a private CA.
+    pub ca_bundle: Option<String>,
+    /// Also write `findings.sarif` next to the other outputs.
+    pub sarif: bool,
 }
 
 /// Collectors chosen for one target port. A declared protocol is never overridden by the port number.
@@ -65,6 +70,12 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         .map(|items| items.iter().filter_map(|item| item.as_str().map(str::to_string)).collect())
         .unwrap_or_default();
     let checks = catalog::select_checks(catalog::load_checks(None), profile);
+    // A mistyped id must stop the scan. It would otherwise leave a check in that was meant to be out.
+    let excluded = excluded_checks(&options.skip_checks)?;
+    let extra_roots = match options.ca_bundle.as_deref() {
+        Some(path) => Some(crate::tls::load_roots(path)?),
+        None => None,
+    };
     let timeout = StdDuration::from_secs_f64(options.timeout.max(1.0));
     // A new scan starts a new connection record. Proof rewrites read this record without clearing it.
     crate::tls::clear_connects();
@@ -81,7 +92,7 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         for port in ports {
             let chosen = dispatch(&target.kind, port);
             if collectors.iter().any(|item| item == "tls") && chosen.tls {
-                let tls = collect_tls(&target.host, port, timeout);
+                let tls = crate::tls::collect_tls_trusting(&target.host, port, timeout, extra_roots.as_deref().unwrap_or(&[]));
                 let reachable = tls.facts.get("tls.reachable").and_then(Value::as_bool) == Some(true);
                 if reachable || target.kind == "tls" || target.kind == "auto" {
                     assets.push(tls);
@@ -141,7 +152,7 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
     inventory.set("history.enabled", options.history_recorded);
     assets.push(inventory);
 
-    let results = evaluate_checks(&assets, &checks);
+    let results = evaluate_checks(&assets, &checks, &excluded);
     let scanned = assets.iter().any(|asset| asset.kind != "inventory");
     let scores = score(&results, scanned);
     let deadline_data = catalog::deadlines();
@@ -154,6 +165,13 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
         "scan_cwd": std::env::current_dir().map(|cwd| cwd.to_string_lossy().into_owned()).unwrap_or_default(),
         "profile": options.profile,
         "profile_title": profile.get("title").and_then(Value::as_str).unwrap_or(&options.profile),
+        // What the operator asked for, so the exports and a rescan can repeat it.
+        "options": json!({
+            "skip_checks": excluded.iter().collect::<Vec<_>>(),
+            "ca_bundle": options.ca_bundle,
+            "sarif": options.sarif,
+        }),
+        "skipped_checks": excluded.iter().collect::<Vec<_>>(),
         "scores": scores,
         "assets": assets,
         "results": results,
@@ -171,11 +189,27 @@ pub fn run_scan(targets: &[Target], options: &ScanOptions) -> Result<Value, Stri
     Ok(report)
 }
 
-fn evaluate_checks(assets: &[Asset], checks: &[Check]) -> Vec<ControlResult> {
+/// The check ids to leave out, after each is confirmed to be a check this release knows.
+fn excluded_checks(ids: &[String]) -> Result<std::collections::BTreeSet<String>, String> {
+    let known: std::collections::BTreeSet<String> = catalog::load_checks(None).into_iter().map(|check| check.id).collect();
+    let unknown: Vec<&str> = ids.iter().filter(|id| !known.contains(*id)).map(String::as_str).collect();
+    if let Some(first) = unknown.first() {
+        return Err(format!("unknown check {first}; run `kalpqc checks` for the ids"));
+    }
+    Ok(ids.iter().cloned().collect())
+}
+
+fn evaluate_checks(assets: &[Asset], checks: &[Check], excluded: &std::collections::BTreeSet<String>) -> Vec<ControlResult> {
     let mut results = Vec::new();
     for asset in assets {
         for check in checks {
             if !check.applies_to.iter().any(|kind| kind == &asset.kind) {
+                continue;
+            }
+            if excluded.contains(&check.id) {
+                // An excluded check is not run. It is recorded as skipped, so that a diff does
+                // not read a leaving-out as a fix.
+                results.push(result_row(asset, check, "skipped", "Excluded on this run by --skip-check.".to_string()));
                 continue;
             }
             results.push(evaluate_one(asset, check));
@@ -192,6 +226,10 @@ fn evaluate_one(asset: &Asset, check: &Check) -> ControlResult {
     } else {
         ("failed", format!("{} Observed: {}", check.plain, explain(check.pass_if.as_ref(), &asset.facts)))
     };
+    result_row(asset, check, status, reason)
+}
+
+fn result_row(asset: &Asset, check: &Check, status: &str, reason: String) -> ControlResult {
     ControlResult {
         check_id: check.id.clone(),
         title: check.title.clone(),
@@ -473,6 +511,7 @@ mod tests {
             history_recorded: false,
             today: None,
             path_spellings: Vec::new(), path_map: Vec::new(),
+            skip_checks: Vec::new(), ca_bundle: None, sarif: false,
         });
         assert!(missing.unwrap_err().contains("does not exist"));
         let dir = tempfile::tempdir().unwrap();
@@ -486,6 +525,7 @@ mod tests {
             history_recorded: false,
             today: None,
             path_spellings: Vec::new(), path_map: Vec::new(),
+            skip_checks: Vec::new(), ca_bundle: None, sarif: false,
         }).unwrap();
         assert_eq!(empty["scores"]["empty"], true);
         assert!(empty["scores"]["readiness"].is_null());
@@ -505,6 +545,7 @@ mod tests {
             history_recorded: true,
             today: None,
             path_spellings: Vec::new(), path_map: Vec::new(),
+            skip_checks: Vec::new(), ca_bundle: None, sarif: false,
         }).unwrap();
         let assets = report["assets"].as_array().unwrap();
         let files: Vec<_> = assets.iter().filter(|asset| asset["kind"] == "file").collect();

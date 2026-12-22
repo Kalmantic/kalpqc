@@ -1,0 +1,7 @@
+# Modern listener. It has no suffix and sits in the nginx vhost directory.
+server {
+    listen 443 ssl;
+    ssl_protocols TLSv1.2 TLSv1.3;  # TLSv1 and TLSv1.1 were removed in 2023
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256;
+    ssl_ciphers HIGH:!aNULL:!3DES;
+}

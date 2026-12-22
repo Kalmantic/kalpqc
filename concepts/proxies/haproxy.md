@@ -1,6 +1,6 @@
 # HAProxy
 
-Checked against `haproxy:3.5` (3.5.1) and `haproxy:3.4` (3.4.10, LTS), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 on 22 December 2026. The two images gave identical results.
+Checked against `haproxy:3.5` (3.5.1) and `haproxy:3.4` (3.4.10, LTS), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6. The two images gave identical results.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to HAProxy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
@@ -32,7 +32,7 @@ kalpqc scan --path /etc/haproxy --no-dns --no-monitor --out kalpqc-files
 | `KQ-TLS-005` | RC4 or 3DES is accepted | `ciphers <list>` for TLS 1.2 and earlier, in OpenSSL cipher-string form. `ciphersuites <list>` for TLS 1.3. |
 | `KQ-TLS-006`, `KQ-TLS-007`, `KQ-TLS-015` | the certificate is expired, or has 30 or 60 days left | Replace the bundle. "The crt-list can be manipulated dynamically over the stats socket." |
 | `KQ-AGI-007` | the certificate lifetime is over 366 days | Ask the CA for a shorter lifetime at the next renewal. |
-| `KQ-TLS-008` | the chain is not trusted by a public root store | Concatenate each intermediate into the bundle after the leaf. A private CA fails this check by design. |
+| `KQ-TLS-008` | the chain is not trusted by the public roots or by the `--ca` bundle | Concatenate each intermediate into the bundle after the leaf. A private CA fails this check unless its certificate is passed with `--ca`. |
 | `KQ-TLS-009` | no name on the certificate matches | The server-name filter on the `crt-list` line, the scanned name, and a subject alternative name must agree. |
 | `KQ-TLS-010`, `KQ-TLS-011` | the certificate is signed with SHA-1, or the RSA key is under 2048 bits | Reissue the certificate. |
 | `KQ-TLS-012` | no HSTS header on `GET /` | `http-response set-header Strict-Transport-Security "max-age=31536000; includeSubDomains"` |
@@ -78,25 +78,31 @@ Listener A enabled 83 TLS 1.2 cipher suites and `KQ-TLS-005` still passed, becau
 
 ## Combined PEM files: what the file scan reports
 
-HAProxy's standard layout puts the certificate and the key in one file. KalPQC 0.4.5 classifies such a file as a private key and does not read the certificate inside it. Measured:
+HAProxy's standard layout puts the certificate and the key in one file. KalPQC 0.4.6 reads such a file as both. The key decides the kind, so the key checks apply, and the certificate adds its subject, dates, and signature hash. Measured on a lab set:
 
-| Bundle content | `file.kind` | `cert.key_type` | `cert.key_bits` | Certificate facts |
-| --- | --- | --- | --- | --- |
-| certificate, then an RSA-2048 key in PKCS#8 form | `private_key` | `EC` | `0` | none |
-| the same key, then the certificate | `private_key` | `EC` | `0` | none |
-| certificate, then an RSA key in PKCS#1 form | `private_key` | not set | not set | none |
-| certificate, then an EC key | `private_key` | `EC` | `0` | none |
+| Bundle content | `file.kind` | `cert.key_type` | `cert.key_bits` | `cert.curve` | Checks that fail |
+| --- | --- | --- | --- | --- | --- |
+| certificate, then an RSA-2048 key in PKCS#8 form | `private_key` | `RSA` | `2048` | `null` | none of the key or certificate checks |
+| Ed25519 key, then its certificate | `private_key` | `Ed25519` | `256` | `ed25519` | none of the key or certificate checks |
+| certificate, then an RSA-1024 key in PKCS#1 form | `private_key` | `RSA` | `1024` | `null` | `KQ-FILE-002`, `KQ-TLS-011` |
+| RSA-2048 certificate, then an RSA-1024 key in PKCS#8 form | `private_key` | `RSA` | `1024` | `null` | `KQ-FILE-002`, `KQ-TLS-011`. The stored key is the authority on the size. |
+| certificate, then an EC key on P-256 | `private_key` | `EC` | `256` | `secp256r1` | `KQ-DL-in-cca-dsc-2027` |
+| certificate signed with SHA-1, then its key | `private_key` | `RSA` | `2048` | `null` | `KQ-TLS-010` |
+| certificate, then an encrypted key | `private_key` | from the certificate | from the certificate | `null` | none of the key checks. `KQ-FILE-001` passes. |
 
 What this means for a bundle:
 
-- `KQ-FILE-001` still applies. A world-readable bundle with an unencrypted key is a critical finding.
-- The key size is not checked. A 1024-bit RSA key inside a bundle produced no `KQ-FILE-002` and no `KQ-TLS-011`. The same key as a separate `.key` file produced both, at critical severity.
-- The expiry date, lifetime, and signature hash of the embedded certificate are not reported by the file scan. `KQ-TLS-010`, `KQ-TLS-015`, and `KQ-AGI-007` do not run on it.
+- `KQ-FILE-001` applies. A world-readable bundle with an unencrypted key is a critical finding.
+- The key size is checked. A 1024-bit RSA key inside a bundle fails `KQ-FILE-002` and `KQ-TLS-011`, the same as a separate `.key` file.
+- The expiry date, lifetime, and signature hash of the embedded certificate are reported. `KQ-TLS-010`, `KQ-TLS-015`, and `KQ-AGI-007` run on it.
+- The CBOM lists two components for a bundle, the certificate and the key.
+
+Before 0.4.6 a bundle was read as a key only, its PKCS#8 RSA key was labelled `EC` with 0 bits, and the certificate inside was not read.
 
 What to do:
 
-1. Treat the listener scan as the source for certificate facts. It reads the served chain directly.
-2. If you want the file facts as well, keep the certificate and the key as separate `.crt` and `.key` files in the scanned tree, next to the bundle. The scan reads those correctly.
+1. Scan the bundle as it is. No change to the layout is needed.
+2. For the served chain, the listener scan is still the source. It reads what the proxy sends to a client, including intermediates.
 
 ## A frontend that passes
 

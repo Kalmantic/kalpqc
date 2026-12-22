@@ -1,6 +1,6 @@
 # Caddy
 
-Checked against `caddy:2` (v2.11.9, built with Go 1.24.4), using KalPQC 0.4.5 on 22 December 2026.
+Checked against `caddy:2` (v2.11.9, built with Go 1.24.4), using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Caddy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
@@ -8,7 +8,7 @@ Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This p
 
 | File | Read by a directory walk? |
 | --- | --- |
-| `Caddyfile`, at `/etc/caddy/Caddyfile` in the official image | no. The name has no suffix. Pass it with `--path`. |
+| `Caddyfile`, at `/etc/caddy/Caddyfile` in the official image | yes. A walk reads a file named `Caddyfile` or `*.Caddyfile`, with no suffix. |
 | `caddy.json` | yes, `.json` is a scanned suffix |
 | Issued certificates, under Caddy's data directory (`/data` in the official image) as `<domain>.crt` and `<domain>.key` | yes. Both suffixes are scanned. |
 
@@ -20,6 +20,9 @@ kalpqc scan www.example.com --profile bank-baseline --no-dns --no-monitor --out 
 
 # The Caddyfile, named explicitly.
 kalpqc scan --path /etc/caddy/Caddyfile --no-dns --no-monitor --out kalpqc-caddyfile
+
+# Or the whole directory, which includes the Caddyfile.
+kalpqc scan --path /etc/caddy --no-dns --no-monitor --out kalpqc-caddy
 ```
 
 `kalpqc scan --path /etc/caddy` reads no file and reports an empty assessment: `scores.empty` is `true` and readiness is `null`. That is "not assessed", not "clean".
@@ -45,7 +48,7 @@ An address scan of Caddy looks better than the site is. The certificate checks a
 | `KQ-TLS-005` | RC4 or 3DES is accepted | `ciphers <cipher_suites...>`. The documentation says cipher suites "are not customizable for TLS 1.3". |
 | `KQ-TLS-006`, `KQ-TLS-007`, `KQ-TLS-015` | the certificate is expired, or has 30 or 60 days left | Caddy renews managed certificates in a renewal window set by `renewal_window_ratio`. For a loaded certificate, replace the file and reload. |
 | `KQ-AGI-007` | the certificate lifetime is over 366 days | Set by the CA for managed certificates. |
-| `KQ-TLS-008` | the chain is not trusted by a public root store | Managed certificates from a public ACME CA chain correctly. A `tls internal` certificate fails this check by design. |
+| `KQ-TLS-008` | the chain is not trusted by the public roots or by the `--ca` bundle | Managed certificates from a public ACME CA chain correctly. A `tls internal` certificate fails this check unless its issuer is passed with `--ca`. |
 | `KQ-TLS-009` | no name on the certificate matches | The site address, the scanned name, and a subject alternative name must agree. |
 | `KQ-TLS-010`, `KQ-TLS-011` | the certificate is signed with SHA-1, or the RSA key is under 2048 bits | `key_type` for managed keys. Reissue a loaded certificate. |
 | `KQ-TLS-012` | no HSTS header on `GET /` | `header Strict-Transport-Security "max-age=31536000; includeSubDomains"`. Caddy does not send it by default. |
@@ -105,9 +108,9 @@ With a certificate from a public CA, this block leaves `KQ-TLS-014` and the two 
 
 ## Caveats
 
-- **The `Caddyfile` is never read in a directory walk.** Pass it by name.
+- **A `Caddyfile` with another name is not read by a walk.** Pass it by name, or end the name with `.Caddyfile`.
 - **Scan by the site address.** An address scan collects no certificate facts and reports nothing wrong.
-- **The config scan barely reads a Caddyfile.** Caddy's spellings, `tls1.0` and `TLS_RSA_WITH_RC4_128_SHA`, are not matched. Only `secp256r1` and `prime256v1` in a `curves` line produce a finding, and that one is a false positive. Rely on the listener scan.
+- **The config scan reads Caddy's spellings.** `protocols tls1.0 tls1.2` is reported as legacy TLS. A `curves` line is a list of groups and is not reported. Before 0.4.6 the reverse was true.
 - **HTTP/3 is not scanned.** Caddy serves HTTP/3 on UDP 443 by default. KalPQC uses TCP.
 - **A `tls` setting in a snippet** applies to every site that imports it. Scan each site address separately.
 

@@ -8,6 +8,7 @@ use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use rustls::pki_types::CertificateDer;
 use x509_parser::prelude::FromDer;
 
 /// Connections opened by this process during the current scan.
@@ -53,7 +54,14 @@ pub fn clear_connects() {
 }
 
 pub fn collect_tls(host: &str, port: u16, timeout: Duration) -> Asset {
+    collect_tls_trusting(host, port, timeout, &[])
+}
+
+/// Collect one listener. `extra` holds trust anchors from an operator's CA bundle, which count
+/// for the trust decision next to the public roots.
+pub fn collect_tls_trusting(host: &str, port: u16, timeout: Duration, extra: &[CertificateDer<'static>]) -> Asset {
     let mut asset = Asset::new(format!("tls:{host}:{port}"), "tls", format!("{host}:{port}"));
+    asset.set("tls.trust_store", if extra.is_empty() { "public" } else { "public+bundle" });
     asset.set("tls.host", host);
     asset.set("tls.port", port as i64);
     asset.set("tls.reachable", false);
@@ -84,7 +92,7 @@ pub fn collect_tls(host: &str, port: u16, timeout: Duration) -> Asset {
         }
     }
 
-    if let Some(handshake) = rustls_handshake(host, port, timeout, sni, false) {
+    if let Some(handshake) = rustls_handshake(host, port, timeout, sni, false, &[]) {
         asset.set("tls.reachable", true);
         if !versions.iter().any(|item| item == &handshake.version) {
             versions.push(handshake.version.clone());
@@ -96,7 +104,7 @@ pub fn collect_tls(host: &str, port: u16, timeout: Duration) -> Asset {
         }
         apply_chain(&mut asset, &handshake.chain, host);
     }
-    let trusted = rustls_handshake(host, port, timeout, sni, true).is_some();
+    let trusted = rustls_handshake(host, port, timeout, sni, true, extra).is_some();
     asset.set("tls.trusted", trusted);
 
     let mut groups = Vec::new();
@@ -155,9 +163,9 @@ struct Handshake {
     chain: Vec<Vec<u8>>,
 }
 
-fn rustls_handshake(host: &str, port: u16, timeout: Duration, sni: Option<&str>, verify: bool) -> Option<Handshake> {
+fn rustls_handshake(host: &str, port: u16, timeout: Duration, sni: Option<&str>, verify: bool, extra: &[CertificateDer<'static>]) -> Option<Handshake> {
     let mut stream = connect(host, port, timeout).or_else(|| connect(host, port, timeout))?;
-    let config = if verify { verified_config()? } else { accepting_config()? };
+    let config = if verify { verified_config(extra)? } else { accepting_config()? };
     let name = server_name(sni.unwrap_or(host))?;
     let mut conn = rustls::ClientConnection::new(Arc::new(config), name).ok()?;
     let mut tls = rustls::Stream::new(&mut conn, &mut stream);
@@ -180,10 +188,26 @@ fn client_builder() -> Option<rustls::ConfigBuilder<rustls::ClientConfig, rustls
         .ok()
 }
 
-fn verified_config() -> Option<rustls::ClientConfig> {
+/// The public roots, plus any anchors from the operator's CA bundle.
+fn verified_config(extra: &[CertificateDer<'static>]) -> Option<rustls::ClientConfig> {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    // A malformed or duplicate anchor is skipped. The ones that parse are trusted.
+    roots.add_parsable_certificates(extra.iter().cloned());
     Some(client_builder()?.with_root_certificates(roots).with_no_client_auth())
+}
+
+/// Trust anchors from a PEM file of CA certificates, for a listener whose chain ends in a
+/// private CA. A file that cannot be read, or that holds no certificate, is an error.
+pub fn load_roots(path: &str) -> Result<Vec<CertificateDer<'static>>, String> {
+    let data = std::fs::read(path).map_err(|err| format!("cannot read CA bundle {path}: {err}"))?;
+    let certs: Vec<CertificateDer<'static>> = rustls_pemfile::certs(&mut data.as_slice())
+        .collect::<Result<_, _>>()
+        .map_err(|err| format!("CA bundle {path} is not a PEM certificate file: {err}"))?;
+    if certs.is_empty() {
+        return Err(format!("CA bundle {path} holds no certificate"));
+    }
+    Ok(certs)
 }
 
 fn accepting_config() -> Option<rustls::ClientConfig> {
@@ -268,7 +292,7 @@ fn server_version(payload: &[u8]) -> Option<u16> {
 }
 
 fn speaks_tls13(host: &str, port: u16, timeout: Duration, sni: Option<&str>) -> bool {
-    probe_group(host, port, 29, timeout, sni) == "supported" || rustls_handshake(host, port, timeout, sni, false).is_some_and(|item| item.version.contains("1.3") || item.version.contains("TLSv1_3"))
+    probe_group(host, port, 29, timeout, sni) == "supported" || rustls_handshake(host, port, timeout, sni, false, &[]).is_some_and(|item| item.version.contains("1.3") || item.version.contains("TLSv1_3"))
 }
 
 fn accepts_cipher(host: &str, port: u16, cipher: u16, timeout: Duration, sni: Option<&str>) -> bool {

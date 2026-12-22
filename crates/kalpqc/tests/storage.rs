@@ -121,6 +121,72 @@ fn migrate_042_round_trips_nullable_scores() {
 }
 
 #[test]
+fn migrate_045_round_trips_runs_and_schedule_and_adds_the_scan_options() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("history.db");
+    write_fixture_045(&path);
+    let before = history::snapshot(&path).unwrap();
+    history::prepare_write(&path).unwrap();
+    let after = history::snapshot(&path).unwrap();
+    assert_eq!(before.runs.iter().map(|row| row.report_json.clone()).collect::<Vec<_>>(), after.runs.iter().map(|row| row.report_json.clone()).collect::<Vec<_>>());
+    assert_eq!(before.schedule, after.schedule);
+    let schedule = after.schedule.clone().unwrap();
+    assert_eq!(schedule.scan_cwd.as_deref(), Some("/srv/kalpqc"));
+    assert_eq!(schedule.interval_hours, 12);
+    // The three options this release stores start unset on a file that never had them.
+    assert_eq!((schedule.ca_bundle.clone(), schedule.skip_checks.clone(), schedule.sarif), (None, Vec::<String>::new(), false));
+    let conn = Connection::open(&path).unwrap();
+    let version: i32 = conn.pragma_query_value(None, "user_version", |row| row.get(0)).unwrap();
+    assert_eq!(version, history::SCHEMA_VERSION);
+    let stored: (Option<String>, String, i64) = conn.query_row("SELECT ca_bundle, skip_checks, sarif FROM schedule", [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).unwrap();
+    assert_eq!(stored, (None, "[]".to_string(), 0));
+    drop(conn);
+    let backups: Vec<String> = std::fs::read_dir(dir.path()).unwrap().filter_map(|entry| entry.ok())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.contains(".bak-")).collect();
+    assert_eq!(backups.len(), 1, "{backups:?}");
+    assert!(backups[0].starts_with("history.db.bak-0.4.5-"), "{}", backups[0]);
+}
+
+/// A 0.4.5 database as 0.4.5 wrote it: schema 3, the scan directory stored, no scan options.
+fn write_fixture_045(path: &Path) {
+    let conn = Connection::open(path).unwrap();
+    conn.execute_batch(
+        r#"CREATE TABLE runs (
+            id TEXT PRIMARY KEY,
+            started_at TEXT NOT NULL,
+            profile TEXT NOT NULL,
+            readiness INTEGER,
+            failed INTEGER,
+            report_json TEXT NOT NULL,
+            commit_status TEXT,
+            export_status TEXT,
+            alert_status TEXT
+        );
+        INSERT INTO runs (id, started_at, profile, readiness, failed, report_json) VALUES
+            ('run-old', '2026-12-18T00:00:00Z', 'bank-baseline', 40, 2, '{"run_id":"run-old","scores":{"readiness":40}}'),
+            ('run-new', '2026-12-20T00:00:00Z', 'bank-baseline', NULL, 0, '{"run_id":"run-new","scores":{"readiness":null}}');
+        CREATE TABLE schedule (
+            id INTEGER PRIMARY KEY,
+            targets TEXT NOT NULL,
+            paths TEXT NOT NULL,
+            profile TEXT NOT NULL,
+            interval_hours INTEGER NOT NULL,
+            last_run TEXT,
+            out_dir TEXT NOT NULL DEFAULT 'kalpqc-out',
+            dns INTEGER NOT NULL DEFAULT 1,
+            timeout REAL NOT NULL DEFAULT 8,
+            sites TEXT,
+            geoip TEXT,
+            scan_cwd TEXT
+        );
+        INSERT INTO schedule (targets, paths, profile, interval_hours, out_dir, dns, timeout, sites, geoip, scan_cwd, last_run)
+        VALUES ('[{"host":"127.0.0.1","ports":[443],"kind":"tls"}]', '["certs"]', 'bank-baseline', 12, 'out', 0, 2.5, 'sites.yaml', 'geo.mmdb', '/srv/kalpqc', '2026-12-19T00:00:00Z');
+        PRAGMA user_version = 3;"#,
+    ).unwrap();
+}
+
+#[test]
 fn unknown_future_schema_is_rejected_and_unchanged() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("history.db");
@@ -155,7 +221,7 @@ fn forced_schedule_failure_rolls_back_the_run() {
     let first = serde_json::json!({"run_id":"keep-me","generated_at":"2026-12-20T00:00:00Z","profile":"bank-baseline","scores":{"readiness":10,"failed":0}});
     history::commit_run_with_schedule(&path, &first, &ScheduleWrite {
         targets: "[]", paths: "[]", profile: "bank-baseline", out_dir: "out",
-        interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None,
+        interval_hours: 24, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None, ca_bundle: None, skip_checks: &[], sarif: false,
     }).unwrap();
     let conn = Connection::open(&path).unwrap();
     conn.execute_batch("CREATE TRIGGER fail_insert BEFORE INSERT ON schedule BEGIN SELECT RAISE(ABORT, 'no'); END;").unwrap();
@@ -163,7 +229,7 @@ fn forced_schedule_failure_rolls_back_the_run() {
     let second = serde_json::json!({"run_id":"orphan","generated_at":"2026-12-20T01:00:00Z","profile":"bank-baseline","scores":{"readiness":11,"failed":0}});
     let error = history::commit_run_with_schedule(&path, &second, &ScheduleWrite {
         targets: "[1]", paths: "[]", profile: "bank-baseline", out_dir: "out",
-        interval_hours: 12, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None,
+        interval_hours: 12, dns: false, timeout: 1.0, sites: None, geoip: None, last_run: None, ca_bundle: None, skip_checks: &[], sarif: false,
     });
     assert!(error.is_err());
     let snap = history::snapshot(&path).unwrap();

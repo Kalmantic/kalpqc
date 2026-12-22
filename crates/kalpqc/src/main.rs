@@ -57,6 +57,18 @@ enum Command {
         /// JSON map of container paths to host paths. Hidden from normal use.
         #[arg(long, hide = true)]
         path_map: Option<PathBuf>,
+        /// PEM file with CA certificates to trust, for a listener whose chain ends in a private CA.
+        #[arg(long, value_name = "FILE")]
+        ca: Option<PathBuf>,
+        /// Leave one check out of this run. Its results are reported as skipped. Repeat for each check.
+        #[arg(long = "skip-check", value_name = "CHECK_ID")]
+        skip_checks: Vec<String>,
+        /// Exit 2 when a failed finding is at this severity or above: low, medium, high, or critical.
+        #[arg(long = "fail-on", value_name = "SEVERITY")]
+        fail_on: Option<String>,
+        /// Also write findings.sarif, a SARIF 2.1.0 log file, for code-scanning viewers.
+        #[arg(long)]
+        sarif: bool,
     },
     /// Write an example sites.yaml.
     Sites {
@@ -107,10 +119,19 @@ enum Command {
 }
 
 fn main() {
-    let cli = Cli::parse();
+    // A wrong argument is a failed scan, exit code 1. clap's own error path exits with 2, which
+    // this binary reserves for a finding. Help and version are not errors.
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error) => {
+            let _ = error.print();
+            let usage = matches!(error.kind(), clap::error::ErrorKind::DisplayHelp | clap::error::ErrorKind::DisplayVersion);
+            std::process::exit(if usage { 0 } else { 1 });
+        }
+    };
     let code = match cli.command {
-        Command::Scan { targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip, run_id, path_map } => {
-            scan(targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip, run_id, path_map)
+        Command::Scan { targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip, run_id, path_map, ca, skip_checks, fail_on, sarif } => {
+            scan(targets, targets_file, paths, profile, out, history, timeout, no_dns, no_monitor, config, sandbox, baseline, sites, geoip, run_id, path_map, ca, skip_checks, fail_on, sarif)
         }
         Command::Sites { init } => sites_cmd(init),
         Command::Report { format, report, out } => report_cmd(&format, &report, &out),
@@ -190,8 +211,22 @@ fn scan(
     geoip: Option<PathBuf>,
     run_id: Option<String>,
     path_map: Option<PathBuf>,
+    ca: Option<PathBuf>,
+    skip_checks: Vec<String>,
+    fail_on: Option<String>,
+    sarif: bool,
 ) -> i32 {
     eprintln!("{}", kalpqc::NOTICE);
+    let gate = match fail_on.as_deref().map(severity_rank) {
+        None => None,
+        Some(rank) => match rank {
+            None => {
+                eprintln!("unsupported --fail-on {}; use low, medium, high, or critical", fail_on.as_deref().unwrap_or(""));
+                return 1;
+            }
+            Some(rank) => Some(rank),
+        },
+    };
     // Typed config is loaded before monitoring is decided, so a quoted false cannot enable history.
     let settings = match monitor::load_settings(config.as_deref()) {
         Ok(settings) => settings,
@@ -247,11 +282,15 @@ fn scan(
             eprintln!("--sandbox is for file and code scans only");
             return 1;
         }
+        if ca.is_some() {
+            eprintln!("--sandbox cannot read a CA bundle; the container sees only the scanned paths. Run the same file scan without --sandbox to use --ca.");
+            return 1;
+        }
         // One id for the outer proof and the inner container scan.
         let run_id = run_id.filter(|value| !value.is_empty()).unwrap_or_else(kalpqc::new_run_id);
         let _ = std::fs::create_dir_all(&out);
         kalpqc::egress::clear(&out);
-        return match kalpqc::sandbox::run(&paths, &profile, &out, timeout, sites.as_deref(), geoip.as_deref(), baseline.as_deref(), &run_id) {
+        return match kalpqc::sandbox::run(&paths, &profile, &out, timeout, sites.as_deref(), geoip.as_deref(), baseline.as_deref(), &run_id, &skip_checks, sarif) {
             Ok(()) => {
                 let proof = serde_json::json!({"telemetry": false, "sandbox": true, "network": "none", "unexpected": 0, "connections": [], "run_id": run_id});
                 if let Err(error) = kalpqc::egress::write_atomic(&out.join("egress-proof.json"), &(serde_json::to_string_pretty(&proof).unwrap_or_default() + "\n")) {
@@ -259,7 +298,18 @@ fn scan(
                     return 1;
                 }
                 println!("sandbox scan finished with no network");
-                0
+                // The container scan wrote the report. The gate reads it as the outer scan would.
+                let gate_code = match gate {
+                    None => 0,
+                    Some(rank) => match read_report(&out.join("report.json")) {
+                        Ok(inner) => gate_exit(&inner, rank, fail_on.as_deref().unwrap_or("")),
+                        Err(error) => {
+                            eprintln!("{error}");
+                            return 1;
+                        }
+                    },
+                };
+                gate_code
             }
             Err(error) => {
                 eprintln!("{error}");
@@ -325,6 +375,9 @@ fn scan(
                 return 1;
             }
         },
+        skip_checks: skip_checks.clone(),
+        ca_bundle: ca.as_ref().map(|path| path.to_string_lossy().into_owned()),
+        sarif,
     };
     let mut report = match run_scan(&targets, &options) {
         Ok(report) => report,
@@ -347,7 +400,7 @@ fn scan(
     let outcome = capture.stop();
     // History is committed before exports, so a failed schedule write cannot leave a recorded report.
     let committed = if monitoring {
-        match persist_monitor(&history, &out, &mut report, &settings, &targets, &paths, &profile, !no_dns, timeout, sites.as_deref(), geoip.as_deref()) {
+        match persist_monitor(&history, &out, &mut report, &settings, &targets, &paths, &profile, !no_dns, timeout, sites.as_deref(), geoip.as_deref(), ca.as_deref(), &skip_checks, sarif) {
             Ok(committed_id) => {
                 println!("history commit: recorded");
                 Some(committed_id)
@@ -462,6 +515,11 @@ fn scan(
     } else if baseline.is_some() && !monitoring {
         monitor::clear_diff(&out);
     }
+    if code == 0 {
+        if let Some(rank) = gate {
+            code = gate_exit(&report, rank, fail_on.as_deref().unwrap_or(""));
+        }
+    }
     let scores = &report["scores"];
     if scores["empty"] == true {
         println!("empty assessment  verified {}  failed {}", scores["verified"], scores["failed"]);
@@ -515,6 +573,9 @@ fn persist_monitor(
     timeout: f64,
     sites: Option<&Path>,
     geoip: Option<&Path>,
+    ca: Option<&Path>,
+    skip_checks: &[String],
+    sarif: bool,
 ) -> Result<String, String> {
     // Open paths are absolute so a rescan can run from another directory.
     // Spellings stay as the operator wrote them, for catalogue matching and display.
@@ -527,6 +588,7 @@ fn persist_monitor(
     let abs_out = absolutize(out)?;
     let sites = sites.map(absolutize).transpose()?;
     let geoip = geoip.map(absolutize).transpose()?;
+    let ca = ca.map(absolutize).transpose()?;
     let encoded_targets = encode_targets(targets);
     let encoded_paths = kalpqc::targets::encode_path_entries(&entries);
     let now = time::OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap_or_default();
@@ -541,9 +603,37 @@ fn persist_monitor(
         sites: sites.as_deref(),
         geoip: geoip.as_deref(),
         last_run: Some(&now),
+        ca_bundle: ca.as_deref(),
+        skip_checks,
+        sarif,
     })?;
     println!("living CBOM updated");
     Ok(run_id)
+}
+
+/// Severity from low to critical. `info` is a note and never gates a pipeline.
+fn severity_rank(severity: &str) -> Option<u8> {
+    match severity {
+        "low" => Some(1),
+        "medium" => Some(2),
+        "high" => Some(3),
+        "critical" => Some(4),
+        _ => None,
+    }
+}
+
+/// The exit code for a severity gate, and the line that says what it counted.
+fn gate_exit(report: &serde_json::Value, rank: u8, severity: &str) -> i32 {
+    let count = report["results"].as_array().into_iter().flatten()
+        .filter(|row| row["status"] == "failed")
+        .filter(|row| row["severity"].as_str().and_then(severity_rank).is_some_and(|found| found >= rank))
+        .count();
+    if count > 0 {
+        println!("fail-on {severity}: {count} finding(s) at or above {severity}");
+        2
+    } else {
+        0
+    }
 }
 
 fn check_baseline(baseline: Option<&str>) -> Result<(), String> {

@@ -29,6 +29,9 @@ fn sample_failures_match_golden() {
         today: None,
         path_spellings: Vec::new(),
         path_map: Vec::new(),
+        skip_checks: Vec::new(),
+        ca_bundle: None,
+        sarif: false,
     }).expect("scan");
     let golden: Value = serde_json::from_str(&std::fs::read_to_string(root.join("tests/fixtures/golden-report.json")).unwrap()).unwrap();
     let rust = failed_set(&report, dir.path());

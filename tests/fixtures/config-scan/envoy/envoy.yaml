@@ -1,0 +1,11 @@
+# Envoy takes cipher suites by their IANA names.
+static_resources:
+  clusters:
+    - name: www
+      tls_context:
+        common_tls_context:
+          tls_params:
+            tls_minimum_protocol_version: TLSv1_0
+            cipher_suites:
+              - TLS_RSA_WITH_RC4_128_SHA
+              - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
