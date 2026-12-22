@@ -1,6 +1,6 @@
 # HAProxy
 
-Checked against `haproxy:3.5` (3.5.1) and `haproxy:3.4` (3.4.10, LTS), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6. The two images gave identical results.
+Checked against `haproxy:3.5` (3.5.1) and `haproxy:3.4` (3.4.10, LTS), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.5. The two images gave identical results.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to HAProxy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
@@ -78,7 +78,7 @@ Listener A enabled 83 TLS 1.2 cipher suites and `KQ-TLS-005` still passed, becau
 
 ## Combined PEM files: what the file scan reports
 
-HAProxy's standard layout puts the certificate and the key in one file. KalPQC 0.4.6 reads such a file as both. The key decides the kind, so the key checks apply, and the certificate adds its subject, dates, and signature hash. Measured on a lab set:
+HAProxy's standard layout puts the certificate and the key in one file. KalPQC 0.4.5 reads such a file as both. The key decides the kind, so the key checks apply, and the certificate adds its subject, dates, and signature hash. Measured on a lab set:
 
 | Bundle content | `file.kind` | `cert.key_type` | `cert.key_bits` | `cert.curve` | Checks that fail |
 | --- | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ What this means for a bundle:
 - The expiry date, lifetime, and signature hash of the embedded certificate are reported. `KQ-TLS-010`, `KQ-TLS-015`, and `KQ-AGI-007` run on it.
 - The CBOM lists two components for a bundle, the certificate and the key.
 
-Before 0.4.6 a bundle was read as a key only, its PKCS#8 RSA key was labelled `EC` with 0 bits, and the certificate inside was not read.
+Before 0.4.5 a bundle was read as a key only, its PKCS#8 RSA key was labelled `EC` with 0 bits, and the certificate inside was not read.
 
 What to do:
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.6
+## 0.4.5 - 2026-12-22
 
 - Licence changed from Apache-2.0 to MIT.
 - An EC certificate reports its curve. `cert.curve` is `secp256r1`, `secp384r1`, `secp521r1`, or `secp256k1`, or the OID of another curve, and `cert.p256` is true for a P-256 key under any of its names. The same facts are on a stored EC private key. A chain lists the curves of its issuing certificates in `chain.ca_curves` and sets `chain.has_p256_ca` and `chain.has_p256_root`. Earlier releases left `cert.curve` null and the chain flags false, so the P-256 deadline checks could not match a certificate.
@@ -26,8 +26,6 @@
 - The test suite runs on macOS. The sandbox test needs Docker on Linux, and the packet-capture test starts a child process on every Unix system.
 - `maxminddb` is upgraded from 0.27 to 0.34 for RUSTSEC-2026-0712, a denial of service in reading a malformed database. GeoIP reading is covered by a test that builds a MaxMind database in memory, so no database is downloaded.
 - The `KQ-TLS-008` title names the CA bundle: "Certificate chain is trusted by the public roots or by the given CA bundle".
-
-## 0.4.5
 
 - An egress proof rewrite keeps every connection recorded earlier in the same run. The proof is written through a temporary file and renamed into place.
 - A relative schedule path from 0.4.0 or 0.4.1 is resolved against the stored original scan directory. If that directory is unknown, the rescan stops with an error and does not open a same-named file in the current directory.

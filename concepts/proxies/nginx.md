@@ -1,6 +1,6 @@
 # nginx
 
-Checked against `nginx:stable` (1.30.9) and `nginx:mainline` (1.31.11), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6. The two images gave identical results.
+Checked against `nginx:stable` (1.30.9) and `nginx:mainline` (1.31.11), both on Debian 13 with OpenSSL 3.5.10, using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.5. The two images gave identical results.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to nginx when you verify it for Post-Quantum Cryptography (PQC) readiness.
 

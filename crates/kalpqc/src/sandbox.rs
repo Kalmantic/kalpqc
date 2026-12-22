@@ -252,7 +252,6 @@ mod tests {
         assert_eq!(args[map + 1], "/out/.kalpqc-path-map.json");
     }
 
-    #[cfg(not(target_os = "linux"))]
     #[test]
     fn the_container_scan_receives_the_skipped_checks_and_the_sarif_choice() {
         let args = extra_args(&["KQ-FILE-001".to_string(), "KQ-AGI-001".to_string()], true);
@@ -260,6 +259,7 @@ mod tests {
         assert!(extra_args(&[], false).is_empty());
     }
 
+    #[cfg(not(target_os = "linux"))]
     #[test]
     fn sandbox_explains_that_it_is_linux_only() {
         let error = run(&["samples".into()], "bank-baseline", Path::new("out"), 1.0, None, None, None, "testrun", &[], false).unwrap_err();

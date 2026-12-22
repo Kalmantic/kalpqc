@@ -1,8 +1,8 @@
 # How KalPQC compares with other tools
 
-This page compares KalPQC 0.4.0 with the 22 other crypto-inventory and post-quantum readiness tools reviewed on 20 December 2026, ranked on the seven things that matter most to a bank choosing a tool.
+This page compares KalPQC 0.4.5 with the 22 other crypto-inventory and post-quantum readiness tools reviewed on 20 December 2026, ranked on the seven things that matter most to a bank choosing a tool.
 
-**Sources.** Tool facts come from the KalPQC comparison of 23 tools, researched on 20 December 2026 from each tool's own repository, README, product pages and documentation. Benchmark recall comes from [the KalPQC lab benchmark](benchmark.md). The comparison was written while KalPQC was still at v0.1, so its KalPQC rows describe planned features. For KalPQC, this page uses what 0.4.0 ships today, as recorded in the [README](../README.md) and [CHANGELOG](../CHANGELOG.md). Each row links its source.
+**Sources.** Tool facts come from the KalPQC comparison of 23 tools, researched on 20 December 2026 from each tool's own repository, README, product pages and documentation. Benchmark recall comes from [the KalPQC lab benchmark](benchmark.md). The comparison was written while KalPQC was still at v0.1, so its KalPQC rows describe planned features. For KalPQC, this page uses what 0.4.5 ships today, as recorded in the [README](../README.md) and [CHANGELOG](../CHANGELOG.md). Each row links its source.
 
 ## The seven elements, in order of importance
 
@@ -82,7 +82,7 @@ KalPQC is MIT-licensed and written in Rust, so a bank can review the code itself
 
 ## Where KalPQC is behind
 
-- **Maturity.** KalPQC is new and its repository is private, while tools such as testssl.sh, ssh-audit and SSLyze have years of use.
+- **Maturity.** KalPQC is new, while tools such as testssl.sh, ssh-audit and SSLyze have years of use.
 - **Code analysis.** KalPQC matches patterns in source code. Sonar Cryptography and CBOMkit parse code properly.
 - **Containers, binaries and hosts.** KalPQC does not scan container images, binaries or host library readiness, which CBOMkit, cdxgen, pqc-readiness and PQ Crypta do.
 - **Appliances and traffic.** Commercial tools and PQ Crypta reach appliances, HSMs, databases or network traffic.

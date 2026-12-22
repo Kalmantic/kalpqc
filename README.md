@@ -286,7 +286,7 @@ Every row of `findings.json` has a stable `check_id`, the file and line, and a `
 
 ## Concepts
 
-Long-form guides for engineers, checked against the 0.4.6 binary on 22 December 2026:
+Long-form guides for engineers, checked against the 0.4.5 binary on 22 December 2026:
 
 | Guide | Content |
 | --- | --- |
@@ -325,7 +325,7 @@ cargo run --release -p kalpqc-bench
 
 KalPQC is compared with 22 other crypto-inventory and post-quantum tools on the seven things that matter most to a bank, in order of importance:
 
-| # | Element | KalPQC 0.4.0 | Closest rivals |
+| # | Element | KalPQC 0.4.5 | Closest rivals |
 | --- | --- | --- | --- |
 | 1 | Detection recall (benchmark) | 0.952 overall, 0 false positives | pqready 0.476, testssl.sh 0.381, AC-Scanner 0.333, ssh-audit 0.095 |
 | 2 | Breadth of surfaces | TLS, SSH, files and key stores, source code | pqready: TLS, SSH, files. PQ Crypta: wide, including binaries |

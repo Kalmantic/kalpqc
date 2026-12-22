@@ -1,6 +1,6 @@
 # Caddy
 
-Checked against `caddy:2` (v2.11.9, built with Go 1.24.4), using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6.
+Checked against `caddy:2` (v2.11.9, built with Go 1.24.4), using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.5.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Caddy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
@@ -110,7 +110,7 @@ With a certificate from a public CA, this block leaves `KQ-TLS-014` and the two 
 
 - **A `Caddyfile` with another name is not read by a walk.** Pass it by name, or end the name with `.Caddyfile`.
 - **Scan by the site address.** An address scan collects no certificate facts and reports nothing wrong.
-- **The config scan reads Caddy's spellings.** `protocols tls1.0 tls1.2` is reported as legacy TLS. A `curves` line is a list of groups and is not reported. Before 0.4.6 the reverse was true.
+- **The config scan reads Caddy's spellings.** `protocols tls1.0 tls1.2` is reported as legacy TLS. A `curves` line is a list of groups and is not reported. Before 0.4.5 the reverse was true.
 - **HTTP/3 is not scanned.** Caddy serves HTTP/3 on UDP 443 by default. KalPQC uses TCP.
 - **A `tls` setting in a snippet** applies to every site that imports it. Scan each site address separately.
 

@@ -1,6 +1,6 @@
 # Envoy
 
-Checked against `envoyproxy/envoy:v1.36-latest` (1.36.13, built with BoringSSL), using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.6.
+Checked against `envoyproxy/envoy:v1.36-latest` (1.36.13, built with BoringSSL), using KalPQC 0.4.5 for the listener results on 22 December 2026. The file and configuration behaviour on this page was checked against 0.4.5.
 
 Start with [../reverse-proxies.md](../reverse-proxies.md) for the method. This page covers what is specific to Envoy when you verify it for Post-Quantum Cryptography (PQC) readiness.
 
@@ -99,7 +99,7 @@ Listener B is the one to remember. It is a correct, unremarkable configuration t
 ## Caveats
 
 - **Envoy refuses to load an RSA key under 2048 bits.** The lab listener stopped at start with "Failed to load certificate chain ... only RSA certificates with 2048-bit or larger keys are supported". A short key is a file-scan finding here, not a live one. That is why listener A tests a SHA-1 certificate instead.
-- **The config scan reads IANA names.** `cipher_suites: - TLS_RSA_WITH_RC4_128_SHA` and `tls_minimum_protocol_version: TLSv1_0` are caught. `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` is a suite name and `ecdh_curves: [X25519, P-256]` is a curve list, and neither is reported. Before 0.4.6 the first was missed and the last two were reported.
+- **The config scan reads IANA names.** `cipher_suites: - TLS_RSA_WITH_RC4_128_SHA` and `tls_minimum_protocol_version: TLSv1_0` are caught. `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` is a suite name and `ecdh_curves: [X25519, P-256]` is a curve list, and neither is reported. Before 0.4.5 the first was missed and the last two were reported.
 - **Upstream TLS is not the proxy's listener.** Whether Envoy verifies a backend certificate is set in an `UpstreamTlsContext` and is not visible from the front. Scan the backend's listener to see what it offers.
 - **Client certificate settings are not assessed.** `require_client_certificate` and `validation_context` on a listener decide who may connect. KalPQC presents no certificate and does not evaluate the trust bundle.
 

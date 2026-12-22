@@ -1,6 +1,6 @@
 # How KalPQC works
 
-This page explains the model behind KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, so you can predict what a scan will report and write your own automation around it. It was checked against KalPQC 0.4.6 on 22 December 2026.
+This page explains the model behind KalPQC, a Post-Quantum Cryptography (PQC) readiness scanner, so you can predict what a scan will report and write your own automation around it. It was checked against KalPQC 0.4.5 on 22 December 2026.
 
 ## The pipeline
 
@@ -261,7 +261,7 @@ With a baseline, KalPQC compares failed results by check id and asset id and wri
 
 A new hygiene or agility failure is not listed under "new weak crypto". Read `findings.json` for the complete list.
 
-## Known limits in 0.4.6
+## Known limits in 0.4.5
 
 These were verified on 22 December 2026 and are listed so you can plan around them.
 

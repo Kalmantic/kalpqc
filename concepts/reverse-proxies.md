@@ -2,7 +2,7 @@
 
 nginx, HAProxy, Caddy, and Envoy all terminate TLS for the services behind them. Clients see the proxy's certificate, protocol versions, cipher suites, and key-exchange groups. The backend's TLS settings are invisible to them. So the proxy is the asset to verify for Post-Quantum Cryptography (PQC) readiness, and its listeners are what KalPQC scans.
 
-The listener results were measured with KalPQC 0.4.5 on 22 December 2026, with real proxy containers, and the file and configuration behaviour was checked against 0.4.6 the same day. Versions and results are listed below. Each proxy has its own page:
+The listener results were measured with KalPQC 0.4.5 on 22 December 2026, with real proxy containers, and the file and configuration behaviour was checked against 0.4.5 the same day. Versions and results are listed below. Each proxy has its own page:
 
 - [proxies/nginx.md](proxies/nginx.md)
 - [proxies/haproxy.md](proxies/haproxy.md)
