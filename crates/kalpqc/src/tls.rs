@@ -126,6 +126,15 @@ pub fn collect_tls_trusting(host: &str, port: u16, timeout: Duration, extra: &[C
         }
         status.insert(name.into(), json!(result));
     }
+    // A group that answered proves a TLS 1.3 listener, also when it takes only a group that the
+    // full handshake above does not offer.
+    if !groups.is_empty() {
+        asset.set("tls.reachable", true);
+        if !versions.iter().any(|item| item == "TLSv1.3") {
+            versions.push("TLSv1.3".into());
+            asset.set("tls.versions", json!(versions.clone()));
+        }
+    }
     let pq_hybrid = groups.iter().any(|name| name.contains("MLKEM"));
     asset.set("tls.groups", json!(groups.clone()));
     asset.set("tls.group_status", status);
@@ -344,19 +353,21 @@ fn client_share(group: u16) -> Option<Vec<u8>> {
         29 => Some(x25519_public()),
         24 => Some(ec_public_p384()),
         23 => Some(ec_public_p256()),
+        // draft-ietf-tls-ecdhe-mlkem section 4.1: X25519MLKEM768 puts the ML-KEM key first. The two
+        // NIST-curve groups put the elliptic-curve share first.
         4588 => {
             let mut share = mlkem_public(false)?;
             share.extend(x25519_public());
             Some(share)
         }
         4587 => {
-            let mut share = mlkem_public(false)?;
-            share.extend(ec_public_p256());
+            let mut share = ec_public_p256();
+            share.extend(mlkem_public(false)?);
             Some(share)
         }
         4589 => {
-            let mut share = mlkem_public(true)?;
-            share.extend(ec_public_p384());
+            let mut share = ec_public_p384();
+            share.extend(mlkem_public(true)?);
             Some(share)
         }
         _ => None,
@@ -463,6 +474,13 @@ fn legacy_hello(version: u16, host: &str, ciphers: &[u16]) -> Vec<u8> {
     wrap_hello(&body, version)
 }
 
+/// Signature schemes the group probe offers. A server whose certificate key matches none of them
+/// refuses the handshake, and the refusal reads as "group unsupported". The list therefore covers
+/// every common certificate key: ECDSA on P-256, P-384, and P-521, Ed25519, and RSA.
+const PROBE_SIGNATURE_SCHEMES: [u16; 10] = [
+    0x0403, 0x0503, 0x0603, 0x0807, 0x0804, 0x0805, 0x0806, 0x0401, 0x0501, 0x0601,
+];
+
 fn tls13_hello(host: &str, group: u16, share: &[u8]) -> Vec<u8> {
     let mut body = Vec::new();
     body.extend(0x0303u16.to_be_bytes());
@@ -489,10 +507,9 @@ fn tls13_hello(host: &str, group: u16, share: &[u8]) -> Vec<u8> {
     groups.extend(group.to_be_bytes());
     push_ext(&mut ext, 10, &groups);
     // signature algorithms
-    let algs: [u16; 4] = [0x0403, 0x0804, 0x0401, 0x0805];
     let mut sig = Vec::new();
-    sig.extend(((algs.len() * 2) as u16).to_be_bytes());
-    for alg in algs {
+    sig.extend(((PROBE_SIGNATURE_SCHEMES.len() * 2) as u16).to_be_bytes());
+    for alg in PROBE_SIGNATURE_SCHEMES {
         sig.extend(alg.to_be_bytes());
     }
     push_ext(&mut ext, 13, &sig);
@@ -593,4 +610,53 @@ fn normalize_version(debug: &str) -> String {
 
 fn server_name(host: &str) -> Option<rustls::pki_types::ServerName<'static>> {
     rustls::pki_types::ServerName::try_from(host.to_string()).ok()
+}
+
+#[cfg(test)]
+mod probe_tests {
+    use super::*;
+
+    #[test]
+    fn nist_hybrid_shares_put_the_elliptic_curve_share_first() {
+        // (group, elliptic-curve share length, ML-KEM encapsulation key length)
+        for (group, ec_len, kem_len) in [(4587u16, 65usize, 1184usize), (4589, 97, 1568)] {
+            let share = client_share(group).unwrap();
+            assert_eq!(share.len(), ec_len + kem_len);
+            let point = &share[..ec_len];
+            let valid = if group == 4587 {
+                p256::PublicKey::from_sec1_bytes(point).is_ok()
+            } else {
+                p384::PublicKey::from_sec1_bytes(point).is_ok()
+            };
+            assert!(valid, "group {group} does not start with an elliptic-curve point");
+        }
+    }
+
+    #[test]
+    fn x25519_hybrid_share_puts_the_mlkem_key_first() {
+        use ml_kem::{EncodedSizeUser, KemCore};
+        type Ek = <ml_kem::MlKem768 as KemCore>::EncapsulationKey;
+        let share = client_share(4588).unwrap();
+        assert_eq!(share.len(), 1184 + 32);
+        // A valid key survives a decode and encode. Bytes shifted by the X25519 share do not.
+        let encoded = ml_kem::Encoded::<Ek>::try_from(&share[..1184]).unwrap();
+        assert_eq!(Ek::from_bytes(&encoded).as_bytes().as_slice(), &share[..1184]);
+    }
+
+    #[test]
+    fn group_probe_offers_a_scheme_for_every_common_certificate_key() {
+        let hello = tls13_hello("localhost", 29, &x25519_public());
+        let mut list = vec![0u8, 13];
+        let size = (PROBE_SIGNATURE_SCHEMES.len() * 2) as u16;
+        list.extend((size + 2).to_be_bytes());
+        list.extend(size.to_be_bytes());
+        for scheme in PROBE_SIGNATURE_SCHEMES {
+            list.extend(scheme.to_be_bytes());
+        }
+        assert!(hello.windows(list.len()).any(|part| part == list), "signature_algorithms is not in the hello");
+        // P-256, P-384, P-521, Ed25519, RSA-PSS.
+        for scheme in [0x0403u16, 0x0503, 0x0603, 0x0807, 0x0804] {
+            assert!(PROBE_SIGNATURE_SCHEMES.contains(&scheme), "{scheme:#06x} is not offered");
+        }
+    }
 }

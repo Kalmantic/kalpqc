@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The TLS group probe offers signature schemes for P-384, P-521, and Ed25519 certificates. A server with such a certificate refused every probe, so `KQ-TLS-013` and `KQ-AGI-005` reported no post-quantum support where a hybrid group was in use.
+- The probes for `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` send the elliptic-curve share before the ML-KEM key, as draft-ietf-tls-ecdhe-mlkem section 4.1 defines. Earlier releases sent the reverse order, so neither group was ever detected.
+- A listener that answers only a hybrid group is reported as reachable over TLS 1.3.
+
 ## 0.4.5 - 2026-12-22
 
 - Licence changed from Apache-2.0 to MIT.
