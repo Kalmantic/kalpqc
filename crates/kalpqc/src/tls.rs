@@ -112,10 +112,14 @@ pub fn collect_tls_trusting(host: &str, port: u16, timeout: Duration, extra: &[C
     let mut pq_checked = false;
     for (id, name, pq) in [
         (29u16, "x25519", false),
+        (23, "secp256r1", false),
         (24, "secp384r1", false),
         (4588, "X25519MLKEM768", true),
         (4587, "SecP256r1MLKEM768", true),
         (4589, "SecP384r1MLKEM1024", true),
+        (0x0200, "MLKEM512", true),
+        (0x0201, "MLKEM768", true),
+        (0x0202, "MLKEM1024", true),
     ] {
         let result = probe_group(host, port, id, timeout, sni);
         if pq && result != "unknown" {
@@ -128,12 +132,24 @@ pub fn collect_tls_trusting(host: &str, port: u16, timeout: Duration, extra: &[C
     }
     let pq_hybrid = groups.iter().any(|name| name.contains("MLKEM"));
     asset.set("tls.groups", json!(groups.clone()));
-    asset.set("tls.group_status", status);
+    asset.set("tls.group_status", status.clone());
     asset.set("tls.pq_probe", if pq_checked { "checked" } else { "unavailable" });
     asset.set("tls.pq_hybrid", pq_hybrid);
     let families = kex_families(&groups);
     asset.set("tls.single_algorithm", families.len() <= 1);
     asset.set("tls.kex_families", json!(families));
+    if asset.facts.get("tls.reachable").and_then(|value| value.as_bool()) == Some(true) {
+        if let Some(hrr) = probe_hrr_to_hybrid(host, port, timeout, sni) {
+            asset.set("tls.hrr_to_hybrid", hrr);
+        }
+        let observed_versions: Vec<String> = asset
+            .facts
+            .get("tls.versions")
+            .and_then(|v| v.as_array())
+            .map(|arr| arr.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+            .unwrap_or_default();
+        asset.set("tls.classical_client_ok", classical_client_supported(&observed_versions, &status));
+    }
 
     let mut weak = asset
         .facts
@@ -270,8 +286,29 @@ fn apply_chain(asset: &mut Asset, chain: &[Vec<u8>], host: &str) {
     }
 }
 
+const LEGACY_CIPHERS: &[u16] = &[
+    0xc02b, // TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+    0xc02c, // TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+    0xc02f, // TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+    0xc030, // TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+    0xcca9, // TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+    0xcca8, // TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+    0xc023, // TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256
+    0xc024, // TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384
+    0xc027, // TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
+    0xc028, // TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384
+    0xc009, // TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
+    0xc00a, // TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
+    0xc013, // TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
+    0xc014, // TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA
+    0x009c, // TLS_RSA_WITH_AES_128_GCM_SHA256
+    0x009d, // TLS_RSA_WITH_AES_256_GCM_SHA384
+    0x002f, // TLS_RSA_WITH_AES_128_CBC_SHA
+    0x0035, // TLS_RSA_WITH_AES_256_CBC_SHA
+];
+
 fn speaks_legacy(host: &str, port: u16, version: u16, timeout: Duration, sni: Option<&str>) -> bool {
-    let hello = legacy_hello(version, sni.unwrap_or(host), &[0x002f, 0x0035, 0xc013, 0xc014, 0x009c, 0x009d, 0x002f]);
+    let hello = legacy_hello(version, sni.unwrap_or(host), LEGACY_CIPHERS);
     for _ in 0..2 {
         if let Some((22, payload)) = exchange(host, port, timeout, &hello) {
             // Count the version only when the ServerHello names that version.
@@ -329,14 +366,46 @@ fn probe_selected_cipher(host: &str, port: u16, timeout: Duration, sni: Option<&
     Some((label.into(), name.into(), matches!(name, "RC4-SHA" | "RC4-MD5" | "DES-CBC3-SHA")))
 }
 
+/// RFC 8446 §4.1.3 fixed ServerHello.random value identifying a HelloRetryRequest.
+const HRR_RANDOM: [u8; 32] = [
+    0xcf, 0x21, 0xad, 0x74, 0xe5, 0x9a, 0x61, 0x11,
+    0xbe, 0x1d, 0x8c, 0x02, 0x1e, 0x65, 0xb8, 0x91,
+    0xc2, 0xa2, 0x11, 0x16, 0x7a, 0xbb, 0x8c, 0x5e,
+    0x07, 0x9e, 0x09, 0xe2, 0xc8, 0xa8, 0x33, 0x9c,
+];
+
 fn probe_group(host: &str, port: u16, group: u16, timeout: Duration, sni: Option<&str>) -> &'static str {
     let Some(share) = client_share(group) else { return "unknown" };
     let hello = tls13_hello(sni.unwrap_or(host), group, &share);
     match exchange(host, port, timeout, &hello) {
-        Some((22, payload)) if selected_group(&payload) == Some(group) => "supported",
+        Some((22, payload)) if !is_hrr(&payload) && selected_group(&payload) == Some(group) => "supported",
         Some((21, _)) | Some((22, _)) => "unsupported",
         _ => "unknown",
     }
+}
+
+/// Probe whether a client advertising X25519MLKEM768 alongside x25519, but sending only an
+/// x25519 key share, receives a HelloRetryRequest switching to X25519MLKEM768.
+fn probe_hrr_to_hybrid(host: &str, port: u16, timeout: Duration, sni: Option<&str>) -> Option<bool> {
+    let share = x25519_public();
+    let hello = tls13_hello_groups(sni.unwrap_or(host), &[29, 4588], 29, &share);
+    match exchange(host, port, timeout, &hello) {
+        Some((22, payload)) => Some(is_hrr(&payload) && selected_group(&payload) == Some(4588)),
+        Some((21, _)) => Some(false),
+        _ => None,
+    }
+}
+
+fn classical_client_supported(versions: &[String], status: &serde_json::Map<String, serde_json::Value>) -> bool {
+    let classical_tls13 = ["x25519", "secp256r1", "secp384r1"]
+        .iter()
+        .any(|name| status.get(*name).and_then(|v| v.as_str()) == Some("supported"));
+    let legacy_tls = versions.iter().any(|v| matches!(v.as_str(), "TLSv1.2" | "TLSv1.1" | "TLSv1"));
+    classical_tls13 || legacy_tls
+}
+
+fn is_hrr(handshake: &[u8]) -> bool {
+    handshake.first() == Some(&2) && handshake.get(6..38) == Some(HRR_RANDOM.as_slice())
 }
 
 fn client_share(group: u16) -> Option<Vec<u8>> {
@@ -344,21 +413,27 @@ fn client_share(group: u16) -> Option<Vec<u8>> {
         29 => Some(x25519_public()),
         24 => Some(ec_public_p384()),
         23 => Some(ec_public_p256()),
+        // RFC 10024 / draft-ietf-tls-ecdhe-mlkem: X25519MLKEM768 is ML-KEM || X25519.
         4588 => {
-            let mut share = mlkem_public(false)?;
+            let mut share = mlkem_public(768)?;
             share.extend(x25519_public());
             Some(share)
         }
+        // RFC 10024 / draft-ietf-tls-ecdhe-mlkem: NIST-curve hybrids are ECDH || ML-KEM.
         4587 => {
-            let mut share = mlkem_public(false)?;
-            share.extend(ec_public_p256());
+            let mut share = ec_public_p256();
+            share.extend(mlkem_public(768)?);
             Some(share)
         }
         4589 => {
-            let mut share = mlkem_public(true)?;
-            share.extend(ec_public_p384());
+            let mut share = ec_public_p384();
+            share.extend(mlkem_public(1024)?);
             Some(share)
         }
+        // draft-ietf-tls-mlkem: pure ML-KEM groups (0x0200, 0x0201, 0x0202).
+        0x0200 => mlkem_public(512),
+        0x0201 => mlkem_public(768),
+        0x0202 => mlkem_public(1024),
         _ => None,
     }
 }
@@ -378,15 +453,23 @@ fn ec_public_p384() -> Vec<u8> {
     secret.public_key().to_sec1_bytes().to_vec()
 }
 
-fn mlkem_public(level1024: bool) -> Option<Vec<u8>> {
+fn mlkem_public(level: u16) -> Option<Vec<u8>> {
     use ml_kem::{EncodedSizeUser, KemCore};
     // Encapsulation key bytes. A dummy share can be rejected even when the group works.
-    if level1024 {
-        let (_dk, ek) = ml_kem::MlKem1024::generate(&mut rand::rngs::OsRng);
-        Some(ek.as_bytes().to_vec())
-    } else {
-        let (_dk, ek) = ml_kem::MlKem768::generate(&mut rand::rngs::OsRng);
-        Some(ek.as_bytes().to_vec())
+    match level {
+        512 => {
+            let (_dk, ek) = ml_kem::MlKem512::generate(&mut rand::rngs::OsRng);
+            Some(ek.as_bytes().to_vec())
+        }
+        768 => {
+            let (_dk, ek) = ml_kem::MlKem768::generate(&mut rand::rngs::OsRng);
+            Some(ek.as_bytes().to_vec())
+        }
+        1024 => {
+            let (_dk, ek) = ml_kem::MlKem1024::generate(&mut rand::rngs::OsRng);
+            Some(ek.as_bytes().to_vec())
+        }
+        _ => None,
     }
 }
 
@@ -438,6 +521,43 @@ fn exchange(host: &str, port: u16, timeout: Duration, hello: &[u8]) -> Option<(u
     None
 }
 
+const LEGACY_GROUPS: &[u16] = &[29, 23, 24, 25]; // x25519, secp256r1, secp384r1, secp521r1
+
+const TLS12_SIG_ALGS: &[u16] = &[
+    0x0403, // ecdsa_secp256r1_sha256
+    0x0503, // ecdsa_secp384r1_sha384
+    0x0603, // ecdsa_secp521r1_sha512
+    0x0804, // rsa_pss_rsae_sha256
+    0x0805, // rsa_pss_rsae_sha384
+    0x0806, // rsa_pss_rsae_sha512
+    0x0401, // rsa_pkcs1_sha256
+    0x0501, // rsa_pkcs1_sha384
+    0x0601, // rsa_pkcs1_sha512
+    0x0807, // ed25519
+    0x0201, // rsa_pkcs1_sha1
+    0x0203, // ecdsa_sha1
+];
+
+const TLS13_SIG_ALGS: &[u16] = &[
+    0x0403, // ecdsa_secp256r1_sha256
+    0x0503, // ecdsa_secp384r1_sha384
+    0x0603, // ecdsa_secp521r1_sha512
+    0x0804, // rsa_pss_rsae_sha256
+    0x0805, // rsa_pss_rsae_sha384
+    0x0806, // rsa_pss_rsae_sha512
+    0x0809, // rsa_pss_pss_sha256
+    0x080a, // rsa_pss_pss_sha384
+    0x080b, // rsa_pss_pss_sha512
+    0x0401, // rsa_pkcs1_sha256
+    0x0501, // rsa_pkcs1_sha384
+    0x0601, // rsa_pkcs1_sha512
+    0x0807, // ed25519
+    0x0808, // ed448
+    0x0904, // mldsa44
+    0x0905, // mldsa65
+    0x0906, // mldsa87
+];
+
 fn legacy_hello(version: u16, host: &str, ciphers: &[u16]) -> Vec<u8> {
     let mut body = Vec::new();
     body.extend(version.to_be_bytes());
@@ -450,20 +570,41 @@ fn legacy_hello(version: u16, host: &str, ciphers: &[u16]) -> Vec<u8> {
     body.extend([1, 0]);
     let sni = host.as_bytes();
     let mut ext = Vec::new();
-    ext.extend(0u16.to_be_bytes());
+    // SNI
     let mut sni_body = Vec::new();
     sni_body.extend(((sni.len() + 3) as u16).to_be_bytes());
     sni_body.push(0);
     sni_body.extend((sni.len() as u16).to_be_bytes());
     sni_body.extend(sni);
-    ext.extend((sni_body.len() as u16).to_be_bytes());
-    ext.extend(sni_body);
+    push_ext(&mut ext, 0, &sni_body);
+    // supported_groups (ext 10) for ECDHE negotiation
+    let mut groups = Vec::new();
+    groups.extend(((LEGACY_GROUPS.len() * 2) as u16).to_be_bytes());
+    for g in LEGACY_GROUPS {
+        groups.extend(g.to_be_bytes());
+    }
+    push_ext(&mut ext, 10, &groups);
+    // ec_point_formats (ext 11): uncompressed (0)
+    push_ext(&mut ext, 11, &[1, 0]);
+    // signature_algorithms (ext 13) for TLS 1.2+
+    if version >= 0x0303 {
+        let mut sig = Vec::new();
+        sig.extend(((TLS12_SIG_ALGS.len() * 2) as u16).to_be_bytes());
+        for alg in TLS12_SIG_ALGS {
+            sig.extend(alg.to_be_bytes());
+        }
+        push_ext(&mut ext, 13, &sig);
+    }
     body.extend((ext.len() as u16).to_be_bytes());
     body.extend(ext);
     wrap_hello(&body, version)
 }
 
 fn tls13_hello(host: &str, group: u16, share: &[u8]) -> Vec<u8> {
+    tls13_hello_groups(host, &[group], group, share)
+}
+
+fn tls13_hello_groups(host: &str, supported_groups: &[u16], share_group: u16, share: &[u8]) -> Vec<u8> {
     let mut body = Vec::new();
     body.extend(0x0303u16.to_be_bytes());
     body.extend([1u8; 32]);
@@ -483,25 +624,26 @@ fn tls13_hello(host: &str, group: u16, share: &[u8]) -> Vec<u8> {
     sni_body.extend((sni.len() as u16).to_be_bytes());
     sni_body.extend(sni);
     push_ext(&mut ext, 0, &sni_body);
-    // supported groups: only the group under test
+    // supported_groups
     let mut groups = Vec::new();
-    groups.extend(2u16.to_be_bytes());
-    groups.extend(group.to_be_bytes());
+    groups.extend(((supported_groups.len() * 2) as u16).to_be_bytes());
+    for g in supported_groups {
+        groups.extend(g.to_be_bytes());
+    }
     push_ext(&mut ext, 10, &groups);
-    // signature algorithms
-    let algs: [u16; 4] = [0x0403, 0x0804, 0x0401, 0x0805];
+    // signature_algorithms
     let mut sig = Vec::new();
-    sig.extend(((algs.len() * 2) as u16).to_be_bytes());
-    for alg in algs {
+    sig.extend(((TLS13_SIG_ALGS.len() * 2) as u16).to_be_bytes());
+    for alg in TLS13_SIG_ALGS {
         sig.extend(alg.to_be_bytes());
     }
     push_ext(&mut ext, 13, &sig);
-    // supported versions TLS 1.3
+    // supported_versions TLS 1.3
     push_ext(&mut ext, 43, &[2, 0x03, 0x04]);
-    // key share
+    // key_share
     let mut ks = Vec::new();
     let mut entry = Vec::new();
-    entry.extend(group.to_be_bytes());
+    entry.extend(share_group.to_be_bytes());
     entry.extend((share.len() as u16).to_be_bytes());
     entry.extend(share);
     ks.extend((entry.len() as u16).to_be_bytes());
@@ -564,7 +706,9 @@ fn selected_group(handshake: &[u8]) -> Option<u16> {
 fn kex_families(groups: &[String]) -> Vec<String> {
     let mut families = Vec::new();
     for name in groups {
-        let family = if name.to_uppercase().contains("MLKEM") {
+        let family = if name.to_uppercase().starts_with("MLKEM") {
+            "mlkem"
+        } else if name.to_uppercase().contains("MLKEM") {
             "hybrid-mlkem"
         } else if name.contains("25519") {
             "x25519"
@@ -593,4 +737,172 @@ fn normalize_version(debug: &str) -> String {
 
 fn server_name(host: &str) -> Option<rustls::pki_types::ServerName<'static>> {
     rustls::pki_types::ServerName::try_from(host.to_string()).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Parse a TLS ClientHello record into (cipher_suites, extensions[(kind, data)]).
+    fn parse_client_hello(record: &[u8]) -> (Vec<u16>, Vec<(u16, Vec<u8>)>) {
+        assert_eq!(record[0], 22, "expected handshake record");
+        let rec_len = u16::from_be_bytes([record[3], record[4]]) as usize;
+        let hs = &record[5..5 + rec_len];
+        assert_eq!(hs[0], 1, "expected ClientHello");
+        let body = &hs[4..];
+        let mut i = 2 + 32; // version + random
+        let sid_len = body[i] as usize;
+        i += 1 + sid_len;
+        let cs_len = u16::from_be_bytes([body[i], body[i + 1]]) as usize;
+        i += 2;
+        let mut ciphers = Vec::new();
+        for chunk in body[i..i + cs_len].chunks_exact(2) {
+            ciphers.push(u16::from_be_bytes([chunk[0], chunk[1]]));
+        }
+        i += cs_len;
+        let comp_len = body[i] as usize;
+        i += 1 + comp_len;
+        let ext_len = u16::from_be_bytes([body[i], body[i + 1]]) as usize;
+        i += 2;
+        let mut ext = &body[i..i + ext_len];
+        let mut exts = Vec::new();
+        while ext.len() >= 4 {
+            let kind = u16::from_be_bytes([ext[0], ext[1]]);
+            let size = u16::from_be_bytes([ext[2], ext[3]]) as usize;
+            exts.push((kind, ext[4..4 + size].to_vec()));
+            ext = &ext[4 + size..];
+        }
+        assert!(ext.is_empty(), "trailing extension bytes");
+        (ciphers, exts)
+    }
+
+    fn u16_list(data: &[u8]) -> Vec<u16> {
+        let len = u16::from_be_bytes([data[0], data[1]]) as usize;
+        assert_eq!(data.len(), 2 + len);
+        data[2..].chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect()
+    }
+
+    /// Build a synthetic ServerHello (or HRR) handshake payload with a key_share extension.
+    fn synthetic_server_hello(random: [u8; 32], group: u16, hrr: bool) -> Vec<u8> {
+        let mut body = Vec::new();
+        body.extend(0x0303u16.to_be_bytes());
+        body.extend(random);
+        body.push(0); // session id len
+        body.extend(0x1302u16.to_be_bytes()); // cipher
+        body.push(0); // compression
+        let mut ext = Vec::new();
+        let mut ks = Vec::new();
+        ks.extend(group.to_be_bytes());
+        if !hrr {
+            ks.extend(32u16.to_be_bytes());
+            ks.extend([0xabu8; 32]);
+        }
+        push_ext(&mut ext, 51, &ks);
+        body.extend((ext.len() as u16).to_be_bytes());
+        body.extend(ext);
+        let mut hs = vec![2]; // ServerHello
+        hs.extend(&(body.len() as u32).to_be_bytes()[1..]);
+        hs.extend(body);
+        hs
+    }
+
+    #[test]
+    fn tls12_probe_offers_ecdhe_gcm_chacha_and_ec_extensions() {
+        let rec = legacy_hello(0x0303, "example.test", LEGACY_CIPHERS);
+        let (ciphers, exts) = parse_client_hello(&rec);
+        for suite in [0xc02b, 0xc02c, 0xc02f, 0xc030, 0xcca9, 0xcca8] {
+            assert!(ciphers.contains(&suite), "missing suite 0x{suite:04x}");
+        }
+        let groups = exts.iter().find(|(k, _)| *k == 10).map(|(_, d)| u16_list(d)).expect("supported_groups missing");
+        assert!(groups.contains(&29) && groups.contains(&23) && groups.contains(&24));
+        let pf = exts.iter().find(|(k, _)| *k == 11).map(|(_, d)| d.clone()).expect("ec_point_formats missing");
+        assert_eq!(pf, vec![1, 0]);
+        let sigs = exts.iter().find(|(k, _)| *k == 13).map(|(_, d)| u16_list(d)).expect("signature_algorithms missing");
+        assert!(sigs.contains(&0x0403) && sigs.contains(&0x0503) && sigs.contains(&0x0804));
+
+        // TLS 1.0/1.1 ClientHello must omit signature_algorithms (RFC 5246: TLS 1.2+ only).
+        let rec10 = legacy_hello(0x0301, "example.test", LEGACY_CIPHERS);
+        let (_, exts10) = parse_client_hello(&rec10);
+        assert!(exts10.iter().all(|(k, _)| *k != 13));
+    }
+
+    #[test]
+    fn tls13_probe_advertises_mldsa_p384_p521_rsapss_and_ed25519() {
+        let share = x25519_public();
+        let rec = tls13_hello("example.test", 29, &share);
+        let (_, exts) = parse_client_hello(&rec);
+        let sigs = exts.iter().find(|(k, _)| *k == 13).map(|(_, d)| u16_list(d)).expect("signature_algorithms missing");
+        for expected in [0x0904, 0x0905, 0x0906, 0x0503, 0x0603, 0x0804, 0x0805, 0x0806, 0x0807] {
+            assert!(sigs.contains(&expected), "missing sig alg 0x{expected:04x}");
+        }
+    }
+
+    #[test]
+    fn hybrid_key_shares_follow_standard_concatenation_order() {
+        // X25519MLKEM768: ML-KEM-768 (1184) || X25519 (32) = 1216
+        let x_hyb = client_share(4588).expect("X25519MLKEM768 share");
+        assert_eq!(x_hyb.len(), 1184 + 32);
+
+        // SecP256r1MLKEM768: P-256 uncompressed SEC1 (65, leading 0x04) || ML-KEM-768 (1184) = 1249
+        let p256_hyb = client_share(4587).expect("SecP256r1MLKEM768 share");
+        assert_eq!(p256_hyb.len(), 65 + 1184);
+        assert_eq!(p256_hyb[0], 0x04, "SecP256r1MLKEM768 must start with uncompressed P-256 point");
+
+        // SecP384r1MLKEM1024: P-384 uncompressed SEC1 (97, leading 0x04) || ML-KEM-1024 (1568) = 1665
+        let p384_hyb = client_share(4589).expect("SecP384r1MLKEM1024 share");
+        assert_eq!(p384_hyb.len(), 97 + 1568);
+        assert_eq!(p384_hyb[0], 0x04, "SecP384r1MLKEM1024 must start with uncompressed P-384 point");
+
+        // Classical secp256r1 share
+        let p256 = client_share(23).expect("secp256r1 share");
+        assert_eq!(p256.len(), 65);
+        assert_eq!(p256[0], 0x04);
+    }
+
+    #[test]
+    fn pure_mlkem_shares_and_families_are_supported() {
+        assert_eq!(client_share(0x0200).expect("MLKEM512").len(), 800);
+        assert_eq!(client_share(0x0201).expect("MLKEM768").len(), 1184);
+        assert_eq!(client_share(0x0202).expect("MLKEM1024").len(), 1568);
+        assert_eq!(
+            kex_families(&["MLKEM1024".into(), "X25519MLKEM768".into(), "secp256r1".into(), "x25519".into()]),
+            vec!["hybrid-mlkem", "mlkem", "nist-ecdh", "x25519"]
+        );
+    }
+
+    #[test]
+    fn hrr_probe_and_detection_and_classical_client_helper() {
+        let share = x25519_public();
+        let rec = tls13_hello_groups("example.test", &[29, 4588], 29, &share);
+        let (_, exts) = parse_client_hello(&rec);
+        let groups = exts.iter().find(|(k, _)| *k == 10).map(|(_, d)| u16_list(d)).unwrap();
+        assert_eq!(groups, vec![29, 4588]);
+        let ks = &exts.iter().find(|(k, _)| *k == 51).unwrap().1;
+        assert_eq!(u16::from_be_bytes([ks[2], ks[3]]), 29, "key_share should contain only x25519");
+
+        let hrr_hyb = synthetic_server_hello(HRR_RANDOM, 4588, true);
+        assert!(is_hrr(&hrr_hyb));
+        assert_eq!(selected_group(&hrr_hyb), Some(4588));
+
+        let hrr_other = synthetic_server_hello(HRR_RANDOM, 24, true);
+        assert!(is_hrr(&hrr_other));
+        assert_ne!(selected_group(&hrr_other), Some(4588));
+
+        let normal = synthetic_server_hello([0x11u8; 32], 29, false);
+        assert!(!is_hrr(&normal));
+        assert_eq!(selected_group(&normal), Some(29));
+
+        // Classical client compatibility helper
+        let mut hybrid_only = serde_json::Map::new();
+        hybrid_only.insert("x25519".into(), json!("unsupported"));
+        hybrid_only.insert("secp256r1".into(), json!("unsupported"));
+        hybrid_only.insert("secp384r1".into(), json!("unsupported"));
+        hybrid_only.insert("X25519MLKEM768".into(), json!("supported"));
+        assert!(!classical_client_supported(&["TLSv1.3".into()], &hybrid_only));
+        assert!(classical_client_supported(&["TLSv1.2".into()], &hybrid_only));
+
+        let mut with_p256 = hybrid_only.clone();
+        with_p256.insert("secp256r1".into(), json!("supported"));
+        assert!(classical_client_supported(&["TLSv1.3".into()], &with_p256));
+    }
 }
