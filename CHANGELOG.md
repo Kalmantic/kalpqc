@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.6 - 2026-12-24
+
+- The TLS 1.2 protocol probe now offers ECDHE-ECDSA and ECDHE-RSA AES-GCM and ChaCha20-Poly1305 cipher suites alongside the existing CBC/RSA suites, and sends `supported_groups`, `ec_point_formats`, and (for TLS 1.2) `signature_algorithms` extensions so servers with ECDSA certificates or modern cipher policies are detected accurately.
+- The TLS 1.3 probe `signature_algorithms` extension now advertises ML-DSA-44, ML-DSA-65, and ML-DSA-87 (`0x0904`-`0x0906`), `ecdsa_secp384r1_sha384`, `ecdsa_secp521r1_sha512`, RSA-PSS (`rsae` and `pss`), RSA-PKCS1, Ed25519, and Ed448 so group probes succeed against P-384 and ML-DSA certificate chains.
+- Hybrid key shares for `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` now place the classical ECDH point before the ML-KEM encapsulation key as specified by the IETF `ecdhe-mlkem` standard (`X25519MLKEM768` keeps ML-KEM first). `secp256r1` is now probed as a classical group.
+- Pure ML-KEM TLS 1.3 groups (`MLKEM512`, `MLKEM768`, and `MLKEM1024`) are now probed and reported in `tls.groups` and `tls.group_status`.
+- Added `tls.hrr_to_hybrid` to detect when a server responds with a TLS 1.3 HelloRetryRequest to `X25519MLKEM768`, and `tls.classical_client_ok` to report whether a classical client can still connect.
+
 ## 0.4.5 - 2026-12-22
 
 - Licence changed from Apache-2.0 to MIT.
